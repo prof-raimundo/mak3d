@@ -1,6 +1,8 @@
-"""Motor de Visão Computacional v2 (Imagem 2D -> Sólido 3D Watertight)."""
+"""Motor de Visão Computacional v2 (Imagem 2D -> Sólido 3D Watertight — Níveis 1 e 2)."""
 
+from collections.abc import Callable
 from pathlib import Path
+
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
@@ -10,6 +12,12 @@ from skimage import measure
 import trimesh
 from trimesh.visual import TextureVisuals
 from trimesh.visual.material import PBRMaterial
+
+from motor_depth_v2 import (
+    estimar_mapa_profundidade,
+    gerar_preview_profundidade,
+    normalizar_mapa_profundidade,
+)
 
 _REMBG_SESSION = None
 
@@ -51,7 +59,6 @@ def _construir_faces_grade_fechada(res_x: int, res_y: int) -> np.ndarray:
     """
     n_pts = res_x * res_y
 
-    # Grade de células (res_y - 1) x (res_x - 1)
     r = np.arange(res_y - 1, dtype=np.int64)[:, None]
     c = np.arange(res_x - 1, dtype=np.int64)[None, :]
     i0 = (r * res_x + c).ravel()
@@ -59,35 +66,29 @@ def _construir_faces_grade_fechada(res_x: int, res_y: int) -> np.ndarray:
     i2 = i0 + res_x
     i3 = i2 + 1
 
-    # Face frontal (+Z)
     frente_1 = np.column_stack((i0, i2, i1))
     frente_2 = np.column_stack((i1, i2, i3))
 
-    # Face traseira (-Z)
     b0, b1, b2, b3 = i0 + n_pts, i1 + n_pts, i2 + n_pts, i3 + n_pts
     verso_1 = np.column_stack((b0, b1, b2))
     verso_2 = np.column_stack((b1, b3, b2))
 
-    # Parede superior (r = 0, normal +Y)
     cols = np.arange(res_x - 1, dtype=np.int64)
     t0, t1 = cols, cols + 1
     topo_1 = np.column_stack((t0, t1, t0 + n_pts))
     topo_2 = np.column_stack((t1, t1 + n_pts, t0 + n_pts))
 
-    # Parede inferior (r = res_y - 1, normal -Y)
     bot0 = (res_y - 1) * res_x + cols
     bot1 = bot0 + 1
     base_1 = np.column_stack((bot0, bot0 + n_pts, bot1))
     base_2 = np.column_stack((bot1, bot0 + n_pts, bot1 + n_pts))
 
-    # Parede esquerda (c = 0, normal -X)
     rows = np.arange(res_y - 1, dtype=np.int64)
     l0 = rows * res_x
     l1 = l0 + res_x
     esq_1 = np.column_stack((l0, l0 + n_pts, l1))
     esq_2 = np.column_stack((l1, l0 + n_pts, l1 + n_pts))
 
-    # Parede direita (c = res_x - 1, normal +X)
     r0 = rows * res_x + (res_x - 1)
     r1 = r0 + res_x
     dir_1 = np.column_stack((r0, r1, r0 + n_pts))
@@ -117,7 +118,9 @@ def _extrair_poligonos_mascara(
     preservando múltiplos contornos e furos internos (paridade par/ímpar).
     """
     h_orig, w_orig = mascara_binaria.shape
-    padded = np.pad(mascara_binaria.astype(np.float32), pad_width=1, constant_values=0.0)
+    padded = np.pad(
+        mascara_binaria.astype(np.float32), pad_width=1, constant_values=0.0
+    )
     contornos = measure.find_contours(padded, 0.5)
     if not contornos:
         raise ValueError("Nenhum contorno válido encontrado na imagem.")
@@ -128,7 +131,6 @@ def _extrair_poligonos_mascara(
     for contorno in contornos:
         if len(contorno) < 4:
             continue
-        # Remove o deslocamento de 1px do padding
         xs = (contorno[:, 1] - 1.0 - w_orig / 2.0) * escala
         ys = -(contorno[:, 0] - 1.0 - h_orig / 2.0) * escala
         poli = Polygon(np.column_stack((xs, ys)))
@@ -151,7 +153,6 @@ def _extrair_poligonos_mascara(
     if not poligonos_brutos:
         raise ValueError("Nenhum polígono com área válida foi extraído da imagem.")
 
-    # Resolve hierarquia exterior/furos usando diferença simétrica (paridade CAD)
     poligonos_brutos.sort(key=lambda p: p.area, reverse=True)
     geometria_composta = poligonos_brutos[0]
     for poli in poligonos_brutos[1:]:
@@ -221,19 +222,88 @@ def imagem_para_silhueta_solida(
     return malha_final
 
 
-def imagem_para_solido_relevo(
+def _calcular_mapa_relevo(
+    img_cor: Image.Image,
+    img_resized: Image.Image,
+    alfa_resized: np.ndarray,
+    usar_depth_ai: bool,
+    backend_depth: str,
+    gama_profundidade: float,
+    inverter_relevo: bool,
+    suavizacao_sigma: float,
+    estimador_profundidade: Callable[[Image.Image], np.ndarray] | None = None,
+) -> np.ndarray:
+    """Calcula e suaviza o mapa de relevo `[0.0, 1.0]` (Depth AI ou Luminância)."""
+    res_x, res_y = img_resized.size
+
+    if usar_depth_ai:
+        if estimador_profundidade is not None:
+            mapa_full = np.asarray(estimador_profundidade(img_cor), dtype=np.float32)
+            mapa_grade = np.asarray(
+                Image.fromarray(mapa_full, mode="F").resize(
+                    (res_x, res_y), Image.Resampling.BILINEAR
+                ),
+                dtype=np.float32,
+            )
+            mapa_z = normalizar_mapa_profundidade(
+                mapa_grade,
+                mascara_alfa=alfa_resized,
+                gama=gama_profundidade,
+                inverter=inverter_relevo,
+            )
+        else:
+            alfa_full = (
+                np.asarray(img_cor.getchannel("A"), dtype=np.float32) / 255.0
+            )
+            mapa_full = estimar_mapa_profundidade(
+                img_cor,
+                backend=backend_depth,
+                mascara_alfa=alfa_full,
+                gama=gama_profundidade,
+                inverter=inverter_relevo,
+            )
+            mapa_z = np.asarray(
+                Image.fromarray(mapa_full, mode="F").resize(
+                    (res_x, res_y), Image.Resampling.BILINEAR
+                ),
+                dtype=np.float32,
+            )
+            mapa_z = np.clip(mapa_z, 0.0, 1.0) * alfa_resized
+    else:
+        lum = np.asarray(img_resized.convert("L"), dtype=np.float32) / 255.0
+        mapa_z = normalizar_mapa_profundidade(
+            lum,
+            mascara_alfa=alfa_resized,
+            percentis=(0.0, 100.0),
+            gama=gama_profundidade,
+            inverter=inverter_relevo,
+        )
+
+    if suavizacao_sigma > 0:
+        mapa_z = gaussian_filter(mapa_z, sigma=float(suavizacao_sigma))
+        mapa_z = np.clip(mapa_z, 0.0, 1.0)
+
+    return mapa_z.astype(np.float32, copy=False)
+
+
+def imagem_para_solido_relevo_com_preview(
     caminho_img: str | Path | Image.Image,
     largura_cm: float = 12.0,
-    profundidade_relevo: float = 0.35,
+    profundidade_relevo: float = 0.45,
     espessura_base: float = 0.25,
     resolucao: int = 150,
     suavizacao_sigma: float = 1.2,
     simetrico_3d: bool = False,
     remover_fundo: bool = True,
-) -> trimesh.Trimesh:
+    usar_depth_ai: bool = False,
+    backend_depth: str = "auto",
+    gama_profundidade: float = 1.0,
+    inverter_relevo: bool = False,
+    estimador_profundidade: Callable[[Image.Image], np.ndarray] | None = None,
+) -> tuple[trimesh.Trimesh, Image.Image]:
     """
     Gera um sólido 3D fechado (*watertight*) dupla-face com textura PBR mapeada
-    via UV e relevo suavizado por filtro Gaussiano.
+    via UV e retorna também a imagem RGB de preview do mapa de profundidade.
     """
     if largura_cm <= 0 or espessura_base <= 0:
         raise ValueError("largura_cm e espessura_base devem ser positivos.")
@@ -247,13 +317,22 @@ def imagem_para_solido_relevo(
     res_y = max(8, int(round(res_x * (h_o / float(w_o)))))
 
     img_resized = img_cor.resize((res_x, res_y), Image.Resampling.LANCZOS)
-    arr_rgba = np.array(img_resized, dtype=np.float32)
+    arr_rgba = np.asarray(img_resized, dtype=np.float32)
     alfa = arr_rgba[:, :, 3] / 255.0
 
-    # Mapa de altura baseado em luminância ponderada pelo canal alfa (Nível 1)
-    mapa_z = (np.array(img_resized.convert("L"), dtype=np.float32) / 255.0) * alfa
-    if suavizacao_sigma > 0:
-        mapa_z = gaussian_filter(mapa_z, sigma=float(suavizacao_sigma))
+    mapa_z = _calcular_mapa_relevo(
+        img_cor=img_cor,
+        img_resized=img_resized,
+        alfa_resized=alfa,
+        usar_depth_ai=usar_depth_ai,
+        backend_depth=backend_depth,
+        gama_profundidade=gama_profundidade,
+        inverter_relevo=inverter_relevo,
+        suavizacao_sigma=suavizacao_sigma,
+        estimador_profundidade=estimador_profundidade,
+    )
+
+    preview_depth = gerar_preview_profundidade(mapa_z, mascara_alfa=alfa)
 
     meia_base = float(espessura_base) / 2.0
     z_frente = meia_base + (mapa_z * float(profundidade_relevo) * alfa)
@@ -289,5 +368,42 @@ def imagem_para_solido_relevo(
             alphaMode="MASK",
             alphaCutoff=0.5,
         ),
+    )
+    return malha, preview_depth
+
+
+def imagem_para_solido_relevo(
+    caminho_img: str | Path | Image.Image,
+    largura_cm: float = 12.0,
+    profundidade_relevo: float = 0.45,
+    espessura_base: float = 0.25,
+    resolucao: int = 150,
+    suavizacao_sigma: float = 1.2,
+    simetrico_3d: bool = False,
+    remover_fundo: bool = True,
+    usar_depth_ai: bool = False,
+    backend_depth: str = "auto",
+    gama_profundidade: float = 1.0,
+    inverter_relevo: bool = False,
+    estimador_profundidade: Callable[[Image.Image], np.ndarray] | None = None,
+) -> trimesh.Trimesh:
+    """
+    Gera um sólido 3D fechado (*watertight*) dupla-face usando Depth Anything V2
+    (`usar_depth_ai=True`) ou luminância (`usar_depth_ai=False`).
+    """
+    malha, _ = imagem_para_solido_relevo_com_preview(
+        caminho_img=caminho_img,
+        largura_cm=largura_cm,
+        profundidade_relevo=profundidade_relevo,
+        espessura_base=espessura_base,
+        resolucao=resolucao,
+        suavizacao_sigma=suavizacao_sigma,
+        simetrico_3d=simetrico_3d,
+        remover_fundo=remover_fundo,
+        usar_depth_ai=usar_depth_ai,
+        backend_depth=backend_depth,
+        gama_profundidade=gama_profundidade,
+        inverter_relevo=inverter_relevo,
+        estimador_profundidade=estimador_profundidade,
     )
     return malha

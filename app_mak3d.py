@@ -1,4 +1,5 @@
 import gradio as gr
+from PIL import Image
 
 from core.paths import (
     garantir_diretorio_saida,
@@ -13,9 +14,10 @@ from core.pecas import (
     gerar_ssd_nvme,
 )
 from core.validador import validar_glb
+from motor_depth_v2 import detectar_backends_disponiveis
 from motor_imagem_v2 import (
     imagem_para_silhueta_solida,
-    imagem_para_solido_relevo,
+    imagem_para_solido_relevo_com_preview,
 )
 
 garantir_diretorio_saida()
@@ -30,15 +32,16 @@ OPCOES_HARDWARE = [
 ]
 
 
-def _formatar_telemetria(caminho_glb: str) -> str:
+def _formatar_telemetria(caminho_glb: str, extra: str = "") -> str:
     res = validar_glb(caminho_glb)
     tamanho_kb = (res.tamanho_bytes or 0) / 1024.0
     status_wt = "Sim (Watertight)" if res.todas_watertight else "Não"
-    return (
+    texto = (
         f"**Validação da Malha:** {res.num_geometrias} geometria(s) | "
         f"{res.total_vertices:,} vértices | {res.total_faces:,} triângulos | "
         f"Sólido fechado: **{status_wt}** | Tamanho: **{tamanho_kb:.1f} KB**"
     )
+    return f"{texto} | {extra}" if extra else texto
 
 
 def processar_peca_catalogo(
@@ -75,51 +78,77 @@ def processar_peca_catalogo(
 def processar_imagem_v2(
     imagem_path: str | None,
     modo: str,
+    usar_depth_ai: bool,
+    backend_depth: str,
     remover_fundo: bool,
     simetrico_3d: bool,
+    inverter_relevo: bool,
     largura_cm: float,
     profundidade_cm: float,
     espessura_base_cm: float,
     suavizacao_sigma: float,
+    gama_profundidade: float,
     resolucao: int,
-) -> tuple[str, str]:
+) -> tuple[str, Image.Image | None, str]:
     if not imagem_path:
         raise gr.Error("Por favor, faça upload de uma imagem (.jpg ou .png).")
 
     limpar_saidas_antigas()
-    if modo == "Sólido Texturizado + Relevo Suave":
-        saida = str(gerar_caminho_saida("imagem_relevo_solido"))
-        malha = imagem_para_solido_relevo(
-            imagem_path,
-            largura_cm=float(largura_cm),
-            profundidade_relevo=float(profundidade_cm),
-            espessura_base=float(espessura_base_cm),
-            resolucao=int(resolucao),
-            suavizacao_sigma=float(suavizacao_sigma),
-            simetrico_3d=bool(simetrico_3d),
-            remover_fundo=bool(remover_fundo),
-        )
-    else:
-        saida = str(gerar_caminho_saida("imagem_extrusao_cad"))
-        malha = imagem_para_silhueta_solida(
-            imagem_path,
-            largura_cm=float(largura_cm),
-            espessura_cm=float(profundidade_cm),
-            remover_fundo=bool(remover_fundo),
-        )
+    preview_depth: Image.Image | None = None
+    detalhe_motor = "Extrusão CAD"
+
+    try:
+        if modo == "Sólido Texturizado + Relevo Suave":
+            prefixo = "imagem_depth_ai" if usar_depth_ai else "imagem_relevo_lum"
+            saida = str(gerar_caminho_saida(prefixo))
+            malha, preview_depth = imagem_para_solido_relevo_com_preview(
+                imagem_path,
+                largura_cm=float(largura_cm),
+                profundidade_relevo=float(profundidade_cm),
+                espessura_base=float(espessura_base_cm),
+                resolucao=int(resolucao),
+                suavizacao_sigma=float(suavizacao_sigma),
+                simetrico_3d=bool(simetrico_3d),
+                remover_fundo=bool(remover_fundo),
+                usar_depth_ai=bool(usar_depth_ai),
+                backend_depth=backend_depth,
+                gama_profundidade=float(gama_profundidade),
+                inverter_relevo=bool(inverter_relevo),
+            )
+            detalhe_motor = (
+                f"Motor: **Depth Anything V2 ({backend_depth})**"
+                if usar_depth_ai
+                else "Motor: **Luminância (Nível 1)**"
+            )
+        else:
+            saida = str(gerar_caminho_saida("imagem_extrusao_cad"))
+            malha = imagem_para_silhueta_solida(
+                imagem_path,
+                largura_cm=float(largura_cm),
+                espessura_cm=float(profundidade_cm),
+                remover_fundo=bool(remover_fundo),
+            )
+    except (RuntimeError, ValueError, FileNotFoundError) as exc:
+        raise gr.Error(str(exc)) from exc
 
     malha.export(saida, file_type="glb")
-    return saida, _formatar_telemetria(saida)
+    return saida, preview_depth, _formatar_telemetria(saida, extra=detalhe_motor)
 
+
+_BACKENDS = detectar_backends_disponiveis()
+_RESUMO_BACKENDS = (
+    f"ONNX Runtime: {'OK' if _BACKENDS['onnx'] else 'Indisponível'} | "
+    f"PyTorch/Transformers: {'OK' if _BACKENDS['torch'] else 'Opcional'}"
+)
 
 # ==========================================
-# INTERFACE VISUAL (GRADIO — v1.1)
+# INTERFACE VISUAL (GRADIO — v1.2)
 # ==========================================
 with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
     gr.Markdown("# 🛠️ mak3d Studio — Gerador de Modelos 3D (.glb)")
     gr.Markdown(
         "Gere peças de hardware paramétricas com CSG (`Manifold3D`) ou converta imagens "
-        "`.jpg`/`.png` em sólidos 3D fechados (*watertight*) com materiais PBR."
+        "`.jpg`/`.png` em sólidos 3D fechados (*watertight*) com **Depth Anything V2** e PBR."
     )
 
     with gr.Tabs():
@@ -167,8 +196,8 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                 outputs=[visor_peca, status_peca],
             )
 
-        # ABA 2: IMAGEM (.JPG / .PNG) -> SÓLIDO 3D (NÍVEL 1)
-        with gr.Tab("🖼️ Imagem -> Sólido 3D (Nível 1)"):
+        # ABA 2: IMAGEM (.JPG / .PNG) -> SÓLIDO 3D (NÍVEL 1 & FASE 2 DEPTH AI)
+        with gr.Tab("🖼️ Imagem -> Sólido 3D (Depth AI)"):
             with gr.Row():
                 with gr.Column(scale=1):
                     input_img = gr.Image(
@@ -182,6 +211,15 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         value="Sólido Texturizado + Relevo Suave",
                         label="Modo de Conversão",
                     )
+                    check_depth_ai = gr.Checkbox(
+                        value=any(_BACKENDS.values()),
+                        label="Usar IA de Profundidade (Depth Anything V2)",
+                    )
+                    select_backend = gr.Dropdown(
+                        choices=["auto", "onnx", "torch"],
+                        value="auto",
+                        label=f"Backend Depth AI ({_RESUMO_BACKENDS})",
+                    )
                     check_rembg = gr.Checkbox(
                         value=True,
                         label="Remover Fundo Automaticamente (IA rembg / u2net)",
@@ -190,13 +228,17 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         value=False,
                         label="Volume Dupla-Face Simétrico (Relevo Frente e Verso)",
                     )
+                    check_inverter = gr.Checkbox(
+                        value=False,
+                        label="Inverter Profundidade (Relevo Negativo / Entalhe)",
+                    )
                     largura_slider = gr.Slider(
                         2.0, 30.0, value=12.0, step=0.5, label="Largura (cm)"
                     )
                     prof_slider = gr.Slider(
                         0.05,
                         2.0,
-                        value=0.35,
+                        value=0.45,
                         step=0.05,
                         label="Altura do Relevo / Espessura CAD (cm)",
                     )
@@ -214,6 +256,13 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         step=0.2,
                         label="Suavização Gaussiana (Sigma)",
                     )
+                    gama_slider = gr.Slider(
+                        0.3,
+                        3.0,
+                        value=1.0,
+                        step=0.1,
+                        label="Gama / Contraste de Profundidade",
+                    )
                     res_slider = gr.Slider(
                         40,
                         250,
@@ -227,7 +276,12 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
 
                 with gr.Column(scale=2):
                     visor_img = gr.Model3D(
-                        label="Preview 3D do Sólido Gerado", height=480
+                        label="Preview 3D do Sólido Gerado", height=440
+                    )
+                    preview_profundidade = gr.Image(
+                        label="Mapa de Profundidade 2D Utilizado (Inferno)",
+                        height=220,
+                        interactive=False,
                     )
                     status_img = gr.Markdown("")
 
@@ -236,15 +290,19 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                 inputs=[
                     input_img,
                     modo_img,
+                    check_depth_ai,
+                    select_backend,
                     check_rembg,
                     check_simetrico,
+                    check_inverter,
                     largura_slider,
                     prof_slider,
                     base_slider,
                     sigma_slider,
+                    gama_slider,
                     res_slider,
                 ],
-                outputs=[visor_img, status_img],
+                outputs=[visor_img, preview_profundidade, status_img],
             )
 
 if __name__ == "__main__":

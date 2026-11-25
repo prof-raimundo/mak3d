@@ -2,7 +2,7 @@
 
 Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`) com materiais **PBR**, operações booleanas reais (**CSG** via `Manifold3D`) e reconstrução volumétrica 3D a partir de imagens 2D (`.jpg` / `.png`), integrado a uma interface web interativa em **Gradio**.
 
-## Recursos Atuais (`v1.1.0` — MVP Consolidado)
+## Recursos Atuais (`v1.2.0` — Fase 2: Depth Anything V2)
 
 * **Catálogo Paramétrico de Hardware Unificado (`core/pecas/`):**
   * Hard Disk **3.5" Desktop** e **2.5" Notebook** (PCB, conectores SATA, prato espelhado, atuador, cabeçote dourado e parafusos).
@@ -10,6 +10,9 @@ Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`) com mater
   * Memória **RAM DDR4/DDR5** (chanfro de slot, travas laterais e barra RGB opcional).
   * **Cooler 120mm** (túnel central e furos de montagem via CSG, nº de pás configurável).
   * **Placa de Vídeo (GPU)** Dual ou Triple Fan (shroud escavado, dissipador, heatpipes, conector PCIe x16 e backplate).
+* **Motor de Profundidade Neural (`motor_depth_v2.py` — Fase 2):**
+  * **Multi-backend:** executa `onnx-community/depth-anything-v2-small` sobre **ONNX Runtime** por padrão (leve e 100% compatível com Python 3.14 sem exigir PyTorch), com suporte opcional ao backend **PyTorch/Transformers** (`depth-anything/Depth-Anything-V2-Small-hf`) para GPU CUDA.
+  * Normalização robusta por percentis (2%–98%) **mascarada pelo canal alfa** (evita que o fundo distorça o relevo do objeto), controle de **Gama/Contraste**, **Inversão de Relevo** e visualização 2D do mapa de profundidade (paleta Inferno) na UI.
 * **Motor Imagem -> Sólido 3D (`motor_imagem_v2.py`):**
   * Remoção automática de fundo offline via IA (`rembg` / `u2net` em sessão singleton).
   * **Sólido Texturizado + Relevo Suave:** malha dupla-face fechada (*watertight*) vetorizada em NumPy, suavização Gaussiana (`scipy`), modo simétrico opcional e `alphaMode="MASK"`.
@@ -52,8 +55,9 @@ pytest -v
 
 ```text
 mak3d/
-├── app_mak3d.py           # Interface Web Gradio (mak3d Studio v1.1)
-├── motor_imagem_v2.py     # Pipeline Imagem 2D -> Sólido 3D Watertight (rembg + Gaussiano + CAD)
+├── app_mak3d.py           # Interface Web Gradio (mak3d Studio v1.2)
+├── motor_depth_v2.py      # Motor Depth Anything V2 (ONNX Runtime padrão + PyTorch opcional)
+├── motor_imagem_v2.py     # Pipeline Imagem 2D -> Sólido 3D Watertight (rembg + Depth AI + CAD)
 ├── core/                  # Núcleo compartilhado
 │   ├── paths.py           # Resolução segura de caminhos e rotação de saídas
 │   ├── validador.py       # Validação de integridade de malhas e arquivos .glb
