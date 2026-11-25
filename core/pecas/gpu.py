@@ -1,29 +1,30 @@
 from pathlib import Path
 import trimesh
+from trimesh.visual.material import PBRMaterial
 
 from core.csg_utils import cortar_caixa, furar_malha, imagem_para_malha_3d
+from core.exportador import exportar_modelo
 from core.materiais import obter_materiais
 
 
-def gerar_gpu(
-    nome_arquivo: str | Path = "placa_de_video.glb",
+def construir_gpu(
     num_fans: int = 3,
     imagem_backplate: str | Path | None = None,
-) -> str:
+    materiais: dict[str, PBRMaterial] | None = None,
+) -> trimesh.Scene:
     """
-    Gera uma Placa de Vídeo (GPU Dual ou Triple Fan) com shroud escavado via CSG,
-    bloco dissipador de alumínio, heatpipes de cobre, PCB, conector PCIe x16 e backplate.
+    Constrói a cena 3D PBR de uma Placa de Vídeo (GPU Dual ou Triple Fan) com
+    shroud escavado via CSG, dissipador, heatpipes, PCB, conector PCIe x16 e backplate.
     """
     if num_fans not in (2, 3):
         raise ValueError("num_fans deve ser 2 (Dual Fan) ou 3 (Triple Fan).")
 
     cena = trimesh.Scene()
-    mats = obter_materiais()
+    mats = materiais or obter_materiais()
 
     comprimento = 28.0 if num_fans == 3 else 21.0
     altura_gpu, espessura = 12.5, 4.5
 
-    # 1. Carcaça frontal (Shroud) com aberturas circulares escavadas para os fans
     shroud = trimesh.creation.box(
         extents=(comprimento, altura_gpu, espessura * 0.45)
     )
@@ -44,7 +45,6 @@ def gerar_gpu(
     shroud.visual.material = mats["metal_escuro"]
     cena.add_geometry(shroud, node_name="carcaca_gpu")
 
-    # 2. Bloco dissipador de alumínio + Heatpipes de cobre
     dissipador = trimesh.creation.box(
         extents=(comprimento * 0.94, altura_gpu * 0.88, espessura * 0.45)
     )
@@ -62,7 +62,6 @@ def gerar_gpu(
         tubo.visual.material = mats["cobre"]
         cena.add_geometry(tubo, node_name=f"heatpipe_{offset_y}")
 
-    # 3. PCB + Conector PCIe x16 inferior
     pcb = trimesh.creation.box(
         extents=(comprimento * 0.96, altura_gpu * 0.92, 0.16)
     )
@@ -82,7 +81,6 @@ def gerar_gpu(
     pcie.visual.material = mats["ouro"]
     cena.add_geometry(pcie, node_name="conector_pcie")
 
-    # 4. Backplate (silhueta personalizada ou padrão metálico)
     if imagem_backplate:
         backplate = imagem_para_malha_3d(
             imagem_backplate,
@@ -98,6 +96,19 @@ def gerar_gpu(
     backplate.visual.material = mats["aluminio"]
     cena.add_geometry(backplate, node_name="backplate_gpu")
 
-    saida = str(nome_arquivo)
-    cena.export(saida, file_type="glb")
-    return saida
+    return cena
+
+
+def gerar_gpu(
+    nome_arquivo: str | Path = "placa_de_video.glb",
+    num_fans: int = 3,
+    imagem_backplate: str | Path | None = None,
+    materiais: dict[str, PBRMaterial] | None = None,
+    formato_arquivo: str = "glb",
+) -> str:
+    """Gera e exporta o modelo 3D de Placa de Vídeo (GPU)."""
+    cena = construir_gpu(
+        num_fans=num_fans, imagem_backplate=imagem_backplate, materiais=materiais
+    )
+    destino = exportar_modelo(cena, nome_arquivo, formato=formato_arquivo)
+    return str(destino)

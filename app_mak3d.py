@@ -1,19 +1,25 @@
 import gradio as gr
 from PIL import Image
 
+from core.exportador import ROTULOS_FORMATO, exportar_modelo
+from core.materiais import ACABAMENTOS_METAL, PRESETS_PBR, obter_materiais
 from core.paths import (
     garantir_diretorio_saida,
     gerar_caminho_saida,
     limpar_saidas_antigas,
 )
 from core.pecas import (
-    gerar_cooler,
-    gerar_gpu,
-    gerar_hard_disk,
-    gerar_memoria_ram,
-    gerar_ssd_nvme,
+    construir_cooler,
+    construir_gpu,
+    construir_hard_disk,
+    construir_memoria_ram,
+    construir_ssd_nvme,
 )
-from core.validador import validar_glb
+from core.validador import (
+    formatar_telemetria_markdown,
+    validar_geometria,
+    validar_glb,
+)
 from motor_depth_v2 import detectar_backends_disponiveis
 from motor_imagem_v2 import (
     imagem_para_silhueta_solida,
@@ -32,47 +38,92 @@ OPCOES_HARDWARE = [
 ]
 
 
-def _formatar_telemetria(caminho_glb: str, extra: str = "") -> str:
-    res = validar_glb(caminho_glb)
-    tamanho_kb = (res.tamanho_bytes or 0) / 1024.0
-    status_wt = "Sim (Watertight)" if res.todas_watertight else "Não"
-    texto = (
-        f"**Validação da Malha:** {res.num_geometrias} geometria(s) | "
-        f"{res.total_vertices:,} vértices | {res.total_faces:,} triângulos | "
-        f"Sólido fechado: **{status_wt}** | Tamanho: **{tamanho_kb:.1f} KB**"
+def _exportar_com_preview(
+    objeto, prefixo: str, rotulo_formato: str, extra: str = ""
+) -> tuple[str, str, str]:
+    """
+    Exporta o modelo no formato escolhido (para download) e garante um preview
+    `.glb` para renderização PBR confiável no `gr.Model3D`.
+    """
+    formato = ROTULOS_FORMATO.get(rotulo_formato, "glb")
+    caminho_preview = gerar_caminho_saida(prefixo, extensao="glb")
+    exportar_modelo(objeto, caminho_preview, formato="glb")
+
+    if formato == "glb":
+        caminho_download = caminho_preview
+    else:
+        caminho_export = gerar_caminho_saida(prefixo, extensao=formato)
+        caminho_download = exportar_modelo(objeto, caminho_export, formato=formato)
+
+    res_geometria = validar_geometria(objeto)
+    res_preview = validar_glb(caminho_preview)
+    res_geometria.tamanho_bytes = res_preview.tamanho_bytes
+    telemetria = formatar_telemetria_markdown(
+        res_geometria,
+        formato=formato,
+        tamanho_export_bytes=caminho_download.stat().st_size,
+        extra=extra,
     )
-    return f"{texto} | {extra}" if extra else texto
+    return str(caminho_preview), str(caminho_download), telemetria
 
 
 def processar_peca_catalogo(
-    tipo_peca: str, num_fans_gpu: int, num_pas_cooler: int, ram_rgb: bool
-) -> tuple[str, str]:
+    tipo_peca: str,
+    num_fans_gpu: int,
+    num_pas_cooler: int,
+    ram_rgb: bool,
+    preset_pbr: str,
+    acabamento_metal: str,
+    usar_cores_custom: bool,
+    cor_pcb: str,
+    cor_metal: str,
+    cor_rgb: str,
+    imagem_custom: str | None,
+    rotulo_formato: str,
+) -> tuple[str, str, str]:
     limpar_saidas_antigas()
 
-    if tipo_peca == 'Hard Disk (HD 3.5" Desktop)':
-        caminho = str(gerar_caminho_saida("hd_35_desktop"))
-        gerar_hard_disk(caminho, formato="3.5")
-    elif tipo_peca == 'Hard Disk (HD 2.5" Notebook)':
-        caminho = str(gerar_caminho_saida("hd_25_notebook"))
-        gerar_hard_disk(caminho, formato="2.5")
-    elif tipo_peca == "SSD NVMe M.2 2280":
-        caminho = str(gerar_caminho_saida("ssd_nvme_2280"))
-        gerar_ssd_nvme(caminho)
-    elif tipo_peca == "Memória RAM DDR4/DDR5":
-        sufixo = "ram_rgb" if ram_rgb else "ram_padrao"
-        caminho = str(gerar_caminho_saida(sufixo))
-        gerar_memoria_ram(caminho, rgb=bool(ram_rgb))
-    elif tipo_peca == "Cooler 120mm":
-        caminho = str(gerar_caminho_saida(f"cooler_120mm_{int(num_pas_cooler)}pas"))
-        gerar_cooler(caminho, num_pas=int(num_pas_cooler))
-    elif tipo_peca == "Placa de Vídeo (GPU)":
-        fans = int(num_fans_gpu)
-        caminho = str(gerar_caminho_saida(f"gpu_{fans}fan"))
-        gerar_gpu(caminho, num_fans=fans)
-    else:
-        raise gr.Error(f"Peça não suportada: {tipo_peca}")
+    try:
+        mats = obter_materiais(
+            preset=preset_pbr,
+            cor_pcb=cor_pcb if usar_cores_custom else None,
+            cor_metal=cor_metal if usar_cores_custom else None,
+            cor_rgb=cor_rgb if usar_cores_custom else None,
+            acabamento_metal=acabamento_metal,
+        )
 
-    return caminho, _formatar_telemetria(caminho)
+        if tipo_peca == 'Hard Disk (HD 3.5" Desktop)':
+            prefixo = "hd_35_desktop"
+            cena = construir_hard_disk(
+                formato="3.5", materiais=mats, imagem_etiqueta=imagem_custom
+            )
+        elif tipo_peca == 'Hard Disk (HD 2.5" Notebook)':
+            prefixo = "hd_25_notebook"
+            cena = construir_hard_disk(
+                formato="2.5", materiais=mats, imagem_etiqueta=imagem_custom
+            )
+        elif tipo_peca == "SSD NVMe M.2 2280":
+            prefixo = "ssd_nvme_2280"
+            cena = construir_ssd_nvme(materiais=mats)
+        elif tipo_peca == "Memória RAM DDR4/DDR5":
+            prefixo = "ram_rgb" if ram_rgb else "ram_padrao"
+            cena = construir_memoria_ram(rgb=bool(ram_rgb), materiais=mats)
+        elif tipo_peca == "Cooler 120mm":
+            prefixo = f"cooler_120mm_{int(num_pas_cooler)}pas"
+            cena = construir_cooler(num_pas=int(num_pas_cooler), materiais=mats)
+        elif tipo_peca == "Placa de Vídeo (GPU)":
+            fans = int(num_fans_gpu)
+            prefixo = f"gpu_{fans}fan"
+            cena = construir_gpu(
+                num_fans=fans, imagem_backplate=imagem_custom, materiais=mats
+            )
+        else:
+            raise ValueError(f"Peça não suportada: {tipo_peca}")
+    except (ValueError, RuntimeError, FileNotFoundError) as exc:
+        raise gr.Error(str(exc)) from exc
+
+    extra = f"Preset: **{preset_pbr}** ({acabamento_metal})"
+    return _exportar_com_preview(cena, prefixo, rotulo_formato, extra=extra)
 
 
 def processar_imagem_v2(
@@ -89,7 +140,8 @@ def processar_imagem_v2(
     suavizacao_sigma: float,
     gama_profundidade: float,
     resolucao: int,
-) -> tuple[str, Image.Image | None, str]:
+    rotulo_formato: str,
+) -> tuple[str, str, Image.Image | None, str]:
     if not imagem_path:
         raise gr.Error("Por favor, faça upload de uma imagem (.jpg ou .png).")
 
@@ -100,7 +152,6 @@ def processar_imagem_v2(
     try:
         if modo == "Sólido Texturizado + Relevo Suave":
             prefixo = "imagem_depth_ai" if usar_depth_ai else "imagem_relevo_lum"
-            saida = str(gerar_caminho_saida(prefixo))
             malha, preview_depth = imagem_para_solido_relevo_com_preview(
                 imagem_path,
                 largura_cm=float(largura_cm),
@@ -121,7 +172,7 @@ def processar_imagem_v2(
                 else "Motor: **Luminância (Nível 1)**"
             )
         else:
-            saida = str(gerar_caminho_saida("imagem_extrusao_cad"))
+            prefixo = "imagem_extrusao_cad"
             malha = imagem_para_silhueta_solida(
                 imagem_path,
                 largura_cm=float(largura_cm),
@@ -131,8 +182,10 @@ def processar_imagem_v2(
     except (RuntimeError, ValueError, FileNotFoundError) as exc:
         raise gr.Error(str(exc)) from exc
 
-    malha.export(saida, file_type="glb")
-    return saida, preview_depth, _formatar_telemetria(saida, extra=detalhe_motor)
+    preview_glb, arquivo_download, telemetria = _exportar_com_preview(
+        malha, prefixo, rotulo_formato, extra=detalhe_motor
+    )
+    return preview_glb, arquivo_download, preview_depth, telemetria
 
 
 _BACKENDS = detectar_backends_disponiveis()
@@ -140,15 +193,16 @@ _RESUMO_BACKENDS = (
     f"ONNX Runtime: {'OK' if _BACKENDS['onnx'] else 'Indisponível'} | "
     f"PyTorch/Transformers: {'OK' if _BACKENDS['torch'] else 'Opcional'}"
 )
+_OPCOES_FORMATO = list(ROTULOS_FORMATO.keys())
 
 # ==========================================
-# INTERFACE VISUAL (GRADIO — v1.2)
+# INTERFACE VISUAL (GRADIO — v1.4)
 # ==========================================
-with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
-    gr.Markdown("# 🛠️ mak3d Studio — Gerador de Modelos 3D (.glb)")
+with gr.Blocks(title="mak3d Studio - Gerador 3D PBR") as app:
+    gr.Markdown("# 🛠️ mak3d Studio — Gerador de Modelos 3D (.glb / .stl / .obj / .gltf)")
     gr.Markdown(
-        "Gere peças de hardware paramétricas com CSG (`Manifold3D`) ou converta imagens "
-        "`.jpg`/`.png` em sólidos 3D fechados (*watertight*) com **Depth Anything V2** e PBR."
+        "Modelagem paramétrica com CSG (`Manifold3D`), customização **PBR** dinâmica, "
+        "reconstrução 3D via **Depth Anything V2** e exportação multi-formato pronta para web ou impressão 3D."
     )
 
     with gr.Tabs():
@@ -179,21 +233,65 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         value=True,
                         label="Barra de Iluminação RGB (Memória RAM)",
                     )
+
+                    with gr.Accordion("🎨 Customização PBR & Personalização", open=False):
+                        preset_pbr = gr.Dropdown(
+                            choices=list(PRESETS_PBR.keys()),
+                            value="Padrão (Stealth Dark)",
+                            label="Preset de Materiais PBR",
+                        )
+                        acabamento_metal = gr.Dropdown(
+                            choices=list(ACABAMENTOS_METAL.keys()),
+                            value="Escovado",
+                            label="Acabamento Metálico",
+                        )
+                        check_cores_custom = gr.Checkbox(
+                            value=False,
+                            label="Sobrescrever cores do preset manualmente",
+                        )
+                        with gr.Row():
+                            cor_pcb = gr.ColorPicker(value="#0D0D12", label="Cor PCB")
+                            cor_metal = gr.ColorPicker(value="#24262B", label="Cor Metal")
+                            cor_rgb = gr.ColorPicker(value="#1AE6FF", label="Cor RGB")
+                        img_custom_peca = gr.Image(
+                            type="filepath",
+                            label="Imagem Opcional (Backplate GPU ou Etiqueta HD)",
+                        )
+
+                    formato_peca = gr.Dropdown(
+                        choices=_OPCOES_FORMATO,
+                        value=_OPCOES_FORMATO[0],
+                        label="Formato de Exportação",
+                    )
                     btn_gerar_peca = gr.Button(
-                        "Gerar Modelo 3D (.glb)", variant="primary"
+                        "Gerar Modelo 3D", variant="primary"
                     )
 
                 with gr.Column(scale=2):
                     visor_peca = gr.Model3D(
                         label="Visualizador 3D Interativo (Arraste para girar / Scroll para zoom)",
-                        height=480,
+                        height=460,
                     )
+                    download_peca = gr.File(label="Download do Arquivo Exportado")
                     status_peca = gr.Markdown("")
 
             btn_gerar_peca.click(
                 fn=processar_peca_catalogo,
-                inputs=[seletor_peca, slider_fans, slider_pas, check_ram_rgb],
-                outputs=[visor_peca, status_peca],
+                inputs=[
+                    seletor_peca,
+                    slider_fans,
+                    slider_pas,
+                    check_ram_rgb,
+                    preset_pbr,
+                    acabamento_metal,
+                    check_cores_custom,
+                    cor_pcb,
+                    cor_metal,
+                    cor_rgb,
+                    img_custom_peca,
+                    formato_peca,
+                ],
+                outputs=[visor_peca, download_peca, status_peca],
             )
 
         # ABA 2: IMAGEM (.JPG / .PNG) -> SÓLIDO 3D (NÍVEL 1 & FASE 2 DEPTH AI)
@@ -270,17 +368,23 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         step=10,
                         label="Resolução da Malha (detalhe do relevo)",
                     )
+                    formato_img = gr.Dropdown(
+                        choices=_OPCOES_FORMATO,
+                        value=_OPCOES_FORMATO[0],
+                        label="Formato de Exportação",
+                    )
                     btn_gerar_img = gr.Button(
-                        "Converter Imagem para .GLB", variant="primary"
+                        "Converter Imagem para 3D", variant="primary"
                     )
 
                 with gr.Column(scale=2):
                     visor_img = gr.Model3D(
-                        label="Preview 3D do Sólido Gerado", height=440
+                        label="Preview 3D do Sólido Gerado", height=420
                     )
+                    download_img = gr.File(label="Download do Arquivo Exportado")
                     preview_profundidade = gr.Image(
                         label="Mapa de Profundidade 2D Utilizado (Inferno)",
-                        height=220,
+                        height=210,
                         interactive=False,
                     )
                     status_img = gr.Markdown("")
@@ -301,8 +405,9 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                     sigma_slider,
                     gama_slider,
                     res_slider,
+                    formato_img,
                 ],
-                outputs=[visor_img, preview_profundidade, status_img],
+                outputs=[visor_img, download_img, preview_profundidade, status_img],
             )
 
 if __name__ == "__main__":

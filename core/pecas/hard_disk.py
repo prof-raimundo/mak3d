@@ -1,25 +1,89 @@
 from pathlib import Path
 import numpy as np
+from PIL import Image
 import trimesh
+from trimesh.visual import TextureVisuals
+from trimesh.visual.material import PBRMaterial
 
+from core.exportador import exportar_modelo
 from core.materiais import obter_materiais
 
 
-def gerar_hard_disk(
-    nome_arquivo: str | Path = "hard_disk_hd.glb", formato: str = "3.5"
-) -> str:
-    """
-    Gera um Hard Disk detalhado com materiais PBR em formato 3.5" (Desktop)
-    ou 2.5" (Notebook), incluindo PCB, conectores SATA, prato espelhado,
-    eixo central, atuador, cabeçote magnético e parafusos de fixação.
-    """
+def _criar_etiqueta_texturizada(
+    imagem_etiqueta: str | Path, largura: float, altura: float
+) -> trimesh.Trimesh:
+    """Cria placa retangular fina com textura UV para etiqueta personalizada."""
+    img = Image.open(imagem_etiqueta).convert("RGBA")
+    esp = 0.03
+    meia_l, meia_a = largura / 2.0, altura / 2.0
+    verts = np.array(
+        [
+            [-meia_l, -meia_a, esp / 2],
+            [meia_l, -meia_a, esp / 2],
+            [meia_l, meia_a, esp / 2],
+            [-meia_l, meia_a, esp / 2],
+            [-meia_l, -meia_a, -esp / 2],
+            [meia_l, -meia_a, -esp / 2],
+            [meia_l, meia_a, -esp / 2],
+            [-meia_l, meia_a, -esp / 2],
+        ],
+        dtype=np.float32,
+    )
+    faces = np.array(
+        [
+            [0, 1, 2],
+            [0, 2, 3],
+            [4, 6, 5],
+            [4, 7, 6],
+            [0, 4, 5],
+            [0, 5, 1],
+            [1, 5, 6],
+            [1, 6, 2],
+            [2, 6, 7],
+            [2, 7, 3],
+            [3, 7, 4],
+            [3, 4, 0],
+        ],
+        dtype=np.int64,
+    )
+    uv = np.array(
+        [
+            [0.0, 0.0],
+            [1.0, 0.0],
+            [1.0, 1.0],
+            [0.0, 1.0],
+            [0.0, 0.0],
+            [1.0, 0.0],
+            [1.0, 1.0],
+            [0.0, 1.0],
+        ],
+        dtype=np.float32,
+    )
+    placa = trimesh.Trimesh(vertices=verts, faces=faces, process=False)
+    placa.fix_normals()
+    placa.visual = TextureVisuals(
+        uv=uv,
+        material=PBRMaterial(
+            baseColorTexture=img,
+            metallicFactor=0.05,
+            roughnessFactor=0.45,
+        ),
+    )
+    return placa
+
+
+def construir_hard_disk(
+    formato: str = "3.5",
+    materiais: dict[str, PBRMaterial] | None = None,
+    imagem_etiqueta: str | Path | None = None,
+) -> trimesh.Scene:
+    """Constrói a cena 3D PBR de um Hard Disk 3.5" (Desktop) ou 2.5" (Notebook)."""
     if formato not in ("3.5", "2.5"):
         raise ValueError(f"Formato de HD inválido: '{formato}'. Use '3.5' ou '2.5'.")
 
     cena = trimesh.Scene()
-    mats = obter_materiais()
+    mats = materiais or obter_materiais()
 
-    # Dimensões reais em cm (3.5" Desktop vs 2.5" Notebook)
     if formato == "3.5":
         largura, profundidade, altura = 10.16, 14.6, 2.61
     else:
@@ -27,12 +91,10 @@ def gerar_hard_disk(
 
     escala_sata = 1.0 if formato == "3.5" else 0.72
 
-    # 1. Chassi principal (base)
     base = trimesh.creation.box(extents=(largura, profundidade, altura * 0.65))
     base.visual.material = mats["metal_escuro"]
     cena.add_geometry(base, node_name="chassi_base")
 
-    # 2. Placa lógica (PCB) na parte inferior
     pcb = trimesh.creation.box(
         extents=(largura * 0.85, profundidade * 0.55, 0.12)
     )
@@ -40,7 +102,6 @@ def gerar_hard_disk(
     pcb.visual.material = mats["pcb_verde"]
     cena.add_geometry(pcb, node_name="placa_pcb")
 
-    # 3. Conectores SATA (energia e dados na traseira)
     sata_energia = trimesh.creation.box(
         extents=(2.2 * escala_sata, 0.8 * escala_sata, max(0.32, altura * 0.18))
     )
@@ -59,7 +120,6 @@ def gerar_hard_disk(
     sata_dados.visual.material = mats["plastico_fosco"]
     cena.add_geometry(sata_dados, node_name="conector_sata_dados")
 
-    # 4. Compartimento superior aberto (moldura de alumínio)
     moldura = trimesh.creation.box(
         extents=(largura * 0.94, profundidade * 0.94, altura * 0.25)
     )
@@ -67,14 +127,12 @@ def gerar_hard_disk(
     moldura.visual.material = mats["aluminio"]
     cena.add_geometry(moldura, node_name="moldura_superior")
 
-    # 5. Prato magnético (disco espelhado)
     raio_disco = largura * 0.42
     disco = trimesh.creation.cylinder(radius=raio_disco, height=0.12, sections=96)
     disco.apply_translation((0, profundidade * 0.12, altura * 0.58))
     disco.visual.material = mats["espelho"]
     cena.add_geometry(disco, node_name="prato_magnetico")
 
-    # 6. Eixo central (Spindle)
     eixo = trimesh.creation.cylinder(
         radius=raio_disco * 0.22, height=0.22, sections=48
     )
@@ -82,7 +140,6 @@ def gerar_hard_disk(
     eixo.visual.material = mats["aluminio"]
     cena.add_geometry(eixo, node_name="eixo_central")
 
-    # 7. Conjunto atuador (pivô + braço + cabeçote dourado)
     pos_pivo = (-largura * 0.26, -profundidade * 0.26, altura * 0.58)
     pivo = trimesh.creation.cylinder(
         radius=largura * 0.11, height=0.26, sections=48
@@ -109,7 +166,6 @@ def gerar_hard_disk(
     ponta.visual.material = mats["ouro"]
     cena.add_geometry(ponta, node_name="cabecote_leitura")
 
-    # 8. Parafusos nos quatro cantos
     offsets_x = (-largura * 0.42, largura * 0.42)
     offsets_y = (-profundidade * 0.42, profundidade * 0.42)
     for i, x in enumerate(offsets_x):
@@ -121,6 +177,26 @@ def gerar_hard_disk(
             parafuso.visual.material = mats["metal_escuro"]
             cena.add_geometry(parafuso, node_name=f"parafuso_{i}_{j}")
 
-    saida = str(nome_arquivo)
-    cena.export(saida, file_type="glb")
-    return saida
+    if imagem_etiqueta:
+        etiqueta = _criar_etiqueta_texturizada(
+            imagem_etiqueta, largura * 0.68, profundidade * 0.28
+        )
+        etiqueta.apply_translation((0, -profundidade * 0.28, altura * 0.57))
+        cena.add_geometry(etiqueta, node_name="etiqueta_hd")
+
+    return cena
+
+
+def gerar_hard_disk(
+    nome_arquivo: str | Path = "hard_disk_hd.glb",
+    formato: str = "3.5",
+    materiais: dict[str, PBRMaterial] | None = None,
+    imagem_etiqueta: str | Path | None = None,
+    formato_arquivo: str = "glb",
+) -> str:
+    """Gera e exporta o modelo 3D de Hard Disk no formato desejado."""
+    cena = construir_hard_disk(
+        formato=formato, materiais=materiais, imagem_etiqueta=imagem_etiqueta
+    )
+    destino = exportar_modelo(cena, nome_arquivo, formato=formato_arquivo)
+    return str(destino)

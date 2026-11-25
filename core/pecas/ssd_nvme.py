@@ -1,19 +1,21 @@
 from pathlib import Path
 import trimesh
+from trimesh.visual.material import PBRMaterial
 
 from core.csg_utils import cortar_caixa, furar_malha
+from core.exportador import exportar_modelo
 from core.materiais import obter_materiais
 
 
-def gerar_ssd_nvme(nome_arquivo: str | Path = "ssd_nvme_2280.glb") -> str:
-    """Gera um SSD NVMe M.2 2280 com furo de fixação e entalhe M-Key via CSG."""
+def construir_ssd_nvme(
+    materiais: dict[str, PBRMaterial] | None = None,
+) -> trimesh.Scene:
+    """Constrói a cena 3D PBR de um SSD NVMe M.2 2280 com cortes booleanos CSG."""
     cena = trimesh.Scene()
-    mats = obter_materiais()
+    mats = materiais or obter_materiais()
 
-    # Dimensões padrão M.2 2280 (2.2 cm x 8.0 cm x 0.08 cm)
     largura, comprimento, espessura = 2.2, 8.0, 0.08
 
-    # 1. Placa PCB base com furo semicircular M2 e entalhe M-Key
     pcb = trimesh.creation.box(extents=(largura, comprimento, espessura))
     pcb = furar_malha(
         pcb,
@@ -29,7 +31,6 @@ def gerar_ssd_nvme(nome_arquivo: str | Path = "ssd_nvme_2280.glb") -> str:
     pcb.visual.material = mats["pcb_preto"]
     cena.add_geometry(pcb, node_name="pcb_nvme")
 
-    # 2. Contatos dourados M.2 alinhados com o corte M-Key
     contatos = trimesh.creation.box(
         extents=(largura * 0.92, 0.4, espessura * 1.15)
     )
@@ -42,7 +43,6 @@ def gerar_ssd_nvme(nome_arquivo: str | Path = "ssd_nvme_2280.glb") -> str:
     contatos.visual.material = mats["ouro"]
     cena.add_geometry(contatos, node_name="pinos_m2")
 
-    # 3. Controladora e chips NAND Flash
     controladora = trimesh.creation.box(extents=(0.8, 0.8, 0.1))
     controladora.apply_translation((0, -comprimento * 0.28, espessura))
     controladora.visual.material = mats["metal_escuro"]
@@ -54,6 +54,15 @@ def gerar_ssd_nvme(nome_arquivo: str | Path = "ssd_nvme_2280.glb") -> str:
         nand.visual.material = mats["chip_silicio"]
         cena.add_geometry(nand, node_name=f"chip_nand_{i}")
 
-    saida = str(nome_arquivo)
-    cena.export(saida, file_type="glb")
-    return saida
+    return cena
+
+
+def gerar_ssd_nvme(
+    nome_arquivo: str | Path = "ssd_nvme_2280.glb",
+    materiais: dict[str, PBRMaterial] | None = None,
+    formato_arquivo: str = "glb",
+) -> str:
+    """Gera e exporta o modelo 3D de SSD NVMe M.2 2280."""
+    cena = construir_ssd_nvme(materiais=materiais)
+    destino = exportar_modelo(cena, nome_arquivo, formato=formato_arquivo)
+    return str(destino)
