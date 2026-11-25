@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Testes e linters
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Artefatos 3D gerados em runtime
+saida_glb/*.glb
+saida_glb/*.gltf
+saida_glb/*.stl
+saida_glb/*.obj
+!saida_glb/.gitkeep
+*.glb
+
+# Modelos de IA e caches locais
+models/
+*.onnx
+*.pt
+*.pth
+*.safetensors
+.gradio/
+
+# Sistema operacional e IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

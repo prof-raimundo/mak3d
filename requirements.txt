@@ -1,0 +1,12 @@
+# Dependências principais do mak3d Studio (validadas em Python 3.14 Windows x64)
+trimesh>=5.2.2
+manifold3d>=3.5.5
+numpy>=2.0.0
+scipy>=1.14.0
+pillow>=11.0.0
+scikit-image>=0.25.0
+shapely>=2.1.0
+mapbox-earcut>=2.0.0
+gradio>=6.0.0
+rembg>=2.0.0
+onnxruntime>=1.20.0

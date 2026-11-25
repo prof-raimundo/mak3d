@@ -1,0 +1,85 @@
+from core.csg_utils import cortar_caixa, furar_malha, imagem_para_malha_3d
+from core.materiais import obter_materiais
+import trimesh
+
+
+def gerar_gpu(
+    nome_arquivo="placa_de_video.glb", num_fans=3, imagem_backplate=None
+):
+    cena = trimesh.Scene()
+    mats = obter_materiais()
+
+    comprimento = 28.0 if num_fans == 3 else 21.0
+    altura_gpu, espessura = 12.5, 4.5
+
+    # 1. Carcaça frontal (Shroud) com aberturas circulares escavadas para os fans
+    shroud = trimesh.creation.box(
+        extents=(comprimento, altura_gpu, espessura * 0.45)
+    )
+    raio_fan = 4.2
+    espacamento = (comprimento - 4.0) / num_fans
+    inicio_x = -((num_fans - 1) * espacamento) / 2
+
+    for i in range(num_fans):
+        pos_x = inicio_x + i * espacamento
+        shroud = furar_malha(shroud, raio_fan, espessura * 2, (pos_x, 0, 0))
+        # Rotor interno de cada fan
+        rotor = trimesh.creation.cylinder(
+            radius=raio_fan * 0.92, height=0.4, sections=48
+        )
+        rotor.apply_translation((pos_x, 0, -0.2))
+        rotor.visual.material = mats["plastico_fosco"]
+        cena.add_geometry(rotor, node_name=f"fan_{i}")
+
+    shroud.visual.material = mats["metal_escuro"]
+    cena.add_geometry(shroud, node_name="carcaca_gpu")
+
+    # 2. Bloco dissipador de alumínio + Heatpipes de cobre
+    dissipador = trimesh.creation.box(
+        extents=(comprimento * 0.94, altura_gpu * 0.88, espessura * 0.45)
+    )
+    dissipador.apply_translation((0, 0, -espessura * 0.42))
+    dissipador.visual.material = mats["aluminio"]
+    cena.add_geometry(dissipador, node_name="bloco_dissipador")
+
+    for offset_y in (-2.5, 2.5):
+        tubo = trimesh.creation.cylinder(
+            radius=0.32, height=comprimento * 0.96, sections=24
+        )
+        rot_y = trimesh.transformations.rotation_matrix(1.5708, (0, 1, 0))
+        tubo.apply_transform(rot_y)
+        tubo.apply_translation((0, offset_y, -espessura * 0.42))
+        tubo.visual.material = mats["cobre"]
+        cena.add_geometry(tubo, node_name=f"heatpipe_{offset_y}")
+
+    # 3. PCB + Conector PCIe x16 inferior
+    pcb = trimesh.creation.box(
+        extents=(comprimento * 0.96, altura_gpu * 0.92, 0.16)
+    )
+    pcb.apply_translation((0, 0, -espessura * 0.7))
+    pcb.visual.material = mats["pcb_preto"]
+    cena.add_geometry(pcb, node_name="pcb_gpu")
+
+    pcie = trimesh.creation.box(extents=(8.9, 0.8, 0.18))
+    pcie.apply_translation((-comprimento * 0.25, -altura_gpu * 0.48, -espessura * 0.7))
+    pcie = cortar_caixa(
+        pcie, (0.2, 0.9, 0.5), (-comprimento * 0.25 - 3.1, -altura_gpu * 0.48, -espessura * 0.7)
+    )
+    pcie.visual.material = mats["ouro"]
+    cena.add_geometry(pcie, node_name="conector_pcie")
+
+    # 4. Backplate (Gerado de imagem .png/.jpg se fornecida, ou padrão metálico)
+    if imagem_backplate:
+        backplate = imagem_para_malha_3d(
+            imagem_backplate, largura_cm=comprimento * 0.96, espessura_cm=0.2
+        )
+    else:
+        backplate = trimesh.creation.box(
+            extents=(comprimento * 0.96, altura_gpu * 0.92, 0.2)
+        )
+    backplate.apply_translation((0, 0, -espessura * 0.85))
+    backplate.visual.material = mats["aluminio"]
+    cena.add_geometry(backplate, node_name="backplate_gpu")
+
+    cena.export(nome_arquivo, file_type="glb")
+    print(f"Placa de Vídeo salva em: {nome_arquivo}")
