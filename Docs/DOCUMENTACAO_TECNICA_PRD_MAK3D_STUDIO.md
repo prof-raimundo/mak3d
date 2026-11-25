@@ -1,24 +1,28 @@
-# Documentação Técnica e PRD — mak3d Studio (MVP v1.0)
+# Documentação Técnica e PRD — mak3d Studio (`v1.6.0`)
 
-**Projeto:** mak3d Studio — Motor Procedural & Visão Computacional para Geração de Modelos 3D (`.glb`)  
-**Versão do Documento:** 1.0 (Baseline MVP)  
+**Projeto:** mak3d Studio — Motor Procedural CSG, PC Builder & Visão Computacional para Modelos 3D  
+**Versão do Documento:** 1.6 (Fases 0 a 4 Concluídas)  
 **Data:** 25 de Novembro de 2026  
-**Ambiente Base:** Python 3.14 (Windows x64) | Caminho Raiz: `C:\DevProjetcs\mak3d\`
+**Ambiente Base:** Python 3.14.5 (Windows x64) | Caminho Raiz: `C:\DevProjetcs\mak3d\`
 
 ---
 
 ## 1. Visão Geral do Produto (Product Overview)
 
 ### 1.1. Declaração do Problema
-A criação de ativos 3D no formato padrão da web e motores gráficos (`glTF 2.0 / .glb`) exige normalmente modelagem manual complexa em softwares CAD/DCC (como Blender ou SolidWorks) ou dependência de APIs pagas em nuvem. Para catálogos de hardware de computadores e prototipagem rápida a partir de imagens 2D, falta uma solução local, automatizada, parametrizável e capaz de gerar malhas sólidas fechadas (*watertight*) com materiais físicos realistas (PBR).
+A criação de ativos 3D no padrão da web, motores gráficos (`glTF 2.0 / .glb`) e impressão 3D (`.stl`) exige normalmente modelagem manual em softwares CAD/DCC (Blender, SolidWorks) ou dependência de APIs pagas em nuvem. Para catálogos de hardware de computadores, composições de sistemas completos e prototipagem rápida a partir de imagens 2D, falta uma solução local, automatizada, parametrizável e capaz de gerar malhas sólidas fechadas (*watertight*) com materiais físicos realistas (PBR).
 
 ### 1.2. Proposta de Valor
-O **mak3d Studio** é uma aplicação híbrida desenvolvida em Python que combina **modelagem procedural paramétrica (CSG)** com **reconstrução volumétrica a partir de imagens 2D (`.jpg` / `.png`)**, entregando modelos `.glb` prontos para visualização web, jogos, catálogos técnicos ou impressão 3D por meio de uma interface gráfica interativa.
+O **mak3d Studio** é uma aplicação híbrida 100% local em Python que combina:
+1. **Modelagem procedural paramétrica com CSG real (`Manifold3D`)** para peças individuais de hardware.
+2. **Montador de Cena 3D (`PC Builder`)** baseado em pontos de ancoragem mecânica (`MountPoint`) com validação física de compatibilidade e **Vista Explodida**.
+3. **Reconstrução volumétrica a partir de imagens 2D (`.jpg` / `.png`)** com remoção automática de fundo (`rembg` / `u2net`) e estimativa neural de profundidade (**Depth Anything V2** via ONNX Runtime ou PyTorch).
+4. **Customização PBR dinâmica e exportação multi-formato** (`.glb`, `.gltf` autocontido, `.stl` em `mm` e `.obj`) com telemetria geométrica em tempo real.
 
 ### 1.3. Público-Alvo e Casos de Uso
-* **Desenvolvedores Web e de Jogos (Three.js, Unity, Unreal):** Geração rápida de ativos *Low/Mid-Poly* leves com materiais PBR nativos.
-* **Integradores e Lojas de Hardware:** Criação de catálogos visuais 3D interativos de componentes de PC (HDs, SSDs, RAM, GPUs, Coolers).
-* **Designers e Makers:** Conversão de logotipos, adesivos e fotos de componentes em sólidos 3D texturizados e fechados.
+* **Desenvolvedores Web e de Jogos (Three.js, Unity, Unreal):** Geração rápida de ativos *Low/Mid-Poly* leves com hierarquia de nós preservada e materiais PBR nativos.
+* **Integradores e Lojas de Hardware:** Criação de catálogos visuais 3D interativos e pré-visualização de montagens completas de PC com checagem de espaço interno.
+* **Designers e Makers:** Conversão de logotipos, adesivos e fotografias em sólidos 3D texturizados *watertight* prontos para visualização web ou fatiamento 3D (`.stl` em `mm`).
 
 ---
 
@@ -26,21 +30,25 @@ O **mak3d Studio** é uma aplicação híbrida desenvolvida em Python que combin
 
 ### 2.1. Requisitos Funcionais (RF)
 
-| ID | Requisito | Descrição Técnica | Status (MVP) |
+| ID | Requisito | Descrição Técnica | Status |
 | :--- | :--- | :--- | :---: |
-| **RF-01** | **Exportação Binária `.glb`** | Exportar cenas e malhas no padrão `glTF 2.0 Binary (.glb)` contendo geometria, normais, mapeamento UV e materiais PBR embutidos. | Concluído |
-| **RF-02** | **Operações Booleanas Reais (CSG)** | Executar união, diferença (furos cilíndricos e cortes retangulares) e escavações reais via motor `Manifold3D`, garantindo malhas *watertight*. | Concluído |
-| **RF-03** | **Catálogo Paramétrico de Hardware** | Gerar componentes de PC com medidas proporcionais reais: Hard Disk (3.5" e 2.5"), SSD NVMe M.2 2280, Memória RAM DDR4/DDR5 RGB, Cooler 120mm e Placa de Vídeo (Dual/Triple Fan). | Concluído |
-| **RF-04** | **Materiais PBR Nativos** | Aplicar propriedades físicas de metalicidade (`metallicFactor`), rugosidade (`roughnessFactor`) e emissividade (`emissiveFactor` para RGB). | Concluído |
-| **RF-05** | **Remoção Automática de Fundo (IA)** | Isolar o objeto principal de imagens `.jpg`/`.png` usando segmentação neural offline (`rembg` / `u2net`) antes da reconstrução 3D. | Concluído |
-| **RF-06** | **Reconstrução Imagem -> Sólido 3D** | Suportar dois modos de conversão: (a) **Sólido Texturizado + Relevo Suave** (malha dupla-face fechada com filtro Gaussiano e UV mapping) e (b) **Extrusão de Contorno CAD** (vetorização de silhueta via `skimage` + `shapely`). | Concluído |
-| **RF-07** | **Interface Web Local Interativa** | Fornecer UI baseada em `Gradio` com controles paramétricos, upload de imagem, visualizador 3D interativo (`gr.Model3D`) e download direto. | Concluído |
+| **RF-01** | **Exportação Multi-Formato** | Exportar cenas e malhas em `.glb` (glTF 2.0 binário), `.gltf` autocontido (buffers embutidos Data URI), `.stl` (escala automática `cm -> mm` para impressão 3D) e `.obj`. | **Concluído (`v1.4`)** |
+| **RF-02** | **Operações Booleanas Reais (CSG)** | Executar cortes cilíndricos e retangulares reais via `Manifold3D`, garantindo malhas *watertight* em todas as peças paramétricas. | **Concluído (`v1.0`)** |
+| **RF-03** | **Catálogo Paramétrico Completo** | Gerar 12 variações de hardware em medidas reais: HD 3.5"/2.5", SSD NVMe M.2 2280, RAM DDR4/DDR5 RGB, Cooler 120mm, GPU Dual/Triple Fan, Placa-Mãe ATX/mATX, Fonte ATX (PSU), Water Cooler AIO 240mm e Gabinete Mid-Tower/mATX. | **Concluído (`v1.6`)** |
+| **RF-04** | **Materiais PBR Dinâmicos** | Presets PBR, seleção de acabamento metálico (`Polido`, `Escovado`, `Fosco`), color pickers dinâmicos (PCB, metal, RGB emissivo) e vidro temperado (`alphaMode="BLEND"`). | **Concluído (`v1.4`)** |
+| **RF-05** | **Remoção Automática de Fundo (IA)** | Isolar o objeto principal via segmentação neural offline (`rembg` / `u2net`) em sessão singleton sob demanda. | **Concluído (`v1.1`)** |
+| **RF-06** | **Reconstrução Imagem -> Sólido 3D** | (a) **Sólido Texturizado + Relevo Suave** (malha dupla-face *watertight* vetorizada em NumPy com filtro Gaussiano e UV 1:1) e (b) **Extrusão CAD** multi-polígono com furos internos e sanitização `.buffer(0)`. | **Concluído (`v1.1`)** |
+| **RF-07** | **Profundidade Neural (Depth Anything V2)** | Estimativa monocular de profundidade multi-backend (**ONNX Runtime** padrão + **PyTorch/Transformers** opcional), normalização mascarada por alfa (percentis `2%–98%`), gama, inversão Z e preview 2D (Inferno). | **Concluído (`v1.2`)** |
+| **RF-08** | **Personalização com Imagens em Hardware** | Upload opcional de imagem para backplate da GPU (silhueta CAD) ou etiqueta superior texturizada UV em HDs. | **Concluído (`v1.4`)** |
+| **RF-09** | **Montador de Cena (PC Builder)** | Encaixe automático via `MountPoint` em cena única com hierarquia de nós preservada, validação física (ATX vs. mATX, folga da GPU) e **Vista Explodida** contínua (`0.0..1.0`). | **Concluído (`v1.6`)** |
+| **RF-10** | **Telemetria e Validação Geométrica** | Validação automática de vértices, triângulos, dimensões bounding-box (`cm`/`mm`), volume (`cm³`), *watertight* e consistência de normais (`core/validador.py`). | **Concluído (`v1.4`)** |
+| **RF-11** | **Interface Web Local Interativa** | UI em `Gradio` com 3 abas (`Catálogo de Hardware`, `PC Builder`, `Imagem -> Sólido 3D`), visualizador WebGL `gr.Model3D`, download dedicado (`gr.File`) e nomes únicos livres de colisão (`core/paths.py`). | **Concluído (`v1.6`)** |
 
 ### 2.2. Requisitos Não Funcionais (RNF)
-* **RNF-01 (Execução Local / Offline):** Todo o processamento geométrico, booleano e de segmentação de imagem deve rodar localmente sem envio de dados para servidores externos.
-* **RNF-02 (Compatibilidade de Runtime):** Compatível com Python 3.14 (x64) em ambiente Windows utilizando *wheels* binárias pré-compiladas.
-* **RNF-03 (Integridade de Malha):** Todas as malhas geradas por CSG ou reconstrução de imagem devem possuir normais consistentes (`fix_normals()`) e volume fechado sem faces abertas.
-* **RNF-04 (Performance Interativa):** A geração de peças paramétricas deve levar menos de 2 segundos e a conversão de imagens em resolução padrão (`150x150`) menos de 5 segundos em CPU.
+* **RNF-01 (Execução Local / Offline):** Todo o processamento geométrico, booleano e de IA roda localmente após o cache inicial dos modelos ONNX (`u2net.onnx` e `depth-anything-v2-small/onnx/model.onnx`).
+* **RNF-02 (Compatibilidade de Runtime):** Validado em Python `3.14.5` (Windows x64) utilizando `onnxruntime 1.32.0` como backend padrão de IA, sem exigir PyTorch para operar.
+* **RNF-03 (Integridade de Malha Verificada):** Todas as malhas geradas são testadas continuamente por **31 testes automatizados** (`tests/`) verificando `is_watertight`, `is_winding_consistent`, volume positivo e round-trip `.glb`/`.stl`/`.gltf`/`.obj`.
+* **RNF-04 (Performance Interativa):** Geração de peças individuais em `< 0,2s`, montagem completa de PC em `< 0,8s` e malhas de imagem `150x150` vetorizadas em `< 0,4s` (em CPU).
 
 ---
 
@@ -50,87 +58,105 @@ O **mak3d Studio** é uma aplicação híbrida desenvolvida em Python que combin
 
 | Camada | Biblioteca / Ferramenta | Versão Validada | Função no Sistema |
 | :--- | :--- | :---: | :--- |
-| **Núcleo 3D & glTF** | `trimesh` | `5.2.2` | Criação de primitivas, cenas, materiais PBR, mapeamento UV e exportação `.glb`. |
-| **Motor Booleano (CSG)** | `manifold3d` | `3.5.5` | Operações booleanas de alta precisão e garantia de malhas *manifold*. |
-| **Computação Numérica** | `numpy` / `scipy` | `2.5.5` / `1.18.1` | Manipulação de matrizes de vértices, transformações espaciais e `gaussian_filter`. |
-| **Visão Computacional** | `scikit-image` / `Pillow` | `0.26.0` / `12.3.0` | Extração de contornos (`marching squares`), manipulação de canais RGBA e luminância. |
-| **Segmentação IA** | `rembg` / `onnxruntime` | Latest (py3.14) | Remoção automática de fundo via modelo `u2net.onnx`. |
-| **Geometria Planar** | `shapely` / `mapbox-earcut` | `2.2.0` / `2.1.0` | Simplificação topológica de polígonos 2D e triangulação para extrusão 3D. |
-| **Interface Gráfica** | `gradio` | Latest (py3.14) | Servidor web local, formulários reativos e renderizador WebGL (`gr.Model3D`). |
+| **Núcleo 3D & glTF** | `trimesh` | `5.2.2` | Primitivas, cenas hierárquicas, PBR, UV mapping e exportação `.glb/.gltf/.stl/.obj`. |
+| **Motor Booleano (CSG)** | `manifold3d` | `3.5.5` | Operações booleanas de precisão com garantia de malhas *manifold*. |
+| **Computação Numérica** | `numpy` / `scipy` | `2.5.5` / `1.18.1` | Construção vetorizada de malhas, matrizes homogêneas 4x4 e `gaussian_filter`. |
+| **Visão Computacional** | `scikit-image` / `Pillow` | `0.26.0` / `12.3.0` | Detecção de contornos (`marching squares`), manipulação RGBA e preview de profundidade. |
+| **IA Local (Segmentação & Depth)** | `rembg` / `onnxruntime` / `huggingface-hub` | `2.0.88` / `1.32.0` / `2.4.0` | Remoção de fundo (`u2net`) e profundidade neural (`Depth-Anything-V2-Small` ONNX). |
+| **IA Opcional (CUDA)** | `torch` / `transformers` | Opcional | Backend alternativo PyTorch/Transformers para GPUs NVIDIA CUDA. |
+| **Geometria Planar** | `shapely` / `mapbox-earcut` | `2.2.0` / `2.1.0` | Hierarquia de polígonos com furos, sanitização `.buffer(0)` e extrusão CAD. |
+| **Interface Gráfica** | `gradio` | `6.32.0` | Servidor web local com 3 abas, renderizador WebGL (`gr.Model3D`) e downloads (`gr.File`). |
 
 ### 3.2. Estrutura de Diretórios do Projeto
 
 ```text
 C:\DevProjetcs\mak3d\
-├── app_mak3d.py             # Ponto de entrada da Interface Visual (Gradio Studio v1.1)
-├── motor_imagem_v2.py       # Pipeline de Visão Computacional (rembg, sólido dupla-face vetorizado, relevo Gaussiano, CAD)
-├── core/                    # Núcleo compartilhado (csg_utils.py, materiais.py, paths.py, validador.py)
-│   └── pecas/               # Catálogo paramétrico (hard_disk.py, ssd_nvme.py, memoria_ram.py, cooler.py, gpu.py)
-├── tests/                   # Suíte automatizada de testes geométricos e de integridade .glb
-├── Docs/                    # Documentação técnica, PRD, diagramas e plano de evolução
-└── saida_glb/               # Diretório de saída dos arquivos .glb gerados
+├── app_mak3d.py                 # Interface Visual Gradio (3 abas — v1.6.0)
+├── motor_depth_v2.py            # Motor Depth Anything V2 (ONNX Runtime padrão + PyTorch opcional)
+├── motor_imagem_v2.py           # Pipeline Imagem -> Sólido 3D Watertight (rembg + Depth AI + CAD)
+├── pyproject.toml               # Metadados PEP 621, extras opcionais e config pytest/ruff
+├── requirements.txt             # Dependências principais fixadas
+├── README.md                    # Guia rápido do projeto
+├── core/                        # Núcleo compartilhado
+│   ├── paths.py                 # Paths absolutos seguros e rotação de saídas
+│   ├── exportador.py            # Exportação .glb, .gltf embutido, .stl (mm) e .obj
+│   ├── validador.py             # Integridade geométrica, dimensões, volume e telemetria
+│   ├── csg_utils.py             # Operações booleanas Manifold3D
+│   ├── materiais.py             # Presets, acabamentos e customização dinâmica PBR
+│   ├── mount_points.py          # Ancoragem mecânica (MountPoint) e acoplamento de cenas
+│   └── pecas/                   # Catálogo paramétrico (10 módulos + pc_builder.py)
+├── tests/                       # 5 módulos / 31 testes automatizados (unittest/pytest)
+├── Docs/                        # PRD, diagramas Mermaid, spec Fase 2 e plano de evolução
+└── saida_glb/                   # Diretório de saída dos modelos gerados (ignorado no Git)
 ```
 
 ---
 
 ## 4. Pipelines Técnicos Detalhados
 
-### 4.1. Pipeline de Hardware Procedural (CSG + PBR)
-1. **Instanciação de Cena:** Inicialização de `trimesh.Scene()` com sistema de coordenadas em centímetros (`cm`).
-2. **Modelagem Base:** Criação de primitivas (`box`, `cylinder`) nas dimensões padrão de indústria (ex: M.2 2280 = `2.2 x 8.0 cm`, HD 3.5" = `10.16 x 14.6 x 2.61 cm`).
-3. **Subtrações Booleanas (`Manifold3D`):**
-   * *SSD NVMe / RAM:* Cortes reais nos entalhes de chaveamento (*M-Key* e chanfro DDR) e furo semicircular de fixação M2.
-   * *Cooler / GPU:* Escavação cilíndrica dos túneis de ventilação no *shroud* e furos passantes de parafusos nos quatro cantos.
-4. **Atribuição PBR:** Vinculação de `PBRMaterial` diferenciando dielétricos (PCB, plástico fosco), condutores (ouro nos contatos, cobre nos *heatpipes*, alumínio escovado) e emissivos (barras RGB).
+### 4.1. Pipeline de Hardware Procedural (CSG + PBR Dinâmico)
+1. **Resolução de Materiais (`core/materiais.py`):** Seleção de preset PBR + acabamento metálico (`Polido`, `Escovado`, `Fosco`) + sobrescrita opcional por cores hex/RGB.
+2. **Construção de Cena (`core/pecas/construir_*`):** Primitivas em centímetros (`cm`) com subtrações booleanas reais via `Manifold3D` (furos M2, entalhes M-Key/DDR/PCIe, túneis de coolers, aberturas de fonte e gabinete) e `node_name` semânticos em cada peça.
+3. **Exportação Multi-Formato (`core/exportador.py`):** Gravação em `.glb`, `.gltf` autocontido (buffers base64 Data URI), `.stl` unificado via `Scene.to_geometry()` com escala `x10` (`cm -> mm`), ou `.obj`.
 
-### 4.2. Pipeline Imagem -> Sólido 3D (`motor_imagem_v2.py`)
-1. **Pré-processamento & Segmentação:** Carregamento em `RGBA`. Se `remover_fundo=True`, execução do `rembg.remove()` gerando máscara alfa precisa.
-2. **Fluxo A — Sólido Texturizado + Relevo Suave:**
-   * Redimensionamento proporcional com filtro *Lanczos* para a grade `(resolucao, res_y)`.
-   * Conversão para luminância normalizada `[0.0, 1.0]` multiplicada pela máscara alfa e suavizada via `scipy.ndimage.gaussian_filter(sigma)`.
-   * Construção de duas malhas de vértices: **Face Frontal (`+Z`)** modulada pelo mapa de altura e **Face Traseira (`-Z`)** plana ou simétrica (`simetrico_3d=True`).
-   * **Costura Perimetral:** Geração de triângulos conectando as 4 bordas (superior, inferior, esquerda, direita) entre a face frontal e traseira, fechando o volume.
-   * Mapeamento `TextureVisuals` com `alphaMode="MASK"` para recortar áreas transparentes na renderização PBR.
-3. **Fluxo B — Extrusão de Contorno Recortado (CAD):**
-   * Binarização do canal alfa (`alpha > 128`) com *padding* de segurança.
-   * Detecção de contorno via `skimage.measure.find_contours`.
-   * Conversão para `shapely.geometry.Polygon`, simplificação topológica (`simplify`) e extrusão sólida via `trimesh.creation.extrude_polygon`.
+### 4.2. Pipeline do PC Builder (`core/pecas/pc_builder.py` + `core/mount_points.py`)
+1. **Validação Física (`validar_compatibilidade_pc`):** Checa compatibilidade de formato (`ATX` vs. `Compacto mATX`), limite de coolers frontais e folga exata da GPU considerando a espessura dos coolers frontais.
+2. **Ancoragem Hierárquica (`MountPoint` + `acoplar_cena`):**
+   * O gabinete fornece pontos de encaixe raiz (`placa_mae`, `bay_psu`, `bay_hdd_0`, `fan_rear`, `fan_front_0..N`).
+   * A placa-mãe fornece pontos relativos (`cpu_socket`, `slot_dimm_0..3`, `slot_m2_0`, `slot_pcie_0`) compostos via produto de matrizes homogêneas 4x4 (`mat_base @ mat_local`).
+   * O parâmetro `fator_explosao` (`0.0..1.0`) desloca cada subsistema ao longo do seu vetor natural de montagem, gerando uma **Vista Explodida** limpa.
 
----
-
-## 5. Especificação da Interface do Usuário (UI/UX)
-
-A interface (`app_mak3d.py`) opera localmente em `http://127.0.0.1:7860` dividida em duas abas principais:
-
-1. **Aba `Catálogo de Hardware`:**
-   * **Controles:** Seletor de peça (`Hard Disk 3.5"`, `SSD NVMe M.2 2280`, `Memória RAM RGB`, `Placa de Vídeo GPU`) e slider dinâmico de ventoinhas (`2` a `3`).
-   * **Saída:** Renderizador WebGL `gr.Model3D` com rotação orbital, zoom e botão de download do `.glb`.
-2. **Aba `Imagem -> Sólido 3D (Nível 1)`:**
-   * **Controles:** Upload de arquivo (`.jpg`/`.png`), seletor de modo (`Sólido Texturizado` vs. `Extrusão CAD`), checkboxes para `Remover Fundo (IA rembg)` e `Volume Dupla-Face`, e sliders de `Largura (cm)`, `Profundidade/Espessura (cm)`, `Suavização (Sigma)` e `Resolução da Malha`.
-   * **Saída:** Preview 3D imediato do sólido texturizado pronto para exportação.
+### 4.3. Pipeline Imagem -> Sólido 3D (`motor_imagem_v2.py` + `motor_depth_v2.py`)
+1. **Segmentação (`preparar_imagem`):** Carregamento em `RGBA` e remoção opcional de fundo via `rembg` (`u2net` em sessão singleton).
+2. **Fluxo A — Sólido Texturizado + Relevo (Nível 1 & Fase 2 Depth AI):**
+   * **Depth AI (`usar_depth_ai=True`):** Composição sobre fundo cinza neutro (`(128, 128, 128)`), redimensionamento múltiplo de 14 (`<= 518px`), inferência ONNX Runtime (ou PyTorch) e normalização robusta por percentis `2%–98%` **mascarada pelo canal alfa (`alfa > 0.5`)**.
+   * **Luminância (`usar_depth_ai=False`):** Mapa baseado em brilho mascarado pelo canal alfa.
+   * **Pós-processamento:** Curva de `gama`, inversão opcional, suavização `gaussian_filter(sigma)` e geração de preview RGB perceptual (paleta Inferno).
+   * **Construção Vetorizada *Watertight*:** Grade dupla-face (`+Z` e `-Z`) + 4 paredes perimetrais construídas inteiramente via NumPy, `process=False` (preservando correspondência 1:1 vértice–UV), `fix_normals()` e `PBRMaterial(..., alphaMode="MASK")`.
+3. **Fluxo B — Extrusão CAD (`imagem_para_silhueta_solida`):**
+   * Binarização por canal alfa (com fallback para luminância) + *padding* de 1px.
+   * Vetorização multi-polígono com resolução de furos internos via diferença simétrica + `.buffer(0)` e extrusão sólida via `trimesh.creation.extrude_polygon`.
 
 ---
 
-## 6. Guia de Instalação e Execução
+## 5. Especificação da Interface do Usuário (UI/UX — `v1.6.0`)
 
-### 6.1. Dependências do Ambiente
-```powershell
-python -m pip install trimesh numpy scipy manifold3d pillow shapely scikit-image mapbox-earcut gradio rembg onnxruntime
-```
+A interface ([app_mak3d.py](file:///c:/DevProjetcs/mak3d/app_mak3d.py)) opera localmente em `http://127.0.0.1:7860` organizada em **3 abas**:
 
-### 6.2. Inicialização do Sistema
+1. **Aba `🖥️ Catálogo de Hardware`:**
+   * Seletor de 12 variações de peças, parâmetros específicos (fans GPU, pás Cooler, RGB RAM), accordion `🎨 Customização PBR & Personalização` (presets, acabamento, 3 color pickers, imagem opcional para backplate/etiqueta), seletor de formato (`GLB`, `STL mm`, `OBJ`, `GLTF`), visualizador 3D, download e telemetria.
+2. **Aba `🧩 PC Builder (Montador 3D)`:**
+   * Seleção de gabinete, placa-mãe, GPU, RAM (1/2/4 + RGB), SSD NVMe, HD, coolers frontais/traseiro, Water Cooler AIO, PSU, painel lateral de vidro, slider **Vista Explodida (`0.0..1.0`)**, preset PBR e formato de exportação.
+   * Saídas: preview 3D hierárquico, **Relatório de Compatibilidade Mecânica** (folga GPU em `cm` + avisos/erros), download e telemetria da cena completa.
+3. **Aba `🖼️ Imagem -> Sólido 3D (Depth AI)`:**
+   * Upload de imagem, modo (`Sólido Texturizado` vs. `Extrusão CAD`), toggle **Depth Anything V2**, seletor de backend (`auto`/`onnx`/`torch`), `rembg`, modo dupla-face simétrico, inversão de relevo, sliders de dimensões/sigma/gama/resolução e formato de exportação.
+   * Saídas: preview 3D, download, **Preview 2D do Mapa de Profundidade (Inferno)** e telemetria.
+
+---
+
+## 6. Guia de Instalação, Execução e Testes
+
 ```powershell
-cd C:\DevProjetcs\mak3d
+# Instalação
+python -m pip install -r requirements.txt
+
+# Execução da Interface Web
 python app_mak3d.py
+
+# Execução da Suíte de Testes (31 testes)
+python -m unittest discover -s tests -v
 ```
 
 ---
 
-## 7. Roadmap de Evolução (Pós-MVP)
+## 7. Roadmap de Evolução
 
-| Fase | Versão | Entregas Planejadas | Complexidade |
-| :--- | :---: | :--- | :---: |
-| **Fase 2: Profundidade Neural** | `v1.2` | Substituir o mapa de altura por luminância pelo modelo **Depth Anything V2** (`transformers`), permitindo reconstrução de profundidade real independente de iluminação/cor da foto. | Média |
-| **Fase 3: Montador de Cena (PC Builder)** | `v1.5` | Adicionar Placa-Mãe ATX, Fonte e Gabinete ao catálogo, permitindo encaixar automaticamente RAM, SSD, HD e GPU nos slots correspondentes em uma única cena `.glb`. | Média |
-| **Fase 4: Customização PBR Dinâmica** | `v1.8` | Seletores de cor na UI para personalizar cores do PCB, acabamento metálico (ouro, níquel, anodizado) e iluminação RGB antes de exportar. | Baixa |
-| **Fase 5: Reconstrução 360° via IA** | `v2.0` | Integração opcional com modelos *Single-Image-to-3D* (`TripoSR` / `InstantMesh`) com aceleração GPU (CUDA) para reconstrução volumétrica completa de objetos complexos. | Alta |
+| Fase | Versão | Status | Entregas |
+| :--- | :---: | :---: | :--- |
+| **Fase 0: Fundação & Qualidade** | `v1.0.1` | **Concluída** | Git, `.gitignore`, `pyproject.toml`, `core/paths.py`, `core/validador.py`, testes automatizados. |
+| **Fase 1: Consolidação MVP** | `v1.1.0` | **Concluída** | Catálogo unificado em `core/pecas/`, `motor_imagem_v2.py` vetorizado *watertight* com `rembg` e CAD multi-polígono. |
+| **Fase 2: Profundidade Neural** | `v1.2.0` | **Concluída** | `motor_depth_v2.py` multi-backend (ONNX Runtime + PyTorch opcional), normalização mascarada por alfa, gama/inversão e preview 2D. |
+| **Fase 3: PBR Dinâmico & Multi-Formato** | `v1.4.0` | **Concluída** | Presets/color pickers PBR, backplate/etiqueta, exportação `.glb/.gltf/.stl(mm)/.obj` e telemetria completa. |
+| **Fase 4: PC Builder Paramétrico** | `v1.6.0` | **Concluída** | Placa-Mãe ATX/mATX, PSU, Gabinete com vidro, AIO 240mm, `MountPoints`, compatibilidade física e Vista Explodida. |
+| **Fase 5: Reconstrução 360° via IA** | `v2.0` | **Próxima** | Integração opcional com modelos *Single-Image-to-3D* (`TripoSR` / `TRELLIS` / `Hunyuan3D-2`) em worker isolado com pós-processamento *watertight* e decimação controlada. |
+| **Fase 6: CLI Batch, API & Plugins** | `v2.5` | **Planejada** | CLI em lote (`typer` + YAML/JSON), API REST (`FastAPI`), plugins dinâmicos de peças e visualizador WebGL com iluminação HDRI. |

@@ -175,4 +175,10 @@ def obter_materiais(
             emissiveFactor=(rgba_rgb[0] * 0.95, rgba_rgb[1] * 0.95, rgba_rgb[2] * 0.95),
             roughnessFactor=0.2,
         ),
+        "vidro_temperado": PBRMaterial(
+            baseColorFactor=(0.72, 0.84, 0.92, 0.22),
+            metallicFactor=0.1,
+            roughnessFactor=0.08,
+            alphaMode="BLEND",
+        ),
     }

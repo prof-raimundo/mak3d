@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mak3d-studio"
-version = "1.4.0"
+version = "1.6.0"
 description = "Motor procedural CSG e visão computacional para geração local de modelos 3D (.glb) com materiais PBR."
 readme = "README.md"
 requires-python = ">=3.11"

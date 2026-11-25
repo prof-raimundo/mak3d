@@ -9,11 +9,18 @@ from core.paths import (
     limpar_saidas_antigas,
 )
 from core.pecas import (
+    ConfiguracaoPC,
+    ESPECIFICACOES_GABINETE,
     construir_cooler,
+    construir_fonte_psu,
+    construir_gabinete,
     construir_gpu,
     construir_hard_disk,
     construir_memoria_ram,
+    construir_pc_completo,
+    construir_placa_mae,
     construir_ssd_nvme,
+    construir_water_cooler,
 )
 from core.validador import (
     formatar_telemetria_markdown,
@@ -35,6 +42,12 @@ OPCOES_HARDWARE = [
     "Memória RAM DDR4/DDR5",
     "Cooler 120mm",
     "Placa de Vídeo (GPU)",
+    "Placa-Mãe ATX",
+    "Placa-Mãe Micro-ATX (mATX)",
+    "Fonte de Alimentação ATX (PSU)",
+    "Water Cooler AIO 240mm",
+    "Gabinete Mid-Tower ATX",
+    "Gabinete Compacto mATX",
 ]
 
 
@@ -117,6 +130,24 @@ def processar_peca_catalogo(
             cena = construir_gpu(
                 num_fans=fans, imagem_backplate=imagem_custom, materiais=mats
             )
+        elif tipo_peca == "Placa-Mãe ATX":
+            prefixo = "placa_mae_atx"
+            cena = construir_placa_mae(formato="ATX", materiais=mats)
+        elif tipo_peca == "Placa-Mãe Micro-ATX (mATX)":
+            prefixo = "placa_mae_matx"
+            cena = construir_placa_mae(formato="mATX", materiais=mats)
+        elif tipo_peca == "Fonte de Alimentação ATX (PSU)":
+            prefixo = "fonte_atx_psu"
+            cena = construir_fonte_psu(materiais=mats)
+        elif tipo_peca == "Water Cooler AIO 240mm":
+            prefixo = "water_cooler_aio_240"
+            cena = construir_water_cooler(materiais=mats)
+        elif tipo_peca == "Gabinete Mid-Tower ATX":
+            prefixo = "gabinete_mid_tower"
+            cena = construir_gabinete(formato="Mid-Tower ATX", materiais=mats)
+        elif tipo_peca == "Gabinete Compacto mATX":
+            prefixo = "gabinete_compacto_matx"
+            cena = construir_gabinete(formato="Compacto mATX", materiais=mats)
         else:
             raise ValueError(f"Peça não suportada: {tipo_peca}")
     except (ValueError, RuntimeError, FileNotFoundError) as exc:
@@ -124,6 +155,64 @@ def processar_peca_catalogo(
 
     extra = f"Preset: **{preset_pbr}** ({acabamento_metal})"
     return _exportar_com_preview(cena, prefixo, rotulo_formato, extra=extra)
+
+
+def processar_pc_builder(
+    formato_gabinete: str,
+    formato_placa_mae: str,
+    qtd_ram: int,
+    ram_rgb: bool,
+    incluir_ssd: bool,
+    formato_hd: str,
+    opcao_gpu: str,
+    qtd_coolers_frontais: int,
+    incluir_cooler_traseiro: bool,
+    incluir_water_cooler: bool,
+    incluir_psu: bool,
+    incluir_vidro: bool,
+    fator_explosao: float,
+    preset_pbr: str,
+    acabamento_metal: str,
+    rotulo_formato: str,
+) -> tuple[str, str, str, str]:
+    limpar_saidas_antigas()
+
+    mapa_gpu = {
+        "Triple Fan (28 cm)": 3,
+        "Dual Fan (21 cm)": 2,
+        "Sem GPU (Vídeo Integrado)": 0,
+    }
+    cfg = ConfiguracaoPC(
+        formato_gabinete=formato_gabinete,
+        formato_placa_mae=formato_placa_mae,
+        qtd_ram=int(qtd_ram),
+        ram_rgb=bool(ram_rgb),
+        incluir_ssd_nvme=bool(incluir_ssd),
+        formato_hd=formato_hd,
+        gpu_fans=mapa_gpu.get(opcao_gpu, 3),
+        qtd_coolers_frontais=int(qtd_coolers_frontais),
+        incluir_cooler_traseiro=bool(incluir_cooler_traseiro),
+        incluir_water_cooler=bool(incluir_water_cooler),
+        incluir_psu=bool(incluir_psu),
+        incluir_vidro_lateral=bool(incluir_vidro),
+        fator_explosao=float(fator_explosao),
+    )
+
+    try:
+        mats = obter_materiais(preset=preset_pbr, acabamento_metal=acabamento_metal)
+        cena, relatorio = construir_pc_completo(cfg=cfg, materiais=mats)
+    except (ValueError, RuntimeError) as exc:
+        raise gr.Error(str(exc)) from exc
+
+    modo_txt = "Explodido" if cfg.fator_explosao > 0 else "Montado"
+    prefixo = f"pc_{cfg.formato_placa_mae.lower()}_{modo_txt.lower()}"
+    preview, download, telemetria = _exportar_com_preview(
+        cena,
+        prefixo,
+        rotulo_formato,
+        extra=f"PC Builder: **{modo_txt}** | Preset: **{preset_pbr}**",
+    )
+    return preview, download, relatorio.formatar_markdown(), telemetria
 
 
 def processar_imagem_v2(
@@ -196,13 +285,13 @@ _RESUMO_BACKENDS = (
 _OPCOES_FORMATO = list(ROTULOS_FORMATO.keys())
 
 # ==========================================
-# INTERFACE VISUAL (GRADIO — v1.4)
+# INTERFACE VISUAL (GRADIO — v1.6)
 # ==========================================
-with gr.Blocks(title="mak3d Studio - Gerador 3D PBR") as app:
-    gr.Markdown("# 🛠️ mak3d Studio — Gerador de Modelos 3D (.glb / .stl / .obj / .gltf)")
+with gr.Blocks(title="mak3d Studio - Gerador 3D & PC Builder") as app:
+    gr.Markdown("# 🛠️ mak3d Studio — Motor 3D PBR, Depth AI & PC Builder")
     gr.Markdown(
-        "Modelagem paramétrica com CSG (`Manifold3D`), customização **PBR** dinâmica, "
-        "reconstrução 3D via **Depth Anything V2** e exportação multi-formato pronta para web ou impressão 3D."
+        "Modelagem paramétrica com CSG (`Manifold3D`), montagem completa de PCs com "
+        "**MountPoints** e **Vista Explodida**, reconstrução via **Depth Anything V2** e exportação multi-formato."
     )
 
     with gr.Tabs():
@@ -294,7 +383,119 @@ with gr.Blocks(title="mak3d Studio - Gerador 3D PBR") as app:
                 outputs=[visor_peca, download_peca, status_peca],
             )
 
-        # ABA 2: IMAGEM (.JPG / .PNG) -> SÓLIDO 3D (NÍVEL 1 & FASE 2 DEPTH AI)
+        # ABA 2: PC BUILDER (MONTADOR DE CENA 3D)
+        with gr.Tab("🧩 PC Builder (Montador 3D)"):
+            with gr.Row():
+                with gr.Column(scale=1):
+                    pc_gabinete = gr.Dropdown(
+                        choices=list(ESPECIFICACOES_GABINETE.keys()),
+                        value="Mid-Tower ATX",
+                        label="Gabinete",
+                    )
+                    pc_placa_mae = gr.Radio(
+                        choices=["ATX", "mATX"],
+                        value="ATX",
+                        label="Formato da Placa-Mãe",
+                    )
+                    pc_gpu = gr.Dropdown(
+                        choices=[
+                            "Triple Fan (28 cm)",
+                            "Dual Fan (21 cm)",
+                            "Sem GPU (Vídeo Integrado)",
+                        ],
+                        value="Triple Fan (28 cm)",
+                        label="Placa de Vídeo (GPU)",
+                    )
+                    pc_ram_qtd = gr.Radio(
+                        choices=[1, 2, 4],
+                        value=2,
+                        label="Módulos de Memória RAM",
+                    )
+                    pc_ram_rgb = gr.Checkbox(value=True, label="RAM com Iluminação RGB")
+                    pc_ssd = gr.Checkbox(value=True, label="SSD NVMe M.2 2280")
+                    pc_hd = gr.Radio(
+                        choices=["3.5", "2.5", "Nenhum"],
+                        value="3.5",
+                        label="Hard Disk na Baia Inferior",
+                    )
+                    pc_coolers_frontais = gr.Slider(
+                        minimum=0,
+                        maximum=3,
+                        step=1,
+                        value=3,
+                        label="Coolers Frontais 120mm",
+                    )
+                    with gr.Row():
+                        pc_cooler_traseiro = gr.Checkbox(
+                            value=True, label="Cooler Traseiro"
+                        )
+                        pc_water_cooler = gr.Checkbox(
+                            value=True, label="Water Cooler AIO 240mm"
+                        )
+                    with gr.Row():
+                        pc_psu = gr.Checkbox(value=True, label="Fonte ATX (PSU)")
+                        pc_vidro = gr.Checkbox(
+                            value=True, label="Painel de Vidro Lateral"
+                        )
+                    pc_explosao = gr.Slider(
+                        minimum=0.0,
+                        maximum=1.0,
+                        step=0.1,
+                        value=0.0,
+                        label="Vista Explodida (0.0 = Montado | 1.0 = Explodido)",
+                    )
+                    pc_preset_pbr = gr.Dropdown(
+                        choices=list(PRESETS_PBR.keys()),
+                        value="Padrão (Stealth Dark)",
+                        label="Preset PBR do Setup",
+                    )
+                    pc_acabamento = gr.Dropdown(
+                        choices=list(ACABAMENTOS_METAL.keys()),
+                        value="Escovado",
+                        label="Acabamento Metálico",
+                    )
+                    pc_formato = gr.Dropdown(
+                        choices=_OPCOES_FORMATO,
+                        value=_OPCOES_FORMATO[0],
+                        label="Formato de Exportação",
+                    )
+                    btn_montar_pc = gr.Button(
+                        "Montar PC 3D Completo", variant="primary"
+                    )
+
+                with gr.Column(scale=2):
+                    visor_pc = gr.Model3D(
+                        label="Cena 3D do PC Montado (Hierarquia de Nós Preservada)",
+                        height=500,
+                    )
+                    compat_pc = gr.Markdown("")
+                    download_pc = gr.File(label="Download da Cena do PC")
+                    status_pc = gr.Markdown("")
+
+            btn_montar_pc.click(
+                fn=processar_pc_builder,
+                inputs=[
+                    pc_gabinete,
+                    pc_placa_mae,
+                    pc_ram_qtd,
+                    pc_ram_rgb,
+                    pc_ssd,
+                    pc_hd,
+                    pc_gpu,
+                    pc_coolers_frontais,
+                    pc_cooler_traseiro,
+                    pc_water_cooler,
+                    pc_psu,
+                    pc_vidro,
+                    pc_explosao,
+                    pc_preset_pbr,
+                    pc_acabamento,
+                    pc_formato,
+                ],
+                outputs=[visor_pc, download_pc, compat_pc, status_pc],
+            )
+
+        # ABA 3: IMAGEM (.JPG / .PNG) -> SÓLIDO 3D (NÍVEL 1 & FASE 2 DEPTH AI)
         with gr.Tab("🖼️ Imagem -> Sólido 3D (Depth AI)"):
             with gr.Row():
                 with gr.Column(scale=1):

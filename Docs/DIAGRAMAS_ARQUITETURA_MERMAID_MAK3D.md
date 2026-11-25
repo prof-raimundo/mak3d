@@ -1,56 +1,61 @@
-# Diagramas de Arquitetura e Fluxo de Dados — mak3d Studio (v2.0)
+# Diagramas de Arquitetura e Fluxo de Dados — mak3d Studio (`v1.6.0`)
 
-Este documento reúne os diagramas técnicos atualizados do **mak3d Studio** em sintaxe **Mermaid**, incluindo a evolução da **Fase 2 (Depth Anything V2)** para estimativa de profundidade monocular por Inteligência Artificial.
+Este documento reúne os diagramas técnicos atualizados do **mak3d Studio (`v1.6.0`)** em sintaxe **Mermaid**, refletindo as Fases 0 a 4 implementadas: catálogo unificado, **Depth Anything V2** multi-backend, **PBR dinâmico**, **exportação multi-formato** e **PC Builder Paramétrico com MountPoints**.
 
 ---
 
-## 1. Arquitetura Geral de Componentes (v2.0)
+## 1. Arquitetura Geral de Componentes (`v1.6.0`)
 
 ```mermaid
 flowchart TB
-    subgraph UI["Camada de Apresentação (Gradio Web UI)"]
-        A1["Aba 1: Catálogo de Hardware"]
-        A2["Aba 2: Imagem 2D -> Sólido 3D (Nível 1 & 2)"]
-        A3["Visualizador Interativo WebGL (gr.Model3D)"]
+    subgraph UI["Camada de Apresentação (Gradio Web UI — app_mak3d.py)"]
+        A1["Aba 1: Catálogo de Hardware (12 variações)"]
+        A2["Aba 2: PC Builder (Montador 3D & Vista Explodida)"]
+        A3["Aba 3: Imagem 2D -> Sólido 3D (Depth AI)"]
+        A4["Visualizador WebGL (gr.Model3D) + Download (gr.File) + Preview 2D"]
     end
 
-    subgraph ORCH["Camada de Orquestração (app_mak3d.py)"]
-        B1["processar_peca_catalogo()"]
-        B2["processar_imagem_v2()"]
+    subgraph HARDWARE["Catálogo Paramétrico & Montador (core/pecas)"]
+        H1["Peças Individuais<br/>(HD, SSD, RAM, Cooler, GPU, MB, PSU, AIO, Gabinete)"]
+        H2["PC Builder & Compatibilidade<br/>(pc_builder.py)"]
+        H3["Sistema de Ancoragem<br/>(core/mount_points.py)"]
     end
 
-    subgraph ENGINES["Motores de Geração"]
-        C1["Gerador Paramétrico & CSG (catalogo_3d.py)"]
-        C2["Motor Imagem -> Sólido (motor_imagem_v2.py)"]
-        C3["Motor Depth AI (motor_depth_v2.py)"]
+    subgraph VISION["Motores de Visão & IA"]
+        V1["Motor Imagem -> Sólido<br/>(motor_imagem_v2.py)"]
+        V2["Motor Depth AI Multi-Backend<br/>(motor_depth_v2.py)"]
     end
 
     subgraph AI_MODELS["Modelos de IA Locais (Offline)"]
-        M1["U2-Net (rembg / ONNX)"]
-        M2["Depth Anything V2 Small (Transformers / PyTorch)"]
+        M1["U2-Net (rembg / ONNX Runtime)"]
+        M2["Depth Anything V2 Small<br/>(ONNX Runtime padrão / PyTorch opcional)"]
     end
 
-    subgraph GEOM["Núcleo Geométrico & Renderização"]
-        D1["Trimesh (Malhas, Cenas, Texturas UV)"]
-        D2["Manifold3D (Operações Booleanas CSG)"]
-        D3["PBRMaterial (Metalicidade, Rugosidade, Emissão)"]
+    subgraph CORE["Núcleo Geométrico, PBR & Qualidade (core/)"]
+        C1["CSG Manifold3D (csg_utils.py)"]
+        C2["PBR Dinâmico & Presets (materiais.py)"]
+        C3["Validador & Telemetria (validador.py)"]
+        C4["Paths Seguros & Rotação (paths.py)"]
     end
 
-    subgraph OUT["Exportação"]
-        E1["Arquivo Binário .GLB (glTF 2.0)"]
+    subgraph EXPORT["Exportação Multi-Formato (core/exportador.py)"]
+        E1[".GLB (Preview WebGL / Padrão)"]
+        E2[".STL (Impressão 3D — escala mm)"]
+        E3[".GLTF (Autocontido Base64) & .OBJ"]
     end
 
-    A1 --> B1
-    A2 --> B2
-    B1 --> C1
-    B2 --> C2
-    C2 <--> C3
-    C2 <--> M1
-    C3 <--> M2
-    C1 --> D1 & D2 & D3
-    C2 --> D1 & D3
-    D1 & D2 & D3 --> E1
-    E1 --> A3
+    A1 --> H1
+    A2 --> H2
+    A3 --> V1
+    H2 --> H1 & H3
+    H1 --> C1 & C2
+    V1 <--> V2
+    V1 <--> M1
+    V2 <--> M2
+    H1 & H2 & V1 --> C3
+    C3 --> E1 & E2 & E3
+    C4 --> E1 & E2 & E3
+    E1 & E2 & E3 --> A4
 ```
 
 ---
@@ -60,75 +65,110 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     actor User as Usuário
-    participant UI as Gradio UI
-    participant Rembg as IA Segmentação (U2-Net)
-    participant DepthAI as Depth Anything V2
+    participant UI as Gradio UI (app_mak3d)
+    participant ImgEng as motor_imagem_v2
+    participant Rembg as U2-Net (rembg)
+    participant DepthAI as motor_depth_v2 (ONNX/Torch)
     participant SciPy as Filtro Gaussiano
-    participant Mesh as Construtor Watertight (Trimesh)
-    participant GLB as Exportador .GLB
+    participant Mesh as Construtor NumPy Watertight
+    participant Exp as Exportador Multi-Formato
 
-    User->>UI: Upload Imagem (.jpg/.png) + Modo Depth AI
-    UI->>Rembg: Isolar objeto principal
-    Rembg-->>UI: Imagem RGBA com fundo transparente (Máscara Alfa)
-    UI->>DepthAI: Estimar mapa de profundidade monocular
-    DepthAI-->>UI: Matriz normalizada [0.0 .. 1.0] (Profundidade Real)
-    UI->>SciPy: Aplicar gaussian_filter(sigma)
-    SciPy-->>UI: Superfície suavizada sem ruídos
-    UI->>Mesh: Calcular Vértices Frontais (+Z) e Traseiros (-Z)
-    UI->>Mesh: Mapear Coordenadas UV + PBRMaterial
-    UI->>Mesh: Costurar faces frontais, traseiras e 4 paredes laterais
-    Mesh->>GLB: Exportar malha fechada (.glb)
-    GLB-->>UI: Renderizar no gr.Model3D e liberar download
+    User->>UI: Upload Imagem (.jpg/.png) + Parâmetros + Formato
+    UI->>ImgEng: imagem_para_solido_relevo_com_preview()
+    ImgEng->>Rembg: Isolar objeto principal (singleton)
+    Rembg-->>ImgEng: Imagem RGBA com máscara alfa
+    ImgEng->>DepthAI: Compor fundo cinza neutro + redimensionar múltiplo de 14
+    DepthAI-->>ImgEng: Mapa de profundidade normalizado [0..1] (percentis 2%-98% no alfa)
+    ImgEng->>SciPy: Aplicar gaussian_filter(sigma), gama e inversão opcional
+    SciPy-->>ImgEng: Superfície suavizada + Preview RGB (Inferno)
+    ImgEng->>Mesh: Construir faces frente (+Z), verso (-Z) e 4 paredes via NumPy
+    ImgEng->>Mesh: Trimesh(process=False) + UV 1:1 + PBRMaterial(alphaMode=MASK)
+    Mesh->>Exp: Exportar preview .GLB + formato alvo (.glb/.stl/.obj/.gltf)
+    Exp-->>UI: Renderizar gr.Model3D + Preview 2D + Telemetria + Download
 ```
 
 ---
 
-## 3. Fluxo de Dados — Catálogo Paramétrico & Escavação CSG
+## 3. Fluxo de Dados — PC Builder Paramétrico & MountPoints (Fase 4)
 
 ```mermaid
 flowchart LR
-    P1["Parâmetros da Peça<br/>(Dimensões, Nº Fans, RGB)"] --> P2["Primitivas Base<br/>(Box, Cylinder)"]
-    P2 --> P3{"Operações Booleanas<br/>(Manifold3D)"}
-    P3 -->|"difference()"| P4["Furos de Parafusos,<br/>Cavidades de Fans &<br/>Entalhes M.2/PCIe"]
-    P4 --> P5["Atribuição PBR<br/>(Ouro, Cobre, PCB, Alumínio)"]
-    P5 --> P6["Montagem da Cena<br/>(trimesh.Scene)"]
-    P6 --> P7["Exportação .GLB"]
+    B1["ConfiguracaoPC<br/>(Gabinete, MB, GPU, RAM,<br/>SSD, HD, AIO, Fans, Explosão)"] --> B2{"validar_compatibilidade_pc()"}
+    B2 -->|"Incompatível"| B3["Erro claro na UI<br/>(ex: ATX em mATX / GPU)"]
+    B2 -->|"Compatível + Folga GPU"| B4["Construir Gabinete<br/>+ MountPoints Raiz"]
+    B4 --> B5["Ancorar Placa-Mãe<br/>+ MountPoints Relativos"]
+    B5 --> B6["Acoplar RAM, SSD, GPU,<br/>AIO, PSU, HD e Coolers<br/>(matriz_base @ mat_local + explosão)"]
+    B6 --> B7["Cena Única Hierárquica<br/>(trimesh.Scene + PBR)"]
+    B7 --> B8["Validação Watertight<br/>+ Exportação Multi-Formato"]
 ```
 
 ---
 
-## 4. Diagrama de Módulos e Dependências
+## 4. Diagrama de Módulos e Dependências (`v1.6.0`)
 
 ```mermaid
 classDiagram
     class app_mak3d {
-        +gerar_hd_35(saida)
-        +processar_peca_catalogo(tipo_peca, num_fans_gpu)
-        +processar_imagem_v2(imagem_path, modo, usar_depth_ai, ...)
+        +processar_peca_catalogo(...)
+        +processar_pc_builder(...)
+        +processar_imagem_v2(...)
     }
 
-    class catalogo_3d {
-        +obter_materiais() dict
-        +furar_malha(malha, raio, altura, pos) Trimesh
-        +cortar_caixa(malha, dims, pos) Trimesh
-        +gerar_ssd_nvme(saida)
-        +gerar_memoria_ram(saida)
-        +gerar_gpu(saida, num_fans)
+    class core_materiais {
+        +PRESETS_PBR dict
+        +ACABAMENTOS_METAL dict
+        +hex_para_rgba(cor) tuple
+        +obter_materiais(preset, cor_pcb, cor_metal, cor_rgb, acabamento_metal) dict
+    }
+
+    class core_mount_points {
+        +MountPoint
+        +acoplar_cena(destino, peca, prefixo, matriz) list
+    }
+
+    class core_pecas_pc_builder {
+        +ConfiguracaoPC
+        +RelatorioCompatibilidade
+        +validar_compatibilidade_pc(cfg) RelatorioCompatibilidade
+        +construir_pc_completo(cfg, materiais) tuple
+        +gerar_pc_completo(saida, cfg, materiais, formato) tuple
+    }
+
+    class core_exportador {
+        +FORMATOS_SUPORTADOS tuple
+        +exportar_modelo(obj, caminho, formato, escala_stl_mm) Path
+    }
+
+    class core_validador {
+        +ResultadoValidacao
+        +validar_geometria(obj) ResultadoValidacao
+        +validar_glb(caminho) ResultadoValidacao
+        +formatar_telemetria_markdown(res, formato) str
     }
 
     class motor_imagem_v2 {
-        +preparar_imagem(caminho_img, remover_fundo) Image
-        +imagem_para_silhueta_solida(caminho_img, ...) Trimesh
-        +imagem_para_solido_relevo(caminho_img, usar_depth_ai, ...) Trimesh
+        +preparar_imagem(caminho, remover_fundo) Image
+        +imagem_para_silhueta_solida(...) Trimesh
+        +imagem_para_solido_relevo(...) Trimesh
+        +imagem_para_solido_relevo_com_preview(...) tuple
     }
 
     class motor_depth_v2 {
-        -pipeline_depth
-        +carregar_modelo_depth()
-        +estimar_mapa_profundidade(imagem_pil) ndarray
+        +detectar_backends_disponiveis() dict
+        +compor_rgb_neutro(img) Image
+        +calcular_dimensoes_multiplo_14(w, h) tuple
+        +normalizar_mapa_profundidade(mapa, mascara_alfa, ...) ndarray
+        +gerar_preview_profundidade(mapa_norm) Image
+        +estimar_mapa_profundidade(img, backend, ...) ndarray
     }
 
-    app_mak3d --> catalogo_3d : importa geradores
-    app_mak3d --> motor_imagem_v2 : importa conversores
-    motor_imagem_v2 --> motor_depth_v2 : solicita mapa Z (Fase 2)
+    app_mak3d --> core_pecas_pc_builder : monta PCs completos
+    app_mak3d --> core_materiais : resolve PBR dinâmico
+    app_mak3d --> core_exportador : exporta multi-formato
+    app_mak3d --> core_validador : exibe telemetria
+    app_mak3d --> motor_imagem_v2 : converte imagens 2D
+    core_pecas_pc_builder --> core_mount_points : posiciona componentes
+    core_pecas_pc_builder --> core_materiais : aplica PBR
+    core_pecas_pc_builder --> core_exportador : exporta cena
+    motor_imagem_v2 --> motor_depth_v2 : solicita mapa de profundidade
 ```
