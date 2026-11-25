@@ -1,11 +1,22 @@
+from pathlib import Path
+import trimesh
+
 from core.csg_utils import cortar_caixa, furar_malha, imagem_para_malha_3d
 from core.materiais import obter_materiais
-import trimesh
 
 
 def gerar_gpu(
-    nome_arquivo="placa_de_video.glb", num_fans=3, imagem_backplate=None
-):
+    nome_arquivo: str | Path = "placa_de_video.glb",
+    num_fans: int = 3,
+    imagem_backplate: str | Path | None = None,
+) -> str:
+    """
+    Gera uma Placa de Vídeo (GPU Dual ou Triple Fan) com shroud escavado via CSG,
+    bloco dissipador de alumínio, heatpipes de cobre, PCB, conector PCIe x16 e backplate.
+    """
+    if num_fans not in (2, 3):
+        raise ValueError("num_fans deve ser 2 (Dual Fan) ou 3 (Triple Fan).")
+
     cena = trimesh.Scene()
     mats = obter_materiais()
 
@@ -23,7 +34,6 @@ def gerar_gpu(
     for i in range(num_fans):
         pos_x = inicio_x + i * espacamento
         shroud = furar_malha(shroud, raio_fan, espessura * 2, (pos_x, 0, 0))
-        # Rotor interno de cada fan
         rotor = trimesh.creation.cylinder(
             radius=raio_fan * 0.92, height=0.4, sections=48
         )
@@ -61,17 +71,24 @@ def gerar_gpu(
     cena.add_geometry(pcb, node_name="pcb_gpu")
 
     pcie = trimesh.creation.box(extents=(8.9, 0.8, 0.18))
-    pcie.apply_translation((-comprimento * 0.25, -altura_gpu * 0.48, -espessura * 0.7))
+    pcie.apply_translation(
+        (-comprimento * 0.25, -altura_gpu * 0.48, -espessura * 0.7)
+    )
     pcie = cortar_caixa(
-        pcie, (0.2, 0.9, 0.5), (-comprimento * 0.25 - 3.1, -altura_gpu * 0.48, -espessura * 0.7)
+        pcie,
+        (0.2, 0.9, 0.5),
+        (-comprimento * 0.25 - 3.1, -altura_gpu * 0.48, -espessura * 0.7),
     )
     pcie.visual.material = mats["ouro"]
     cena.add_geometry(pcie, node_name="conector_pcie")
 
-    # 4. Backplate (Gerado de imagem .png/.jpg se fornecida, ou padrão metálico)
+    # 4. Backplate (silhueta personalizada ou padrão metálico)
     if imagem_backplate:
         backplate = imagem_para_malha_3d(
-            imagem_backplate, largura_cm=comprimento * 0.96, espessura_cm=0.2
+            imagem_backplate,
+            largura_cm=comprimento * 0.96,
+            espessura_cm=0.2,
+            remover_fundo=False,
         )
     else:
         backplate = trimesh.creation.box(
@@ -81,5 +98,6 @@ def gerar_gpu(
     backplate.visual.material = mats["aluminio"]
     cena.add_geometry(backplate, node_name="backplate_gpu")
 
-    cena.export(nome_arquivo, file_type="glb")
-    print(f"Placa de Vídeo salva em: {nome_arquivo}")
+    saida = str(nome_arquivo)
+    cena.export(saida, file_type="glb")
+    return saida

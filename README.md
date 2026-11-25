@@ -1,12 +1,20 @@
 # mak3d Studio
 
-Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`) com materiais **PBR**, operações booleanas reais (**CSG** via `Manifold3D`) e reconstrução 3D a partir de imagens 2D (`.jpg` / `.png`), integrado a uma interface web interativa em **Gradio**.
+Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`) com materiais **PBR**, operações booleanas reais (**CSG** via `Manifold3D`) e reconstrução volumétrica 3D a partir de imagens 2D (`.jpg` / `.png`), integrado a uma interface web interativa em **Gradio**.
 
-## Recursos Atuais (`v1.0.1`)
+## Recursos Atuais (`v1.1.0` — MVP Consolidado)
 
-* **Catálogo Paramétrico de Hardware:** Hard Disk, SSD NVMe M.2 2280, Memória RAM RGB, Cooler 120mm (`core/pecas/`) e Placa de Vídeo (GPU Dual/Triple Fan).
-* **Conversão Imagem -> 3D:** Placa texturizada com relevo e extrusão de silhueta CAD.
-* **Integridade Geométrica & Caminhos Seguros:** Gerenciamento absoluto de caminhos em `core/paths.py`, validador de malhas/GLB em `core/validador.py` e suíte de testes automatizados em `tests/`.
+* **Catálogo Paramétrico de Hardware Unificado (`core/pecas/`):**
+  * Hard Disk **3.5" Desktop** e **2.5" Notebook** (PCB, conectores SATA, prato espelhado, atuador, cabeçote dourado e parafusos).
+  * SSD **NVMe M.2 2280** (furo M2 e entalhe M-Key via CSG).
+  * Memória **RAM DDR4/DDR5** (chanfro de slot, travas laterais e barra RGB opcional).
+  * **Cooler 120mm** (túnel central e furos de montagem via CSG, nº de pás configurável).
+  * **Placa de Vídeo (GPU)** Dual ou Triple Fan (shroud escavado, dissipador, heatpipes, conector PCIe x16 e backplate).
+* **Motor Imagem -> Sólido 3D (`motor_imagem_v2.py`):**
+  * Remoção automática de fundo offline via IA (`rembg` / `u2net` em sessão singleton).
+  * **Sólido Texturizado + Relevo Suave:** malha dupla-face fechada (*watertight*) vetorizada em NumPy, suavização Gaussiana (`scipy`), modo simétrico opcional e `alphaMode="MASK"`.
+  * **Extrusão de Contorno CAD:** vetorização por canal alfa (com fallback para luminância), suporte a múltiplos polígonos e furos internos com sanitização topológica (`shapely`).
+* **Qualidade & Engenharia:** gerenciamento seguro de saídas ([core/paths.py](core/paths.py)), validação geométrica em tempo real ([core/validador.py](core/validador.py)) e suíte automatizada em `tests/`.
 
 ## Instalação
 
@@ -30,8 +38,6 @@ A interface abrirá localmente no navegador em `http://127.0.0.1:7860`.
 
 ## Testes Automatizados
 
-Execução nativa (sem dependências extras):
-
 ```powershell
 python -m unittest discover -s tests -v
 ```
@@ -46,15 +52,14 @@ pytest -v
 
 ```text
 mak3d/
-├── app_mak3d.py           # Interface Web Gradio (mak3d Studio)
-├── catalogo_3d.py         # Catálogo atual utilizado pela UI (em consolidação para core/)
-├── gerar_hd_v2.py         # Gerador detalhado de HD 3.5"/2.5" (a migrar na Fase 1)
-├── core/                  # Núcleo compartilhado (paths, validador, CSG, materiais e peças)
+├── app_mak3d.py           # Interface Web Gradio (mak3d Studio v1.1)
+├── motor_imagem_v2.py     # Pipeline Imagem 2D -> Sólido 3D Watertight (rembg + Gaussiano + CAD)
+├── core/                  # Núcleo compartilhado
 │   ├── paths.py           # Resolução segura de caminhos e rotação de saídas
 │   ├── validador.py       # Validação de integridade de malhas e arquivos .glb
-│   ├── csg_utils.py       # Operações booleanas Manifold3D e utilitários 2D->3D
-│   ├── materiais.py       # Biblioteca de materiais PBR
-│   └── pecas/             # Módulos paramétricos por componente
+│   ├── csg_utils.py       # Operações booleanas Manifold3D
+│   ├── materiais.py       # Biblioteca centralizada de materiais PBR
+│   └── pecas/             # Catálogo paramétrico (hard_disk, ssd_nvme, memoria_ram, cooler, gpu)
 ├── tests/                 # Suíte de testes automatizados
 ├── Docs/                  # Documentação técnica, PRD, diagramas e plano de evolução
 └── saida_glb/             # Diretório de saída dos modelos .glb gerados

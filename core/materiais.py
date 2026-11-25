@@ -1,7 +1,8 @@
 from trimesh.visual.material import PBRMaterial
 
 
-def obter_materiais():
+def obter_materiais() -> dict[str, PBRMaterial]:
+    """Retorna a biblioteca centralizada de materiais PBR do mak3d Studio."""
     return {
         "pcb_preto": PBRMaterial(
             baseColorFactor=(0.05, 0.05, 0.07, 1.0),
@@ -23,6 +24,11 @@ def obter_materiais():
             metallicFactor=0.90,
             roughnessFactor=0.28,
         ),
+        "espelho": PBRMaterial(
+            baseColorFactor=(0.92, 0.95, 0.98, 1.0),
+            metallicFactor=1.00,
+            roughnessFactor=0.05,
+        ),
         "metal_escuro": PBRMaterial(
             baseColorFactor=(0.14, 0.15, 0.17, 1.0),
             metallicFactor=0.85,
@@ -32,6 +38,11 @@ def obter_materiais():
             baseColorFactor=(0.85, 0.45, 0.28, 1.0),
             metallicFactor=0.95,
             roughnessFactor=0.22,
+        ),
+        "chip_silicio": PBRMaterial(
+            baseColorFactor=(0.12, 0.12, 0.14, 1.0),
+            metallicFactor=0.2,
+            roughnessFactor=0.5,
         ),
         "plastico_fosco": PBRMaterial(
             baseColorFactor=(0.08, 0.08, 0.09, 1.0),

@@ -1,89 +1,125 @@
 import gradio as gr
-import trimesh
-from catalogo_3d import (
-    gerar_gpu,
-    gerar_memoria_ram,
-    gerar_ssd_nvme,
-    imagem_para_relevo_3d,
-    imagem_para_silhueta_3d,
-    obter_materiais,
-)
+
 from core.paths import (
     garantir_diretorio_saida,
     gerar_caminho_saida,
     limpar_saidas_antigas,
 )
+from core.pecas import (
+    gerar_cooler,
+    gerar_gpu,
+    gerar_hard_disk,
+    gerar_memoria_ram,
+    gerar_ssd_nvme,
+)
+from core.validador import validar_glb
+from motor_imagem_v2 import (
+    imagem_para_silhueta_solida,
+    imagem_para_solido_relevo,
+)
 
 garantir_diretorio_saida()
 
-
-def gerar_hd_35(saida=None):
-    saida_path = str(saida) if saida else str(gerar_caminho_saida("hd_35"))
-    cena, m = trimesh.Scene(), obter_materiais()
-    l, p, a = 10.16, 14.6, 2.61
-    base = trimesh.creation.box(extents=(l, p, a * 0.65))
-    base.visual.material = m["metal_escuro"]
-    cena.add_geometry(base)
-
-    disco = trimesh.creation.cylinder(radius=l * 0.42, height=0.12, sections=96)
-    disco.apply_translation((0, p * 0.12, a * 0.45))
-    disco.visual.material = m["aluminio"]
-    cena.add_geometry(disco)
-
-    cena.export(saida_path, file_type="glb")
-    return saida_path
+OPCOES_HARDWARE = [
+    'Hard Disk (HD 3.5" Desktop)',
+    'Hard Disk (HD 2.5" Notebook)',
+    "SSD NVMe M.2 2280",
+    "Memória RAM DDR4/DDR5",
+    "Cooler 120mm",
+    "Placa de Vídeo (GPU)",
+]
 
 
-def processar_peca_catalogo(tipo_peca, num_fans_gpu):
+def _formatar_telemetria(caminho_glb: str) -> str:
+    res = validar_glb(caminho_glb)
+    tamanho_kb = (res.tamanho_bytes or 0) / 1024.0
+    status_wt = "Sim (Watertight)" if res.todas_watertight else "Não"
+    return (
+        f"**Validação da Malha:** {res.num_geometrias} geometria(s) | "
+        f"{res.total_vertices:,} vértices | {res.total_faces:,} triângulos | "
+        f"Sólido fechado: **{status_wt}** | Tamanho: **{tamanho_kb:.1f} KB**"
+    )
+
+
+def processar_peca_catalogo(
+    tipo_peca: str, num_fans_gpu: int, num_pas_cooler: int, ram_rgb: bool
+) -> tuple[str, str]:
     limpar_saidas_antigas()
-    if tipo_peca == "Hard Disk (HD 3.5\")":
-        return gerar_hd_35(gerar_caminho_saida("hd_custom"))
+
+    if tipo_peca == 'Hard Disk (HD 3.5" Desktop)':
+        caminho = str(gerar_caminho_saida("hd_35_desktop"))
+        gerar_hard_disk(caminho, formato="3.5")
+    elif tipo_peca == 'Hard Disk (HD 2.5" Notebook)':
+        caminho = str(gerar_caminho_saida("hd_25_notebook"))
+        gerar_hard_disk(caminho, formato="2.5")
     elif tipo_peca == "SSD NVMe M.2 2280":
-        caminho = str(gerar_caminho_saida("ssd_custom"))
+        caminho = str(gerar_caminho_saida("ssd_nvme_2280"))
         gerar_ssd_nvme(caminho)
-        return caminho
-    elif tipo_peca == "Memória RAM RGB":
-        caminho = str(gerar_caminho_saida("ram_custom"))
-        gerar_memoria_ram(caminho)
-        return caminho
+    elif tipo_peca == "Memória RAM DDR4/DDR5":
+        sufixo = "ram_rgb" if ram_rgb else "ram_padrao"
+        caminho = str(gerar_caminho_saida(sufixo))
+        gerar_memoria_ram(caminho, rgb=bool(ram_rgb))
+    elif tipo_peca == "Cooler 120mm":
+        caminho = str(gerar_caminho_saida(f"cooler_120mm_{int(num_pas_cooler)}pas"))
+        gerar_cooler(caminho, num_pas=int(num_pas_cooler))
     elif tipo_peca == "Placa de Vídeo (GPU)":
-        caminho = str(gerar_caminho_saida("gpu_custom"))
-        gerar_gpu(caminho, num_fans=int(num_fans_gpu))
-        return caminho
-    raise gr.Error(f"Peça não suportada: {tipo_peca}")
+        fans = int(num_fans_gpu)
+        caminho = str(gerar_caminho_saida(f"gpu_{fans}fan"))
+        gerar_gpu(caminho, num_fans=fans)
+    else:
+        raise gr.Error(f"Peça não suportada: {tipo_peca}")
+
+    return caminho, _formatar_telemetria(caminho)
 
 
-def processar_imagem_para_3d(
-    imagem_path, modo, largura_cm, profundidade_cm, resolucao
-):
+def processar_imagem_v2(
+    imagem_path: str | None,
+    modo: str,
+    remover_fundo: bool,
+    simetrico_3d: bool,
+    largura_cm: float,
+    profundidade_cm: float,
+    espessura_base_cm: float,
+    suavizacao_sigma: float,
+    resolucao: int,
+) -> tuple[str, str]:
     if not imagem_path:
         raise gr.Error("Por favor, faça upload de uma imagem (.jpg ou .png).")
 
     limpar_saidas_antigas()
-    saida = str(gerar_caminho_saida("modelo_da_imagem"))
-    if modo == "Placa Texturizada + Relevo (Foto/Adesivo)":
-        malha = imagem_para_relevo_3d(
+    if modo == "Sólido Texturizado + Relevo Suave":
+        saida = str(gerar_caminho_saida("imagem_relevo_solido"))
+        malha = imagem_para_solido_relevo(
             imagem_path,
-            largura_cm=largura_cm,
-            profundidade=profundidade_cm,
+            largura_cm=float(largura_cm),
+            profundidade_relevo=float(profundidade_cm),
+            espessura_base=float(espessura_base_cm),
             resolucao=int(resolucao),
+            suavizacao_sigma=float(suavizacao_sigma),
+            simetrico_3d=bool(simetrico_3d),
+            remover_fundo=bool(remover_fundo),
         )
     else:
-        malha = imagem_para_silhueta_3d(
-            imagem_path, largura_cm=largura_cm, espessura_cm=profundidade_cm
+        saida = str(gerar_caminho_saida("imagem_extrusao_cad"))
+        malha = imagem_para_silhueta_solida(
+            imagem_path,
+            largura_cm=float(largura_cm),
+            espessura_cm=float(profundidade_cm),
+            remover_fundo=bool(remover_fundo),
         )
 
     malha.export(saida, file_type="glb")
-    return saida
+    return saida, _formatar_telemetria(saida)
 
 
 # ==========================================
-# INTERFACE VISUAL (GRADIO)
+# INTERFACE VISUAL (GRADIO — v1.1)
 # ==========================================
 with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
     gr.Markdown("# 🛠️ mak3d Studio — Gerador de Modelos 3D (.glb)")
     gr.Markdown(
-        "Gere peças de hardware paramétricas ou converta imagens `.jpg`/`.png` em malhas 3D com materiais PBR."
+        "Gere peças de hardware paramétricas com CSG (`Manifold3D`) ou converta imagens "
+        "`.jpg`/`.png` em sólidos 3D fechados (*watertight*) com materiais PBR."
     )
 
     with gr.Tabs():
@@ -92,12 +128,7 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
             with gr.Row():
                 with gr.Column(scale=1):
                     seletor_peca = gr.Dropdown(
-                        choices=[
-                            "Hard Disk (HD 3.5\")",
-                            "SSD NVMe M.2 2280",
-                            "Memória RAM RGB",
-                            "Placa de Vídeo (GPU)",
-                        ],
+                        choices=OPCOES_HARDWARE,
                         value="Placa de Vídeo (GPU)",
                         label="Selecione a Peça",
                     )
@@ -106,7 +137,18 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         maximum=3,
                         step=1,
                         value=3,
-                        label="Quantidade de Ventoinhas (apenas GPU)",
+                        label="Quantidade de Ventoinhas (GPU)",
+                    )
+                    slider_pas = gr.Slider(
+                        minimum=5,
+                        maximum=11,
+                        step=1,
+                        value=9,
+                        label="Quantidade de Pás (Cooler 120mm)",
+                    )
+                    check_ram_rgb = gr.Checkbox(
+                        value=True,
+                        label="Barra de Iluminação RGB (Memória RAM)",
                     )
                     btn_gerar_peca = gr.Button(
                         "Gerar Modelo 3D (.glb)", variant="primary"
@@ -117,15 +159,16 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                         label="Visualizador 3D Interativo (Arraste para girar / Scroll para zoom)",
                         height=480,
                     )
+                    status_peca = gr.Markdown("")
 
             btn_gerar_peca.click(
                 fn=processar_peca_catalogo,
-                inputs=[seletor_peca, slider_fans],
-                outputs=visor_peca,
+                inputs=[seletor_peca, slider_fans, slider_pas, check_ram_rgb],
+                outputs=[visor_peca, status_peca],
             )
 
-        # ABA 2: IMAGEM (.JPG / .PNG) -> 3D
-        with gr.Tab("🖼️ Imagem (.jpg / .png) para 3D"):
+        # ABA 2: IMAGEM (.JPG / .PNG) -> SÓLIDO 3D (NÍVEL 1)
+        with gr.Tab("🖼️ Imagem -> Sólido 3D (Nível 1)"):
             with gr.Row():
                 with gr.Column(scale=1):
                     input_img = gr.Image(
@@ -133,11 +176,19 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                     )
                     modo_img = gr.Radio(
                         choices=[
-                            "Placa Texturizada + Relevo (Foto/Adesivo)",
-                            "Extrusão de Silhueta (Logotipo/Contorno)",
+                            "Sólido Texturizado + Relevo Suave",
+                            "Extrusão de Contorno Recortado (CAD)",
                         ],
-                        value="Placa Texturizada + Relevo (Foto/Adesivo)",
+                        value="Sólido Texturizado + Relevo Suave",
                         label="Modo de Conversão",
+                    )
+                    check_rembg = gr.Checkbox(
+                        value=True,
+                        label="Remover Fundo Automaticamente (IA rembg / u2net)",
+                    )
+                    check_simetrico = gr.Checkbox(
+                        value=False,
+                        label="Volume Dupla-Face Simétrico (Relevo Frente e Verso)",
                     )
                     largura_slider = gr.Slider(
                         2.0, 30.0, value=12.0, step=0.5, label="Largura (cm)"
@@ -145,14 +196,28 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
                     prof_slider = gr.Slider(
                         0.05,
                         2.0,
+                        value=0.35,
+                        step=0.05,
+                        label="Altura do Relevo / Espessura CAD (cm)",
+                    )
+                    base_slider = gr.Slider(
+                        0.05,
+                        1.5,
                         value=0.25,
                         step=0.05,
-                        label="Espessura / Altura do Relevo (cm)",
+                        label="Espessura da Base Sólida (cm)",
+                    )
+                    sigma_slider = gr.Slider(
+                        0.0,
+                        4.0,
+                        value=1.2,
+                        step=0.2,
+                        label="Suavização Gaussiana (Sigma)",
                     )
                     res_slider = gr.Slider(
                         40,
                         250,
-                        value=120,
+                        value=150,
                         step=10,
                         label="Resolução da Malha (detalhe do relevo)",
                     )
@@ -162,19 +227,24 @@ with gr.Blocks(title="mak3d Studio - Gerador GLB") as app:
 
                 with gr.Column(scale=2):
                     visor_img = gr.Model3D(
-                        label="Preview 3D da Imagem Convertida", height=480
+                        label="Preview 3D do Sólido Gerado", height=480
                     )
+                    status_img = gr.Markdown("")
 
             btn_gerar_img.click(
-                fn=processar_imagem_para_3d,
+                fn=processar_imagem_v2,
                 inputs=[
                     input_img,
                     modo_img,
+                    check_rembg,
+                    check_simetrico,
                     largura_slider,
                     prof_slider,
+                    base_slider,
+                    sigma_slider,
                     res_slider,
                 ],
-                outputs=visor_img,
+                outputs=[visor_img, status_img],
             )
 
 if __name__ == "__main__":

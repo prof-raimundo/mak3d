@@ -62,13 +62,12 @@ O **mak3d Studio** é uma aplicação híbrida desenvolvida em Python que combin
 
 ```text
 C:\DevProjetcs\mak3d\
-├── app_mak3d.py             # Ponto de entrada da Interface Visual (Gradio Studio v2)
-├── catalogo_3d.py           # Geradores paramétricos de hardware (HD, SSD, RAM, GPU) e materiais PBR
-├── motor_imagem_v2.py       # Pipeline de Visão Computacional (rembg, sólido dupla-face, relevo Gaussiano)
-├── gerar_hd.py              # Script legado (protótipo inicial Low Poly)
-├── gerar_hd_v2.py           # Script legado (protótipo HD com materiais PBR)
-├── core/                    # Módulos utilitários base (csg_utils.py, materiais.py)
-├── pecas/                   # Módulos isolados por componente (cooler.py, etc.)
+├── app_mak3d.py             # Ponto de entrada da Interface Visual (Gradio Studio v1.1)
+├── motor_imagem_v2.py       # Pipeline de Visão Computacional (rembg, sólido dupla-face vetorizado, relevo Gaussiano, CAD)
+├── core/                    # Núcleo compartilhado (csg_utils.py, materiais.py, paths.py, validador.py)
+│   └── pecas/               # Catálogo paramétrico (hard_disk.py, ssd_nvme.py, memoria_ram.py, cooler.py, gpu.py)
+├── tests/                   # Suíte automatizada de testes geométricos e de integridade .glb
+├── Docs/                    # Documentação técnica, PRD, diagramas e plano de evolução
 └── saida_glb/               # Diretório de saída dos arquivos .glb gerados
 ```
 

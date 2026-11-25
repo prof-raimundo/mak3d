@@ -69,12 +69,12 @@ A auditoria completa entre os documentos em `/Docs` e o código efetivamente pre
 
 ## 5. Plano de Continuidade e Fases de Evolução
 
-| Fase | Versão | Foco Principal | Principais Entregas |
-| :--- | :---: | :--- | :--- |
-| **Fase 0** | `v1.0.1` | Fundação & Qualidade | Git + `.gitignore`, `pyproject.toml`/`requirements.txt`, `README.md`, testes `pytest` (validação *watertight*), paths seguros por sessão. |
-| **Fase 1** | `v1.1` | Consolidação & MVP Real | Unificar catálogo em `core/pecas/` (incluindo `hard_disk.py` e `cooler.py`), remover `catalogo_3d.py` e `gerar_hd_v2.py`, implementar `motor_imagem_v2.py` vetorizado (`rembg` + dupla-face *watertight* + Gaussiano + CAD multi-polígono), atualizar `app_mak3d.py` e `/Docs`. |
-| **Fase 2** | `v1.2` | Profundidade Neural | `motor_depth_v2.py` multi-backend (ONNX Runtime padrão + PyTorch opcional), normalização mascarada por alfa, preview do mapa de profundidade e controle de gama/inversão Z. |
-| **Fase 3** | `v1.4` | PBR Dinâmico & Multi-Formato | Color pickers PBR (PCB, metal, RGB), upload de textura/backplate, exportação `.glb`/`.gltf`/`.stl` (mm para impressão 3D)/`.obj`, telemetria de malha na UI. |
-| **Fase 4** | `v1.6` | PC Builder Paramétrico | Placa-Mãe ATX/mATX, PSU, Gabinete, Water Cooler, sistema de encaixe `MountPoint`/sockets, vista explodida e cena `.glb` unificada. |
-| **Fase 5** | `v2.0` | Reconstrução 360° IA | Worker opcional `TripoSR` / `TRELLIS` / `Hunyuan3D-2` com detecção GPU, decimação controlada, remeshing *watertight* e bake PBR. |
-| **Fase 6** | `v2.5` | CLI Batch, API & Plugins | CLI (`typer`) para lote YAML/JSON, API REST (`FastAPI`), carregamento dinâmico de plugins de peças e visualizador WebGL com iluminação HDRI. |
+| Fase | Versão | Status | Foco Principal | Principais Entregas |
+| :--- | :---: | :---: | :--- | :--- |
+| **Fase 0** | `v1.0.1` | **Concluída** | Fundação & Qualidade | Git + `.gitignore`, `pyproject.toml`/`requirements.txt`, `README.md`, testes `unittest`/`pytest`, `core/paths.py` e `core/validador.py`. |
+| **Fase 1** | `v1.1.0` | **Concluída** | Consolidação & MVP Real | Catálogo unificado em `core/pecas/` (`hard_disk`, `ssd_nvme`, `memoria_ram`, `cooler`, `gpu`), remoção de `catalogo_3d.py` e `gerar_hd_v2.py`, `motor_imagem_v2.py` vetorizado (`rembg` + dupla-face *watertight* + Gaussiano + CAD multi-polígono com furos), UI `app_mak3d.py` v1.1 e `/Docs` atualizados. |
+| **Fase 2** | `v1.2` | Próxima | Profundidade Neural | `motor_depth_v2.py` multi-backend (ONNX Runtime padrão + PyTorch opcional), normalização mascarada por alfa, preview do mapa de profundidade e controle de gama/inversão Z. |
+| **Fase 3** | `v1.4` | Planejada | PBR Dinâmico & Multi-Formato | Color pickers PBR (PCB, metal, RGB), upload de textura/backplate, exportação `.glb`/`.gltf`/`.stl` (mm para impressão 3D)/`.obj`, telemetria avançada na UI. |
+| **Fase 4** | `v1.6` | Planejada | PC Builder Paramétrico | Placa-Mãe ATX/mATX, PSU, Gabinete, Water Cooler, sistema de encaixe `MountPoint`/sockets, vista explodida e cena `.glb` unificada. |
+| **Fase 5** | `v2.0` | Planejada | Reconstrução 360° IA | Worker opcional `TripoSR` / `TRELLIS` / `Hunyuan3D-2` com detecção GPU, decimação controlada, remeshing *watertight* e bake PBR. |
+| **Fase 6** | `v2.5` | Planejada | CLI Batch, API & Plugins | CLI (`typer`) para lote YAML/JSON, API REST (`FastAPI`), carregamento dinâmico de plugins de peças e visualizador WebGL com iluminação HDRI. |

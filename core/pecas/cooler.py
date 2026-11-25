@@ -1,10 +1,18 @@
-from core.csg_utils import furar_malha
-from core.materiais import obter_materiais
+from pathlib import Path
 import numpy as np
 import trimesh
 
+from core.csg_utils import furar_malha
+from core.materiais import obter_materiais
 
-def gerar_cooler(nome_arquivo="cooler_120mm.glb", num_pas=9):
+
+def gerar_cooler(
+    nome_arquivo: str | Path = "cooler_120mm.glb", num_pas: int = 9
+) -> str:
+    """Gera um Cooler 120mm com túnel central escavado, 4 furos de montagem e pás inclinadas."""
+    if num_pas < 3:
+        raise ValueError("num_pas deve ser pelo menos 3.")
+
     cena = trimesh.Scene()
     mats = obter_materiais()
 
@@ -34,7 +42,6 @@ def gerar_cooler(nome_arquivo="cooler_120mm.glb", num_pas=9):
     for i in range(num_pas):
         angulo = (2 * np.pi / num_pas) * i
         pa = trimesh.creation.box(extents=(3.4, 1.4, 0.12))
-        # Inclina a pá (pitch aerodinâmico) e rotaciona em torno do hub
         rot_pitch = trimesh.transformations.rotation_matrix(
             np.radians(32), (1, 0, 0)
         )
@@ -45,5 +52,6 @@ def gerar_cooler(nome_arquivo="cooler_120mm.glb", num_pas=9):
         pa.visual.material = mats["rgb_ciano"]
         cena.add_geometry(pa, node_name=f"pa_{i}")
 
-    cena.export(nome_arquivo, file_type="glb")
-    print(f"Cooler 120mm salvo em: {nome_arquivo}")
+    saida = str(nome_arquivo)
+    cena.export(saida, file_type="glb")
+    return saida

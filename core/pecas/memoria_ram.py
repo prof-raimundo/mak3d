@@ -1,9 +1,14 @@
-from core.csg_utils import cortar_caixa
-from core.materiais import obter_materiais
+from pathlib import Path
 import trimesh
 
+from core.csg_utils import cortar_caixa
+from core.materiais import obter_materiais
 
-def gerar_memoria_ram(nome_arquivo="memoria_ram.glb", rgb=True):
+
+def gerar_memoria_ram(
+    nome_arquivo: str | Path = "memoria_ram.glb", rgb: bool = True
+) -> str:
+    """Gera um módulo de Memória RAM DDR4/DDR5 com chanfro, travas laterais e RGB opcional."""
     cena = trimesh.Scene()
     mats = obter_materiais()
 
@@ -41,12 +46,13 @@ def gerar_memoria_ram(nome_arquivo="memoria_ram.glb", rgb=True):
         dissipador.visual.material = mats["metal_escuro"]
         cena.add_geometry(dissipador, node_name=f"dissipador_{lado}")
 
-    # 4. Barra RGB superior
+    # 4. Barra RGB superior opcional
     if rgb:
         barra = trimesh.creation.box(extents=(largura * 0.96, 0.35, 0.42))
         barra.apply_translation((0, altura / 2 + 0.12, 0))
         barra.visual.material = mats["rgb_ciano"]
         cena.add_geometry(barra, node_name="barra_rgb")
 
-    cena.export(nome_arquivo, file_type="glb")
-    print(f"Memória RAM salva em: {nome_arquivo}")
+    saida = str(nome_arquivo)
+    cena.export(saida, file_type="glb")
+    return saida

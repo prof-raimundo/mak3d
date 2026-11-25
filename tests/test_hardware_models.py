@@ -2,13 +2,17 @@ from pathlib import Path
 import tempfile
 import unittest
 
-import catalogo_3d
-from core.pecas.cooler import gerar_cooler
-from core.pecas.gpu import gerar_gpu
-from core.pecas.memoria_ram import gerar_memoria_ram
-from core.pecas.ssd_nvme import gerar_ssd_nvme
+from PIL import Image, ImageDraw
+
+from core.materiais import obter_materiais
+from core.pecas import (
+    gerar_cooler,
+    gerar_gpu,
+    gerar_hard_disk,
+    gerar_memoria_ram,
+    gerar_ssd_nvme,
+)
 from core.validador import validar_glb
-from gerar_hd_v2 import criar_hard_disk_detalhado
 
 
 class TestHardwareModels(unittest.TestCase):
@@ -26,57 +30,81 @@ class TestHardwareModels(unittest.TestCase):
         )
         return resultado
 
-    def test_core_pecas_ssd_nvme(self):
+    def test_biblioteca_materiais_centralizada(self):
+        mats = obter_materiais()
+        for chave in (
+            "pcb_preto",
+            "pcb_verde",
+            "ouro",
+            "aluminio",
+            "espelho",
+            "metal_escuro",
+            "cobre",
+            "chip_silicio",
+            "plastico_fosco",
+            "rgb_ciano",
+        ):
+            self.assertIn(chave, mats)
+
+    def test_hard_disk_formatos_35_e_25(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            saida_35 = Path(tmp) / "hd_35.glb"
+            saida_25 = Path(tmp) / "hd_25.glb"
+            self.assertEqual(gerar_hard_disk(saida_35, formato="3.5"), str(saida_35))
+            self.assertEqual(gerar_hard_disk(saida_25, formato="2.5"), str(saida_25))
+            self._verificar_glb_solido(saida_35)
+            self._verificar_glb_solido(saida_25)
+
+        with self.assertRaises(ValueError):
+            gerar_hard_disk("invalido.glb", formato="5.25")
+
+    def test_ssd_nvme(self):
         with tempfile.TemporaryDirectory() as tmp:
             saida = Path(tmp) / "ssd_nvme.glb"
-            gerar_ssd_nvme(str(saida))
+            self.assertEqual(gerar_ssd_nvme(saida), str(saida))
             self._verificar_glb_solido(saida)
 
-    def test_core_pecas_memoria_ram_com_e_sem_rgb(self):
+    def test_memoria_ram_com_e_sem_rgb(self):
         with tempfile.TemporaryDirectory() as tmp:
             saida_rgb = Path(tmp) / "ram_rgb.glb"
             saida_sem_rgb = Path(tmp) / "ram_plain.glb"
-            gerar_memoria_ram(str(saida_rgb), rgb=True)
-            gerar_memoria_ram(str(saida_sem_rgb), rgb=False)
+            gerar_memoria_ram(saida_rgb, rgb=True)
+            gerar_memoria_ram(saida_sem_rgb, rgb=False)
             res_rgb = self._verificar_glb_solido(saida_rgb)
             res_plain = self._verificar_glb_solido(saida_sem_rgb)
             self.assertGreater(res_rgb.num_geometrias, res_plain.num_geometrias)
 
-    def test_core_pecas_cooler_120mm(self):
+    def test_cooler_120mm(self):
         with tempfile.TemporaryDirectory() as tmp:
             saida = Path(tmp) / "cooler_120mm.glb"
-            gerar_cooler(str(saida), num_pas=9)
+            gerar_cooler(saida, num_pas=9)
             self._verificar_glb_solido(saida)
 
-    def test_core_pecas_gpu_dual_e_triple_fan(self):
+        with self.assertRaises(ValueError):
+            gerar_cooler("invalido.glb", num_pas=2)
+
+    def test_gpu_dual_triple_e_backplate_custom(self):
         with tempfile.TemporaryDirectory() as tmp:
             saida_2 = Path(tmp) / "gpu_2fan.glb"
             saida_3 = Path(tmp) / "gpu_3fan.glb"
-            gerar_gpu(str(saida_2), num_fans=2)
-            gerar_gpu(str(saida_3), num_fans=3)
+            gerar_gpu(saida_2, num_fans=2)
+            gerar_gpu(saida_3, num_fans=3)
             self._verificar_glb_solido(saida_2)
             self._verificar_glb_solido(saida_3)
 
-    def test_hard_disk_v2_formatos_35_e_25(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            saida_35 = Path(tmp) / "hd_35.glb"
-            saida_25 = Path(tmp) / "hd_25.glb"
-            criar_hard_disk_detalhado(str(saida_35), formato="3.5")
-            criar_hard_disk_detalhado(str(saida_25), formato="2.5")
-            self._verificar_glb_solido(saida_35)
-            self._verificar_glb_solido(saida_25)
+            # Backplate gerado a partir de imagem PNG
+            logo_path = Path(tmp) / "backplate.png"
+            img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(img)
+            draw.rectangle((10, 10, 118, 54), fill=(255, 255, 255, 255))
+            img.save(logo_path)
 
-    def test_catalogo_3d_compatibilidade(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            ssd = Path(tmp) / "cat_ssd.glb"
-            ram = Path(tmp) / "cat_ram.glb"
-            gpu = Path(tmp) / "cat_gpu.glb"
-            catalogo_3d.gerar_ssd_nvme(str(ssd))
-            catalogo_3d.gerar_memoria_ram(str(ram))
-            catalogo_3d.gerar_gpu(str(gpu), num_fans=3)
-            self._verificar_glb_solido(ssd)
-            self._verificar_glb_solido(ram)
-            self._verificar_glb_solido(gpu)
+            saida_bp = Path(tmp) / "gpu_custom_bp.glb"
+            gerar_gpu(saida_bp, num_fans=2, imagem_backplate=logo_path)
+            self._verificar_glb_solido(saida_bp)
+
+        with self.assertRaises(ValueError):
+            gerar_gpu("invalido.glb", num_fans=4)
 
 
 if __name__ == "__main__":
