@@ -1,0 +1,185 @@
+schemaVersion: "1.0.0"
+gerador:
+  versaoMinima: "2.5.0"
+  semente: 20261125
+constantes:
+  CPU_ALTURA_INSTALADA_M: 0.004
+licencaPadrao:
+  tipo: CC0
+  autor: "Projeto VIRTUHAR3D"
+  origem: "Geração procedural com mak3d Studio 2.5.0"
+  url: "https://github.com/prof-raimundo/virtuhar3d"
+
+assets:
+  - id: placa-mae-lga1151
+    tipo: placa_mae
+    gerador: placa_mae_minima
+    arquivo: modelos/placa_mae/placa-mae-lga1151.glb
+    fase: MVP_FATIA_VERTICAL
+    triangulosMax: 15000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 1024
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior do PCB (Y = 0)"
+    caixaEsperadaM:
+      x: 0.305
+      y: 0.0196
+      z: 0.244
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_soquete
+        posicaoM: [-0.032, 0.0056, -0.025]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_ram1
+        posicaoM: [0.068, 0.0056, -0.015]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_ram2
+        posicaoM: [0.088, 0.0056, -0.015]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_pcie1
+        posicaoM: [-0.035, 0.0056, 0.062]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_24pinos
+        posicaoM: [0.136, 0.0056, -0.010]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_eps
+        posicaoM: [-0.115, 0.0056, -0.098]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_cpu_fan
+        posicaoM: [0.015, 0.0056, -0.098]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_f_panel_power
+        posicaoM: [0.118, 0.0056, 0.104]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_hdmi_placa
+        posicaoM: [-0.1525, 0.010, -0.065]
+        y: [-1, 0, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    parametros:
+      slotsRam: 2
+    pecasJson:
+      nome: "Placa-Mãe ATX LGA1151 DDR4"
+      pontosDeEncaixe:
+        - ponto_soquete
+        - ponto_ram1
+        - ponto_ram2
+        - ponto_pcie1
+        - ponto_24pinos
+        - ponto_eps
+        - ponto_cpu_fan
+        - ponto_f_panel_power
+        - ponto_hdmi_placa
+      sensivelESD: true
+      consumoW: 35
+      atributos:
+        soquete: LGA1151
+        formato: ATX
+        tipoRam: DDR4
+        slotsRam: 2
+        slotsPcie: 1
+        interfacesArmazenamento: ["SATA", "M.2"]
+        saidaVideo: true
+        conectoresEnergia: ["ATX_24P", "EPS_8P"]
+      textoAlternativo: "Placa de circuito impresso escura padrão ATX com soquete LGA1151, dois slots de memória DDR4 e conectores identificados."
+      descricao: "Placa-mãe padrão ATX com soquete LGA1151, dois slots DDR4, saída de vídeo integrada e pinos de painel frontal identificados."
+    medidasConferidas:
+      - item: "PCB ATX padrão (305 x 244 x 1,6 mm)"
+        fonte: "Intel ATX Specification v2.2 (305 mm x 244 mm, espessura PCB 1,6 mm)"
+      - item: "Comprimento slot DIMM (135 mm)"
+        fonte: "JEDEC MO-309 / MO-269 (módulo 133,35 mm + travas laterais)"
+
+  - id: ram-ddr4-8gb
+    tipo: ram
+    gerador: ram_ddr4
+    arquivo: modelos/ram/ram-ddr4-8gb.glb
+    fase: MVP_FATIA_VERTICAL
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da borda inferior dos contatos dourados (Y = 0)"
+    caixaEsperadaM:
+      x: 0.0075
+      y: 0.03125
+      z: 0.13335
+      tolerancia: 0.02
+    pontos:
+      - nome: ponto_ram
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    parametros:
+      entalheDesdeBordaPino1Mm: 64.60
+      larguraEntalheMm: 1.50
+      alturaEntalheMm: 4.00
+    pecasJson:
+      nome: "Módulo de Memória DDR4 8 GB 2666 MHz"
+      pontosDeEncaixe: ["ponto_ram1", "ponto_ram2"]
+      sensivelESD: true
+      consumoW: 4
+      atributos:
+        tipo: DDR4
+        capacidadeGB: 8
+        frequenciaMhz: 2666
+      textoAlternativo: "Pente retangular de memória RAM DDR4 com dissipador metálico, contatos dourados na base e entalhe de alinhamento JEDEC MO-309."
+      descricao: "Módulo DIMM DDR4 de 288 pinos com dissipador e chanfro deslocado para evitar inversão no encaixe."
+    medidasConferidas:
+      - item: "Comprimento e altura DIMM DDR4 (133,35 x 31,25 mm)"
+        fonte: "JEDEC MO-309 (288-pin DDR4 UDIMM, pitch 0,85 mm)"
+      - item: "Posição do entalhe DDR4 (64,60 mm da extremidade Pino 1)"
+        fonte: "JEDEC MO-309 (chave assimétrica a 64,60 mm da borda de referência)"
+
+  - id: ram-ddr3-4gb
+    tipo: ram
+    gerador: ram_ddr3
+    arquivo: modelos/ram/ram-ddr3-4gb.glb
+    fase: MVP_FATIA_VERTICAL
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da borda inferior dos contatos dourados (Y = 0)"
+    caixaEsperadaM:
+      x: 0.0040
+      y: 0.03125
+      z: 0.13335
+      tolerancia: 0.02
+    pontos:
+      - nome: ponto_ram
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    parametros:
+      entalheDesdeBordaPino1Mm: 54.68
+      larguraEntalheMm: 1.50
+      alturaEntalheMm: 4.00
+    pecasJson:
+      nome: "Módulo de Memória DDR3 4 GB 1600 MHz"
+      pontosDeEncaixe: ["ponto_ram1", "ponto_ram2"]
+      sensivelESD: true
+      consumoW: 5
+      atributos:
+        tipo: DDR3
+        capacidadeGB: 4
+        frequenciaMhz: 1600
+      textoAlternativo: "Pente de memória RAM DDR3 de PCB verde nua com oito chips pretos visíveis e entalhe JEDEC MO-269 em posição distinta da DDR4."
+      descricao: "Módulo DIMM DDR3 de 240 pinos — incompatível física e eletricamente com slots DDR4."
+    medidasConferidas:
+      - item: "Comprimento e altura DIMM DDR3 (133,35 x 31,25 mm)"
+        fonte: "JEDEC MO-269 (240-pin DDR3 UDIMM, pitch 1,00 mm)"
+      - item: "Posição do entalhe DDR3 (54,68 mm da extremidade Pino 1)"
+        fonte: "JEDEC MO-269 (chave de tensão a 54,68 mm da borda de referência)"

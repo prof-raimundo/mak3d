@@ -27,6 +27,11 @@ Desde a auditoria inicial que identificou divergências entre `/Docs` e o códig
 | **Fase 4** | `v1.6.0` | **Concluída** | PC Builder Paramétrico | Placa-Mãe ATX/mATX, Fonte PSU, Water Cooler AIO 240mm, Gabinete Mid-Tower/mATX com vidro temperado, sistema `MountPoint`, validação mecânica (ATX vs. mATX e folga GPU), aba **PC Builder** e **Vista Explodida**. |
 | **Fase 5** | `v2.0.0` | **Concluída** | Reconstrução 360° IA | `motor_reconstrucao_360.py` (motor volumétrico 360° nativo `Marching Cubes` + EDT + Depth AI + workers isolados `TripoSR`/`TRELLIS`/`Hunyuan3D-2` + detecção CUDA/DirectML/CPU) e `core/pos_processamento.py` (reparo *watertight*, decimação, escala `cm`, auto-orientação `Y=0`, textura dilatada anti-halo) integrados na Aba 4 da UI. |
 | **Fase 6** | `v2.5.0` | **Concluída** | CLI Batch, API & Plugins | Sistema de plugins dinâmicos (`core/plugins.py` + `plugins/suporte_gpu.py`), CLI profissional (`cli.py` via `typer`/`rich` + geração em lote YAML/JSON + `exemplos/catalogo_batch.yaml`) e API REST headless (`api/server.py` via `FastAPI` + fila assíncrona de jobs 360°). |
+| **Fase 7.0** | `v2.5.0` | **Concluída** | Descoberta VIRTUHAR3D (§11.1) | Relatório somente leitura (`Docs/assets/RELATORIO_DESCOBERTA.md`) e registro de divergências (`Docs/assets/DIVERGENCIAS.md`: `D-13` a `D-20`) cruzando `mak3d` × `virtuhar3d`. |
+| **Fase 7.1** | `v3.0.0` | **Concluída** | Fatia Vertical VIRTUHAR3D (§11.2) | Perfil exportador (metros, Y-up, WebP, empties `ponto_*`), `placa-mae-lga1151` + `ram-ddr4-8gb`/`ram-ddr3-4gb`, Meshopt + `gltf-validator` (`0 erros`), validador `AC-01`..`AC-18`, inspetor dev-only `/dev/assets` (`AC-22`) e `Docs/assets/fase1/`. |
+| **Fase 8** | `v3.2.0` | **Planejada** | Pacote MVP VIRTUHAR3D (Lotes A–D) | 17 assets `.glb` + `pasta-gota`, fragmento `pecas.json` validado por Zod, extensão `validate:assets` (AC-19) e benchmark GT 710 (AC-21). |
+| **Fase 9** | `v3.5.0` | **Planejada** | Pacote V1 VIRTUHAR3D | Gabinete painel removível, SSD/HD, GPU, espaçadores/espelho/cabos SATA e F_PANEL + sincronizador Zod e thumbnails WebP. |
+| **Fase 10** | `v4.0.0` | **Planejada** | Defeitos V5 + Foto do Lab -> Asset | Variantes paramétricas com defeitos físicos, equipamentos de reparo V5 e fluxo `Foto Real -> Depth/360° -> Asset VIRTUHAR3D`. |
 
 ---
 

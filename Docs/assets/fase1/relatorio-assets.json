@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifesto": "exemplos\\virtuhar3d_mvp.yaml",
+  "totalAssets": 3,
+  "aprovados": 3,
+  "reprovados": 0,
+  "todosAprovados": true,
+  "assets": [
+    {
+      "id": "placa-mae-lga1151",
+      "arquivo": "C:\\DevProjetcs\\virtuhar3d\\public\\modelos\\placa_mae\\placa-mae-lga1151.glb",
+      "aprovado": true,
+      "triangulos": 288,
+      "triangulosMax": 15000,
+      "bytesGlb": 18204,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        1024,
+        1024
+      ],
+      "texturaMaxPx": 1024,
+      "materiais": 1,
+      "materiaisMax": 1,
+      "pontosEncontrados": [
+        "ponto_24pinos",
+        "ponto_cpu_fan",
+        "ponto_eps",
+        "ponto_f_panel_power",
+        "ponto_hdmi_placa",
+        "ponto_pcie1",
+        "ponto_ram1",
+        "ponto_ram2",
+        "ponto_soquete"
+      ],
+      "caixaM": [
+        0.305,
+        0.0196,
+        0.244
+      ],
+      "minYM": 0.0,
+      "sha256": "3335277eec83f63e6dce0dda41063e8c6122eeb4d38a2787dde576b753ed1f40",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=18204 B, real=18204 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "288 triângulos (máx. 15000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "17.8 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "1 textura(s) WebP (1024x1024px). Limite=1024px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "1 material(is) (máx. 1)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='placa-mae-lga1151', pontos=['ponto_24pinos', 'ponto_cpu_fan', 'ponto_eps', 'ponto_f_panel_power', 'ponto_hdmi_placa', 'ponto_pcie1', 'ponto_ram1', 'ponto_ram2', 'ponto_soquete'] (esperados=['ponto_24pinos', 'ponto_cpu_fan', 'ponto_eps', 'ponto_f_panel_power', 'ponto_hdmi_placa', 'ponto_pcie1', 'ponto_ram1', 'ponto_ram2', 'ponto_soquete'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=305.00×19.60×244.00 mm (tol ±5%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 288 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, pecasJson completo=True."
+        }
+      ]
+    },
+    {
+      "id": "ram-ddr4-8gb",
+      "arquivo": "C:\\DevProjetcs\\virtuhar3d\\public\\modelos\\ram\\ram-ddr4-8gb.glb",
+      "aprovado": true,
+      "triangulos": 96,
+      "triangulosMax": 2000,
+      "bytesGlb": 8204,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        512,
+        512
+      ],
+      "texturaMaxPx": 512,
+      "materiais": 1,
+      "materiaisMax": 1,
+      "pontosEncontrados": [
+        "ponto_ram"
+      ],
+      "caixaM": [
+        0.0075,
+        0.03125,
+        0.13335
+      ],
+      "minYM": 0.0,
+      "sha256": "7e465db439fd4e4667cde3b3a645dd8e10e4ee72715aab8eade0e02c21f8e5cf",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=8204 B, real=8204 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "96 triângulos (máx. 2000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "8.0 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "1 textura(s) WebP (512x512px). Limite=512px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "1 material(is) (máx. 1)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='ram-ddr4-8gb', pontos=['ponto_ram'] (esperados=['ponto_ram'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=7.50×31.25×133.35 mm (tol ±2%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 96 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, pecasJson completo=True."
+        }
+      ]
+    },
+    {
+      "id": "ram-ddr3-4gb",
+      "arquivo": "C:\\DevProjetcs\\virtuhar3d\\public\\modelos\\ram\\ram-ddr3-4gb.glb",
+      "aprovado": true,
+      "triangulos": 156,
+      "triangulosMax": 2000,
+      "bytesGlb": 8960,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        512,
+        512
+      ],
+      "texturaMaxPx": 512,
+      "materiais": 1,
+      "materiaisMax": 1,
+      "pontosEncontrados": [
+        "ponto_ram"
+      ],
+      "caixaM": [
+        0.004,
+        0.03125,
+        0.13335
+      ],
+      "minYM": 0.0,
+      "sha256": "f00e97a8b9f8600c1cbc4467c200b39a737e8d74216d57fc2a3988d7e3382c96",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=8960 B, real=8960 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "156 triângulos (máx. 2000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "8.8 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "1 textura(s) WebP (512x512px). Limite=512px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "1 material(is) (máx. 1)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='ram-ddr3-4gb', pontos=['ponto_ram'] (esperados=['ponto_ram'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=4.00×31.25×133.35 mm (tol ±2%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 156 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, pecasJson completo=True."
+        }
+      ]
+    }
+  ]
+}

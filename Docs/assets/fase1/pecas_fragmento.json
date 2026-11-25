@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "1.0.0",
+  "pecas": [
+    {
+      "id": "placa-mae-lga1151",
+      "nome": "Placa-Mãe ATX LGA1151 DDR4",
+      "tipo": "placa_mae",
+      "modelo3d": "modelos/placa_mae/placa-mae-lga1151.glb",
+      "pontosDeEncaixe": [
+        "ponto_soquete",
+        "ponto_ram1",
+        "ponto_ram2",
+        "ponto_pcie1",
+        "ponto_24pinos",
+        "ponto_eps",
+        "ponto_cpu_fan",
+        "ponto_f_panel_power",
+        "ponto_hdmi_placa"
+      ],
+      "sensivelESD": true,
+      "consumoW": 35.0,
+      "atributos": {
+        "soquete": "LGA1151",
+        "formato": "ATX",
+        "tipoRam": "DDR4",
+        "slotsRam": 2,
+        "slotsPcie": 1,
+        "interfacesArmazenamento": [
+          "SATA",
+          "M.2"
+        ],
+        "saidaVideo": true,
+        "conectoresEnergia": [
+          "ATX_24P",
+          "EPS_8P"
+        ]
+      },
+      "textoAlternativo": "Placa de circuito impresso escura padrão ATX com soquete LGA1151, dois slots de memória DDR4 e conectores identificados.",
+      "descricao": "Placa-mãe padrão ATX com soquete LGA1151, dois slots DDR4, saída de vídeo integrada e pinos de painel frontal identificados.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 2.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "ram-ddr4-8gb",
+      "nome": "Módulo de Memória DDR4 8 GB 2666 MHz",
+      "tipo": "ram",
+      "modelo3d": "modelos/ram/ram-ddr4-8gb.glb",
+      "pontosDeEncaixe": [
+        "ponto_ram1",
+        "ponto_ram2"
+      ],
+      "sensivelESD": true,
+      "consumoW": 4.0,
+      "atributos": {
+        "tipo": "DDR4",
+        "capacidadeGB": 8,
+        "frequenciaMhz": 2666
+      },
+      "textoAlternativo": "Pente retangular de memória RAM DDR4 com dissipador metálico, contatos dourados na base e entalhe de alinhamento JEDEC MO-309.",
+      "descricao": "Módulo DIMM DDR4 de 288 pinos com dissipador e chanfro deslocado para evitar inversão no encaixe.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 2.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "ram-ddr3-4gb",
+      "nome": "Módulo de Memória DDR3 4 GB 1600 MHz",
+      "tipo": "ram",
+      "modelo3d": "modelos/ram/ram-ddr3-4gb.glb",
+      "pontosDeEncaixe": [
+        "ponto_ram1",
+        "ponto_ram2"
+      ],
+      "sensivelESD": true,
+      "consumoW": 5.0,
+      "atributos": {
+        "tipo": "DDR3",
+        "capacidadeGB": 4,
+        "frequenciaMhz": 1600
+      },
+      "textoAlternativo": "Pente de memória RAM DDR3 de PCB verde nua com oito chips pretos visíveis e entalhe JEDEC MO-269 em posição distinta da DDR4.",
+      "descricao": "Módulo DIMM DDR3 de 240 pinos — incompatível física e eletricamente com slots DDR4.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 2.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    }
+  ]
+}

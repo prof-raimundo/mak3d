@@ -379,5 +379,156 @@ def comando_studio() -> None:
     gradio_app.launch(inbrowser=True)
 
 
+virtuhar3d_app = typer.Typer(
+    name="virtuhar3d",
+    help="Pipeline normativo de geração, validação (AC-01..AC-18) e fragmentos pecas.json para o VIRTUHAR3D.",
+    no_args_is_help=True,
+)
+app.add_typer(virtuhar3d_app, name="virtuhar3d")
+
+
+@virtuhar3d_app.command("gerar")
+def comando_vh3d_gerar(
+    manifesto: Path = typer.Argument(..., exists=True, help="Manifesto YAML de assets VIRTUHAR3D"),
+    saida: Path = typer.Option(Path("build/glb_bruto"), "--saida", "-o", help="Diretório base de saída"),
+    apenas: str | None = typer.Option(None, "--id", help="Gerar apenas um asset específico pelo ID"),
+    validar: bool = typer.Option(True, "--validar/--no-validar", help="Validar AC-01..AC-17 após gerar"),
+) -> None:
+    """Gera os GLBs normativos (WebP embutido, metros, Y-up, empties ponto_*) a partir do manifesto YAML."""
+    from core.virtuhar3d import (
+        carregar_manifesto,
+        construir_asset_manifesto,
+        exportar_glb_virtuhar3d,
+        salvar_relatorios_validacao,
+        validar_asset_glb,
+    )
+
+    try:
+        mf = carregar_manifesto(manifesto)
+        specs = [mf.obter_asset(apenas)] if apenas else list(mf.assets)
+    except Exception as exc:
+        console.print(f"[red]Erro ao carregar manifesto:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    relatorios = []
+    tabela = Table(title=f"VIRTUHAR3D — Geração de Assets ({len(specs)})")
+    tabela.add_column("ID", style="cyan")
+    tabela.add_column("Arquivo")
+    tabela.add_column("Triângulos", justify="right")
+    tabela.add_column("Tamanho", justify="right")
+    tabela.add_column("Pontos", justify="right")
+    tabela.add_column("Status")
+
+    for spec in specs:
+        res = construir_asset_manifesto(spec)
+        destino = saida / spec.arquivo
+        exportar_glb_virtuhar3d(
+            res.malha,
+            spec=spec,
+            caminho_saida=destino,
+            textura_atlas=res.textura_atlas,
+            material_nome=res.material_nome,
+        )
+        if validar:
+            rel = validar_asset_glb(
+                destino,
+                spec=spec,
+                manifesto=mf,
+                textos_serigrafia=res.textos_serigrafia,
+                exigir_meshopt=False,
+            )
+            relatorios.append(rel)
+            status = "[green]APROVADO[/green]" if rel.aprovado else "[red]REPROVADO[/red]"
+            tabela.add_row(
+                spec.id,
+                str(destino),
+                f"{rel.triangulos:,}/{rel.triangulos_max:,}",
+                f"{rel.bytes_glb / 1024:.1f} KiB",
+                str(len(rel.pontos_encontrados)),
+                status,
+            )
+        else:
+            tabela.add_row(spec.id, str(destino), "-", f"{destino.stat().st_size / 1024:.1f} KiB", str(len(spec.pontos)), "GERADO")
+
+    console.print(tabela)
+    if relatorios:
+        json_p, md_p = salvar_relatorios_validacao(relatorios, mf, saida)
+        console.print(f"[green]Relatórios salvos:[/green] {json_p} | {md_p}")
+        if not all(r.aprovado for r in relatorios):
+            raise typer.Exit(code=1)
+
+
+@virtuhar3d_app.command("validar")
+def comando_vh3d_validar(
+    manifesto: Path = typer.Argument(..., exists=True, help="Manifesto YAML de assets VIRTUHAR3D"),
+    diretorio: Path = typer.Option(Path("build/glb_bruto"), "--dir", "-d", help="Diretório raiz onde estão os arquivos `modelos/...`"),
+    exigir_meshopt: bool = typer.Option(False, "--exigir-meshopt", help="Exige EXT_meshopt_compression (GLBs pós-processados)"),
+    relatorio: Path | None = typer.Option(None, "--relatorio", "-r", help="Diretório para salvar relatorio-assets.{json,md}"),
+) -> None:
+    """Valida todos os assets do manifesto contra AC-01 e AC-04..AC-17."""
+    from core.virtuhar3d import (
+        carregar_manifesto,
+        salvar_relatorios_validacao,
+        validar_asset_glb,
+    )
+
+    mf = carregar_manifesto(manifesto)
+    relatorios = []
+    for spec in mf.assets:
+        arq = diretorio / spec.arquivo
+        rel = validar_asset_glb(
+            arq, spec=spec, manifesto=mf, exigir_meshopt=exigir_meshopt
+        )
+        relatorios.append(rel)
+
+    tabela = Table(title=f"Validação VIRTUHAR3D (Meshopt exigido={exigir_meshopt})")
+    tabela.add_column("ID", style="cyan")
+    tabela.add_column("Triângulos", justify="right")
+    tabela.add_column("Tamanho", justify="right")
+    tabela.add_column("WebP")
+    tabela.add_column("Caixa (mm)")
+    tabela.add_column("Status")
+
+    for r in relatorios:
+        cx_mm = f"{r.caixa_m[0] * 1000:.1f}×{r.caixa_m[1] * 1000:.1f}×{r.caixa_m[2] * 1000:.1f}"
+        st = "[green]APROVADO[/green]" if r.aprovado else "[red]REPROVADO[/red]"
+        tabela.add_row(
+            r.id,
+            f"{r.triangulos:,}/{r.triangulos_max:,}",
+            f"{r.bytes_glb / 1024:.1f} KiB",
+            f"{r.textura_px[0]}×{r.textura_px[1]}",
+            cx_mm,
+            st,
+        )
+    console.print(tabela)
+
+    for r in relatorios:
+        for c in r.criterios:
+            if not c.aprovado:
+                console.print(f"[red]FALHA {r.id} / {c.codigo}:[/red] {c.detalhe}")
+
+    if relatorio is not None:
+        json_p, md_p = salvar_relatorios_validacao(relatorios, mf, relatorio)
+        console.print(f"[green]Relatórios salvos:[/green] {json_p} | {md_p}")
+
+    if not all(r.aprovado for r in relatorios):
+        raise typer.Exit(code=1)
+
+
+@virtuhar3d_app.command("fragmento")
+def comando_vh3d_fragmento(
+    manifesto: Path = typer.Argument(..., exists=True, help="Manifesto YAML de assets VIRTUHAR3D"),
+    saida: Path = typer.Option(Path("build/pecas_fragmento.json"), "--saida", "-o", help="Arquivo JSON de saída"),
+) -> None:
+    """Gera o fragmento `pecas_fragmento.json` compatível com o schema Zod do VIRTUHAR3D."""
+    from core.virtuhar3d import carregar_manifesto, gerar_fragmento_pecas_json
+
+    mf = carregar_manifesto(manifesto)
+    payload = gerar_fragmento_pecas_json(mf, caminho_saida=saida)
+    console.print(
+        f"[green]Fragmento gerado:[/green] {saida} ({len(payload['pecas'])} peças, schemaVersion={payload['schemaVersion']})"
+    )
+
+
 if __name__ == "__main__":
     app()
