@@ -1,8 +1,8 @@
-# Análise Completa e Plano de Evolução — mak3d Studio (`v2.0.0`)
+# Análise Completa e Plano de Evolução — mak3d Studio (`v2.5.0`)
 
 **Última Atualização:** 25 de Novembro de 2026  
 **Workspace:** `C:\DevProjetcs\mak3d`  
-**Runtime Validado:** Python `3.14.5` (Windows x64) | **Suíte de Testes:** `38/38` passando (`unittest`/`pytest`)
+**Runtime Validado:** Python `3.14.5` (Windows x64) | **Status do Roadmap:** **Todas as Fases (0 a 6) Concluídas**
 
 ---
 
@@ -26,7 +26,7 @@ Desde a auditoria inicial que identificou divergências entre `/Docs` e o códig
 | **Fase 3** | `v1.4.0` | **Concluída** | PBR Dinâmico & Multi-Formato | 5 presets PBR, 3 acabamentos metálicos, color pickers (PCB, metal, RGB), etiqueta HD / backplate GPU, exportação `.glb`, `.gltf` autocontido, `.stl` (`mm` para impressão 3D) e `.obj`, telemetria com dimensões e volume. |
 | **Fase 4** | `v1.6.0` | **Concluída** | PC Builder Paramétrico | Placa-Mãe ATX/mATX, Fonte PSU, Water Cooler AIO 240mm, Gabinete Mid-Tower/mATX com vidro temperado, sistema `MountPoint`, validação mecânica (ATX vs. mATX e folga GPU), aba **PC Builder** e **Vista Explodida**. |
 | **Fase 5** | `v2.0.0` | **Concluída** | Reconstrução 360° IA | `motor_reconstrucao_360.py` (motor volumétrico 360° nativo `Marching Cubes` + EDT + Depth AI + workers isolados `TripoSR`/`TRELLIS`/`Hunyuan3D-2` + detecção CUDA/DirectML/CPU) e `core/pos_processamento.py` (reparo *watertight*, decimação, escala `cm`, auto-orientação `Y=0`, textura dilatada anti-halo) integrados na Aba 4 da UI. |
-| **Fase 6** | `v2.5` | **Próxima** | CLI Batch, API & Plugins | CLI (`typer`) para geração em lote via YAML/JSON, API REST (`FastAPI` + fila de jobs), registro dinâmico de plugins de peças e visualizador WebGL dedicado com iluminação HDRI. |
+| **Fase 6** | `v2.5.0` | **Concluída** | CLI Batch, API & Plugins | Sistema de plugins dinâmicos (`core/plugins.py` + `plugins/suporte_gpu.py`), CLI profissional (`cli.py` via `typer`/`rich` + geração em lote YAML/JSON + `exemplos/catalogo_batch.yaml`) e API REST headless (`api/server.py` via `FastAPI` + fila assíncrona de jobs 360°). |
 
 ---
 

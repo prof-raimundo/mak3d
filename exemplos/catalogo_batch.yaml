@@ -1,0 +1,37 @@
+# Exemplo de catálogo em lote para o mak3d Studio CLI:
+# Execute: python cli.py batch exemplos/catalogo_batch.yaml
+
+itens:
+  - nome: sku_ssd_stealth
+    tipo: hardware
+    peca_id: ssd_nvme
+    formato: glb
+    preset_pbr: "Padrão (Stealth Dark)"
+
+  - nome: sku_gpu_crimson_dual
+    tipo: hardware
+    peca_id: gpu
+    formato: glb
+    preset_pbr: "Crimson Gaming"
+    parametros:
+      num_fans: 2
+
+  - nome: sku_suporte_gpu_plugin
+    tipo: hardware
+    peca_id: suporte_gpu_rgb
+    formato: stl
+    preset_pbr: "Ouro & Cobre Premium"
+    acabamento_metal: "Polido"
+    parametros:
+      altura_cm: 12.5
+
+  - nome: sku_pc_white_edition
+    tipo: pc_build
+    formato: glb
+    preset_pbr: "Branco Neve (White Edition)"
+    config:
+      formato_gabinete: "Mid-Tower ATX"
+      formato_placa_mae: "ATX"
+      qtd_ram: 4
+      gpu_fans: 3
+      fator_explosao: 0.0

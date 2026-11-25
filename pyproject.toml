@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mak3d-studio"
-version = "2.0.0"
-description = "Motor procedural CSG e visão computacional para geração local de modelos 3D (.glb) com materiais PBR."
+version = "2.5.0"
+description = "Plataforma local de modelagem procedural CSG, PC Builder, visão computacional 360°, CLI Batch, API REST e plugins para modelos 3D."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -21,7 +21,16 @@ dependencies = [
     "rembg>=2.0.0",
     "onnxruntime>=1.20.0",
     "huggingface-hub>=0.25.0",
+    "typer>=0.15.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "python-multipart>=0.0.12",
 ]
+
+[project.scripts]
+mak3d = "cli:app"
 
 [project.optional-dependencies]
 ai-onnx = [
@@ -34,21 +43,14 @@ ai-torch = [
     "transformers>=4.45.0",
     "accelerate>=1.0.0",
 ]
-api = [
-    "fastapi>=0.115.0",
-    "uvicorn>=0.30.0",
-]
-cli = [
-    "typer>=0.15.0",
-    "rich>=13.0.0",
-]
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.8.0",
+    "httpx>=0.27.0",
 ]
 
 [tool.setuptools.packages.find]
-include = ["core*"]
+include = ["core*", "api*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

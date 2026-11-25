@@ -1,4 +1,4 @@
-# Dependências principais do mak3d Studio (validadas em Python 3.14 Windows x64)
+# Dependências principais do mak3d Studio v2.5.0 (validadas em Python 3.14 Windows x64)
 trimesh>=5.2.2
 manifold3d>=3.5.5
 numpy>=2.0.0
@@ -11,3 +11,9 @@ gradio>=6.0.0
 rembg>=2.0.0
 onnxruntime>=1.20.0
 huggingface-hub>=0.25.0
+typer>=0.15.0
+rich>=13.0.0
+pyyaml>=6.0.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12

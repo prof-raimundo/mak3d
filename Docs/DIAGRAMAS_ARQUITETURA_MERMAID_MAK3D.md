@@ -1,32 +1,31 @@
-# Diagramas de Arquitetura e Fluxo de Dados — mak3d Studio (`v2.0.0`)
+# Diagramas de Arquitetura e Fluxo de Dados — mak3d Studio (`v2.5.0`)
 
-Este documento reúne os diagramas técnicos atualizados do **mak3d Studio (`v2.0.0`)** em sintaxe **Mermaid**, refletindo as Fases 0 a 5 implementadas: catálogo unificado, **Depth Anything V2** multi-backend, **PBR dinâmico**, **exportação multi-formato**, **PC Builder com MountPoints** e **Reconstrução 360° (Volumétrico Local + Workers IA + Pós-Processamento)**.
+Este documento reúne os diagramas técnicos finais do **mak3d Studio (`v2.5.0`)** em sintaxe **Mermaid**, refletindo todas as Fases (0 a 6) concluídas: **UI Gradio (4 abas)**, **CLI Batch YAML/JSON**, **API REST FastAPI com fila de jobs**, **Sistema de Plugins**, **PC Builder com MountPoints**, **Depth Anything V2**, **PBR Dinâmico**, **Exportação Multi-Formato** e **Reconstrução 360°**.
 
 ---
 
-## 1. Arquitetura Geral de Componentes (`v2.0.0`)
+## 1. Arquitetura Geral de Componentes (`v2.5.0`)
 
 ```mermaid
 flowchart TB
-    subgraph UI["Camada de Apresentação (Gradio Web UI — app_mak3d.py)"]
-        A1["Aba 1: Catálogo de Hardware (12 variações)"]
-        A2["Aba 2: PC Builder (Montador 3D & Vista Explodida)"]
-        A3["Aba 3: Imagem 2D -> Sólido 3D (Depth AI)"]
-        A4["Aba 4: Reconstrução 360° IA & Pós-Processamento"]
-        A5["Visualizador WebGL (gr.Model3D) + Download (gr.File) + Preview 2D"]
+    subgraph ENTRY["Camada de Interfaces & Automação"]
+        U1["Gradio Web Studio<br/>(app_mak3d.py — 4 Abas)"]
+        U2["CLI Profissional & Batch YAML/JSON<br/>(cli.py — Typer + Rich)"]
+        U3["API REST Headless + Job Queue<br/>(api/server.py — FastAPI)"]
     end
 
-    subgraph HARDWARE["Catálogo Paramétrico & Montador (core/pecas)"]
-        H1["Peças Individuais<br/>(HD, SSD, RAM, Cooler, GPU, MB, PSU, AIO, Gabinete)"]
-        H2["PC Builder & Compatibilidade<br/>(pc_builder.py)"]
-        H3["Sistema de Ancoragem<br/>(core/mount_points.py)"]
+    subgraph PLUGINS["Catálogo Extensível & Montador"]
+        P1["Registro de Plugins (core/plugins.py)<br/>+ plugins/*.py (ex: suporte_gpu.py)"]
+        H1["Peças Paramétricas Nativas (core/pecas)"]
+        H2["PC Builder & Compatibilidade (pc_builder.py)"]
+        H3["Sistema de Ancoragem (core/mount_points.py)"]
     end
 
     subgraph VISION["Motores de Visão & IA 360°"]
-        V1["Motor Imagem -> Sólido 2.5D<br/>(motor_imagem_v2.py)"]
-        V2["Motor Depth AI Multi-Backend<br/>(motor_depth_v2.py)"]
-        V3["Motor Reconstrução 360°<br/>(motor_reconstrucao_360.py)"]
-        V4["Pós-Processamento 360°<br/>(core/pos_processamento.py)"]
+        V1["Motor Imagem -> Sólido 2.5D (motor_imagem_v2.py)"]
+        V2["Motor Depth AI Multi-Backend (motor_depth_v2.py)"]
+        V3["Motor Reconstrução 360° (motor_reconstrucao_360.py)"]
+        V4["Pós-Processamento 360° (core/pos_processamento.py)"]
     end
 
     subgraph AI_MODELS["Modelos & Workers Locais"]
@@ -43,15 +42,13 @@ flowchart TB
     end
 
     subgraph EXPORT["Exportação Multi-Formato (core/exportador.py)"]
-        E1[".GLB (Preview WebGL / Padrão)"]
+        E1[".GLB (Web / PBR)"]
         E2[".STL (Impressão 3D — escala mm)"]
         E3[".GLTF (Autocontido Base64) & .OBJ"]
     end
 
-    A1 --> H1
-    A2 --> H2
-    A3 --> V1
-    A4 --> V3 & V4
+    U1 & U2 & U3 --> P1 & H2 & V1 & V3
+    P1 --> H1
     H2 --> H1 & H3
     H1 --> C1 & C2
     V1 <--> V2
@@ -59,10 +56,8 @@ flowchart TB
     V1 <--> M1
     V2 <--> M2
     V3 --> V4
-    H1 & H2 & V1 & V4 --> C3
-    C3 --> E1 & E2 & E3
+    P1 & H2 & V1 & V4 --> C3 --> E1 & E2 & E3
     C4 --> E1 & E2 & E3
-    E1 & E2 & E3 --> A5
 ```
 
 ---

@@ -1,7 +1,7 @@
-# Documentação Técnica e PRD — mak3d Studio (`v2.0.0`)
+# Documentação Técnica e PRD — mak3d Studio (`v2.5.0`)
 
-**Projeto:** mak3d Studio — Motor Procedural CSG, PC Builder & Visão Computacional 360° para Modelos 3D  
-**Versão do Documento:** 2.0 (Fases 0 a 5 Concluídas)  
+**Projeto:** mak3d Studio — Plataforma Local 3D CSG, PC Builder, Visão Computacional 360°, CLI Batch, API REST & Plugins  
+**Versão do Documento:** 2.5 (Roadmap Completo — Fases 0 a 6 Concluídas)  
 **Data:** 25 de Novembro de 2026  
 **Ambiente Base:** Python 3.14.5 (Windows x64) | Caminho Raiz: `C:\DevProjetcs\mak3d\`
 
@@ -44,6 +44,9 @@ O **mak3d Studio** é uma aplicação híbrida 100% local em Python que combina:
 | **RF-10** | **Telemetria e Validação Geométrica** | Validação automática de vértices, triângulos, dimensões bounding-box (`cm`/`mm`), volume (`cm³`), *watertight* e consistência de normais (`core/validador.py`). | **Concluído (`v1.4`)** |
 | **RF-11** | **Interface Web Local Interativa** | UI em `Gradio` com 4 abas (`Catálogo de Hardware`, `PC Builder`, `Imagem -> Sólido 3D`, `Reconstrução 360° IA`), visualizador WebGL `gr.Model3D`, download dedicado (`gr.File`) e nomes únicos livres de colisão (`core/paths.py`). | **Concluído (`v2.0`)** |
 | **RF-12** | **Reconstrução 360° & Pós-Processamento** | Motor volumétrico nativo 360° (`Marching Cubes` + EDT + Depth AI + textura dilatada anti-halo), orquestrador de workers isolados (`TripoSR`/`TRELLIS`/`Hunyuan3D-2`) e pipeline automático de reparo *watertight*, decimação, escala `cm` e auto-orientação (`Y = 0`). | **Concluído (`v2.0`)** |
+| **RF-13** | **Sistema de Plugins Dinâmicos** | Carregamento automático de novas peças paramétricas em `plugins/*.py` (`core/plugins.py`), expostas automaticamente na UI, CLI e API REST (inclui exemplo `plugins/suporte_gpu.py`). | **Concluído (`v2.5`)** |
+| **RF-14** | **CLI Profissional & Batch YAML/JSON** | Interface de linha de comando (`cli.py` via `typer` + `rich`) com geração em lote de múltiplos SKUs via manifestos YAML/JSON e relatório automático `relatorio_batch.json`. | **Concluído (`v2.5`)** |
+| **RF-15** | **API REST Headless (FastAPI)** | Servidor REST (`api/server.py`) com endpoints síncronos (`/api/v1/catalogo`, `/api/v1/hardware`, `/api/v1/pc-build`), fila assíncrona de jobs (`/api/v1/jobs/reconstrucao-360`) e download seguro (`/api/v1/arquivos/{nome}`). | **Concluído (`v2.5`)** |
 
 ### 2.2. Requisitos Não Funcionais (RNF)
 * **RNF-01 (Execução Local / Offline):** Todo o processamento geométrico, booleano e de IA roda localmente após o cache inicial dos modelos ONNX (`u2net.onnx` e `depth-anything-v2-small/onnx/model.onnx`).
@@ -160,4 +163,4 @@ python -m unittest discover -s tests -v
 | **Fase 3: PBR Dinâmico & Multi-Formato** | `v1.4.0` | **Concluída** | Presets/color pickers PBR, backplate/etiqueta, exportação `.glb/.gltf/.stl(mm)/.obj` e telemetria completa. |
 | **Fase 4: PC Builder Paramétrico** | `v1.6.0` | **Concluída** | Placa-Mãe ATX/mATX, PSU, Gabinete com vidro, AIO 240mm, `MountPoints`, compatibilidade física e Vista Explodida. |
 | **Fase 5: Reconstrução 360° via IA** | `v2.0.0` | **Concluída** | Motor volumétrico 360° nativo (`Marching Cubes` + EDT + Depth AI + UV dilatado anti-halo), orquestrador de workers isolados (`TripoSR`/`TRELLIS`/`Hunyuan3D-2`), detecção de hardware IA e pós-processamento automático (*watertight*, decimação, escala `cm`, auto-orientação `Y=0`). |
-| **Fase 6: CLI Batch, API & Plugins** | `v2.5` | **Próxima** | CLI em lote (`typer` + YAML/JSON), API REST (`FastAPI`), plugins dinâmicos de peças e visualizador WebGL com iluminação HDRI. |
+| **Fase 6: CLI Batch, API & Plugins** | `v2.5.0` | **Concluída** | Sistema de plugins (`core/plugins.py` + `plugins/suporte_gpu.py`), CLI profissional (`cli.py` com batch YAML/JSON e `exemplos/catalogo_batch.yaml`) e API REST headless (`api/server.py` com FastAPI + fila assíncrona de jobs). |

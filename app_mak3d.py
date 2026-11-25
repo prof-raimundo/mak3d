@@ -24,6 +24,7 @@ from core.pecas import (
     construir_water_cooler,
 )
 from core.pos_processamento import PRESETS_POLIGONOS, pos_processar_malha_360
+from core.plugins import obter_registro_plugins
 from core.validador import (
     formatar_telemetria_markdown,
     validar_geometria,
@@ -41,6 +42,10 @@ from motor_reconstrucao_360 import (
 )
 
 garantir_diretorio_saida()
+_REGISTRO_PLUGINS = obter_registro_plugins()
+_PLUGINS_POR_ROTULO = {
+    f"🔌 {p.nome}": p.id for p in _REGISTRO_PLUGINS.listar_pecas(apenas_plugins=True)
+}
 
 OPCOES_HARDWARE = [
     'Hard Disk (HD 3.5" Desktop)',
@@ -55,6 +60,7 @@ OPCOES_HARDWARE = [
     "Water Cooler AIO 240mm",
     "Gabinete Mid-Tower ATX",
     "Gabinete Compacto mATX",
+    *list(_PLUGINS_POR_ROTULO.keys()),
 ]
 
 
@@ -155,6 +161,10 @@ def processar_peca_catalogo(
         elif tipo_peca == "Gabinete Compacto mATX":
             prefixo = "gabinete_compacto_matx"
             cena = construir_gabinete(formato="Compacto mATX", materiais=mats)
+        elif tipo_peca in _PLUGINS_POR_ROTULO:
+            plugin_id = _PLUGINS_POR_ROTULO[tipo_peca]
+            prefixo = f"plugin_{plugin_id}"
+            cena = _REGISTRO_PLUGINS.construir_peca(plugin_id, materiais=mats)
         else:
             raise ValueError(f"Peça não suportada: {tipo_peca}")
     except (ValueError, RuntimeError, FileNotFoundError) as exc:
@@ -357,13 +367,13 @@ _HARDWARE_IA = detectar_hardware_ia()
 _OPCOES_FORMATO = list(ROTULOS_FORMATO.keys())
 
 # ==========================================
-# INTERFACE VISUAL (GRADIO — v2.0)
+# INTERFACE VISUAL (GRADIO — v2.5)
 # ==========================================
-with gr.Blocks(title="mak3d Studio v2.0 - Motor 3D, PC Builder & IA 360°") as app:
-    gr.Markdown("# 🛠️ mak3d Studio v2.0 — Motor 3D PBR, PC Builder, Depth AI & Reconstrução 360°")
+with gr.Blocks(title="mak3d Studio v2.5 - Plataforma 3D, PC Builder, IA 360° & Plugins") as app:
+    gr.Markdown("# 🛠️ mak3d Studio v2.5 — Motor 3D PBR, PC Builder, Depth AI, 360° & Plugins")
     gr.Markdown(
-        "Modelagem paramétrica CSG (`Manifold3D`), **PC Builder** com `MountPoints` e Vista Explodida, "
-        "**Depth Anything V2**, **Reconstrução 360° Volumétrica / Workers IA** e exportação multi-formato."
+        "Modelagem paramétrica CSG (`Manifold3D`), **Plugins dinâmicos**, **PC Builder** com `MountPoints`, "
+        "**Depth Anything V2**, **Reconstrução 360°** e exportação multi-formato (também disponível via CLI e API REST)."
     )
 
     with gr.Tabs():
