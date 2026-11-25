@@ -1,8 +1,8 @@
-# mak3d Studio (`v1.6.0`)
+# mak3d Studio (`v2.0.0`)
 
-Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`, `.gltf`, `.stl`, `.obj`) com materiais **PBR**, operações booleanas reais (**CSG** via `Manifold3D`), **Montador de PC 3D (PC Builder)** com encaixe por `MountPoints` e reconstrução volumétrica a partir de imagens 2D com **Depth Anything V2**, integrado a uma interface web interativa em **Gradio**.
+Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`, `.gltf`, `.stl`, `.obj`) com materiais **PBR**, operações booleanas reais (**CSG** via `Manifold3D`), **Montador de PC 3D (PC Builder)** com `MountPoints`, reconstrução **Depth Anything V2** e **Reconstrução 360° Volumétrica / Workers IA** com pós-processamento automático, integrado a uma interface web em **Gradio** (4 abas).
 
-## Recursos Implementados (`v1.6.0`)
+## Recursos Implementados (`v2.0.0`)
 
 * **Catálogo Paramétrico de Hardware (`core/pecas/` — 12 variações):**
   * **Armazenamento:** Hard Disk **3.5" Desktop** e **2.5" Notebook** (com etiqueta UV opcional) e **SSD NVMe M.2 2280** (CSG).
@@ -10,19 +10,17 @@ Motor local em Python para geração de modelos 3D (`glTF 2.0 / .glb`, `.gltf`, 
   * **Refrigeração & Energia:** **Cooler 120mm** (5–11 pás configuráveis), **Water Cooler AIO 240mm** (bloco CPU RGB + radiador + mangueiras) e **Fonte ATX (PSU)** modular.
   * **Estrutura:** **Placa-Mãe ATX / Micro-ATX (mATX)** e **Gabinete Mid-Tower ATX / Compacto mATX** com painel lateral em vidro temperado translúcido (`alphaMode="BLEND"`).
 * **PC Builder Paramétrico (`core/pecas/pc_builder.py` + `core/mount_points.py`):**
-  * Encaixe automático por pontos de ancoragem (`MountPoint`) preservando hierarquia de nós (`gabinete/`, `placa_mae/`, `ram_slot_*/`, `ssd_nvme/`, `gpu/`, `water_cooler_aio/`, `fonte_psu/`, `hard_disk/`, `cooler_*/`).
-  * Validação física de compatibilidade (placa ATX vs. gabinete mATX, folga exata da GPU em `cm` considerando coolers frontais, limite de ventoinhas).
-  * Slider contínuo de **Vista Explodida** (`0.0` Montado até `1.0` Explodido).
+  * Encaixe automático por pontos de ancoragem (`MountPoint`) preservando hierarquia de nós, validação física de compatibilidade (ATX vs. mATX e folga GPU) e slider de **Vista Explodida** (`0.0` a `1.0`).
+* **Reconstrução 360° Volumétrica & Workers IA (`motor_reconstrucao_360.py`, `core/pos_processamento.py` — Fase 5):**
+  * **Motor Nativo `Volumétrico 360° Local`:** extrai sólidos orgânicos 360° *watertight* sem borda retangular via **Marching Cubes** (`skimage`) + campo de distância da silhueta (`EDT`) + modulação opcional por **Depth Anything V2**, com dilatação de textura anti-halo.
+  * **Workers Isolados de IA 360°:** orquestração plugável em subprocesso isolado para `TripoSR`, `TRELLIS` e `Hunyuan3D-2` (via `MAK3D_TRIPOSR_CMD`, `MAK3D_TRELLIS_CMD`, `MAK3D_HUNYUAN3D_CMD`) com detecção automática de hardware (`CUDA`, `DirectML`, `CPU`).
+  * **Pós-Processamento Automático (`core/pos_processamento.py`):** reparo *watertight* com remeshing fallback, decimação por presets (`Low-Poly 5k`, `Mid-Poly 25k`, `High-Poly 80k`), normalização de escala em `cm` e auto-orientação apoiada na base (`Y = 0`) — aplicável também a malhas 3D externas enviadas pelo usuário.
 * **Customização PBR Dinâmica & Exportação Multi-Formato (`core/materiais.py`, `core/exportador.py`):**
-  * 5 presets PBR (*Stealth Dark*, *PCB Clássico Verde*, *White Edition*, *Ouro & Cobre*, *Crimson Gaming*), 3 acabamentos metálicos (*Polido*, *Escovado*, *Fosco/Anodizado*) e seletores de cor manuais (PCB, Metal, RGB).
-  * Exportação em **`.glb`**, **`.gltf` autocontido** (buffers embutidos via Data URI base64), **`.stl`** (escala automática `x10` de `cm -> mm` para impressão 3D) e **`.obj`**.
+  * 5 presets PBR, 3 acabamentos metálicos, seletores manuais de cor (PCB, Metal, RGB) e exportação em **`.glb`**, **`.gltf` autocontido**, **`.stl` (`mm` para impressão 3D)** e **`.obj`**.
 * **Visão Computacional & Depth AI (`motor_imagem_v2.py`, `motor_depth_v2.py`):**
-  * Remoção automática de fundo offline (`rembg` / `u2net` em singleton).
-  * **Depth Anything V2** multi-backend: **ONNX Runtime** padrão (`onnx-community/depth-anything-v2-small`, leve e compatível com Python 3.14 sem exigir PyTorch) + **PyTorch/Transformers** opcional para GPU CUDA.
-  * Normalização robusta por percentis `2%–98%` mascarada pelo canal alfa, controle de gama, inversão de relevo, preview 2D (Inferno) e malha dupla-face fechada (*watertight*) vetorizada em NumPy.
-  * Extrusão CAD multi-polígono com suporte a furos internos e sanitização topológica (`shapely`).
+  * Remoção automática de fundo offline (`rembg` / `u2net`), **Depth Anything V2** multi-backend (**ONNX Runtime** padrão + **PyTorch** opcional), normalização mascarada por alfa (`2%–98%`), preview 2D Inferno e extrusão CAD multi-polígono com furos.
 * **Qualidade & Telemetria (`core/validador.py`, `core/paths.py`, `tests/`):**
-  * Telemetria em tempo real (vértices, triângulos, dimensões bounding-box `cm`/`mm`, volume `cm³`, status *watertight*, tamanho do arquivo) e suíte com **31 testes automatizados**.
+  * Telemetria em tempo real e suíte com **38 testes automatizados**.
 
 ## Instalação
 
@@ -42,7 +40,7 @@ python -m pip install -e ".[dev]"
 python app_mak3d.py
 ```
 
-A interface web abrirá localmente em `http://127.0.0.1:7860` com 3 abas: **Catálogo de Hardware**, **PC Builder (Montador 3D)** e **Imagem -> Sólido 3D (Depth AI)**.
+A interface web abrirá localmente em `http://127.0.0.1:7860` com 4 abas: **Catálogo de Hardware**, **PC Builder (Montador 3D)**, **Imagem -> Sólido 3D (Depth AI)** e **Reconstrução 360° IA (v2.0)**.
 
 ## Testes Automatizados
 
@@ -60,28 +58,20 @@ pytest -v
 
 ```text
 mak3d/
-├── app_mak3d.py                 # Interface Web Gradio (3 abas — v1.6.0)
+├── app_mak3d.py                 # Interface Web Gradio (4 abas — v2.0.0)
 ├── motor_depth_v2.py            # Motor Depth Anything V2 (ONNX Runtime padrão + PyTorch opcional)
 ├── motor_imagem_v2.py           # Pipeline Imagem 2D -> Sólido 3D Watertight (rembg + Depth AI + CAD)
+├── motor_reconstrucao_360.py    # Reconstrução 360° Volumétrica (Marching Cubes) + Workers IA Isolados
 ├── core/                        # Núcleo compartilhado
 │   ├── paths.py                 # Resolução segura de caminhos e rotação automática de saídas
 │   ├── exportador.py            # Exportação multi-formato (.glb, .gltf embutido, .stl mm, .obj)
 │   ├── validador.py             # Validação de integridade, dimensões, volume e telemetria Markdown
+│   ├── pos_processamento.py     # Reparo watertight, decimação, escala cm, auto-orientação e UV anti-halo
 │   ├── csg_utils.py             # Operações booleanas Manifold3D
 │   ├── materiais.py             # Presets, acabamentos e customização dinâmica PBR
 │   ├── mount_points.py          # Sistema de ancoragem mecânica (MountPoint) e acoplamento de cenas
-│   └── pecas/                   # Catálogo paramétrico e montador completo
-│       ├── hard_disk.py         # HD 3.5" / 2.5" + etiqueta UV opcional
-│       ├── ssd_nvme.py          # SSD NVMe M.2 2280 (CSG)
-│       ├── memoria_ram.py       # RAM DDR4/DDR5 + RGB opcional
-│       ├── cooler.py            # Cooler 120mm (CSG)
-│       ├── gpu.py               # GPU Dual/Triple Fan + PCIe x16 + backplate customizável
-│       ├── placa_mae.py         # Placa-Mãe ATX / mATX + MountPoints (CPU, DIMM, M.2, PCIe)
-│       ├── fonte_psu.py         # Fonte ATX modular (CSG)
-│       ├── water_cooler.py      # Water Cooler AIO 240mm
-│       ├── gabinete.py          # Gabinete Mid-Tower ATX / Compacto mATX + vidro temperado
-│       └── pc_builder.py        # Montador de PC completo + compatibilidade + Vista Explodida
-├── tests/                       # 31 testes automatizados (paths, hardware, imagem, depth, PBR, PC Builder)
+│   └── pecas/                   # Catálogo paramétrico e montador completo (10 módulos)
+├── tests/                       # 38 testes automatizados (paths, hardware, imagem, depth, PBR, PC Builder, 360°)
 ├── Docs/                        # Documentação técnica, PRD, diagramas Mermaid e plano de evolução
 └── saida_glb/                   # Diretório de saída dos modelos gerados
 ```

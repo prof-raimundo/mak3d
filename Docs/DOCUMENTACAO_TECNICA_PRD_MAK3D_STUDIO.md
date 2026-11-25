@@ -1,7 +1,7 @@
-# Documentação Técnica e PRD — mak3d Studio (`v1.6.0`)
+# Documentação Técnica e PRD — mak3d Studio (`v2.0.0`)
 
-**Projeto:** mak3d Studio — Motor Procedural CSG, PC Builder & Visão Computacional para Modelos 3D  
-**Versão do Documento:** 1.6 (Fases 0 a 4 Concluídas)  
+**Projeto:** mak3d Studio — Motor Procedural CSG, PC Builder & Visão Computacional 360° para Modelos 3D  
+**Versão do Documento:** 2.0 (Fases 0 a 5 Concluídas)  
 **Data:** 25 de Novembro de 2026  
 **Ambiente Base:** Python 3.14.5 (Windows x64) | Caminho Raiz: `C:\DevProjetcs\mak3d\`
 
@@ -42,7 +42,8 @@ O **mak3d Studio** é uma aplicação híbrida 100% local em Python que combina:
 | **RF-08** | **Personalização com Imagens em Hardware** | Upload opcional de imagem para backplate da GPU (silhueta CAD) ou etiqueta superior texturizada UV em HDs. | **Concluído (`v1.4`)** |
 | **RF-09** | **Montador de Cena (PC Builder)** | Encaixe automático via `MountPoint` em cena única com hierarquia de nós preservada, validação física (ATX vs. mATX, folga da GPU) e **Vista Explodida** contínua (`0.0..1.0`). | **Concluído (`v1.6`)** |
 | **RF-10** | **Telemetria e Validação Geométrica** | Validação automática de vértices, triângulos, dimensões bounding-box (`cm`/`mm`), volume (`cm³`), *watertight* e consistência de normais (`core/validador.py`). | **Concluído (`v1.4`)** |
-| **RF-11** | **Interface Web Local Interativa** | UI em `Gradio` com 3 abas (`Catálogo de Hardware`, `PC Builder`, `Imagem -> Sólido 3D`), visualizador WebGL `gr.Model3D`, download dedicado (`gr.File`) e nomes únicos livres de colisão (`core/paths.py`). | **Concluído (`v1.6`)** |
+| **RF-11** | **Interface Web Local Interativa** | UI em `Gradio` com 4 abas (`Catálogo de Hardware`, `PC Builder`, `Imagem -> Sólido 3D`, `Reconstrução 360° IA`), visualizador WebGL `gr.Model3D`, download dedicado (`gr.File`) e nomes únicos livres de colisão (`core/paths.py`). | **Concluído (`v2.0`)** |
+| **RF-12** | **Reconstrução 360° & Pós-Processamento** | Motor volumétrico nativo 360° (`Marching Cubes` + EDT + Depth AI + textura dilatada anti-halo), orquestrador de workers isolados (`TripoSR`/`TRELLIS`/`Hunyuan3D-2`) e pipeline automático de reparo *watertight*, decimação, escala `cm` e auto-orientação (`Y = 0`). | **Concluído (`v2.0`)** |
 
 ### 2.2. Requisitos Não Funcionais (RNF)
 * **RNF-01 (Execução Local / Offline):** Todo o processamento geométrico, booleano e de IA roda localmente após o cache inicial dos modelos ONNX (`u2net.onnx` e `depth-anything-v2-small/onnx/model.onnx`).
@@ -158,5 +159,5 @@ python -m unittest discover -s tests -v
 | **Fase 2: Profundidade Neural** | `v1.2.0` | **Concluída** | `motor_depth_v2.py` multi-backend (ONNX Runtime + PyTorch opcional), normalização mascarada por alfa, gama/inversão e preview 2D. |
 | **Fase 3: PBR Dinâmico & Multi-Formato** | `v1.4.0` | **Concluída** | Presets/color pickers PBR, backplate/etiqueta, exportação `.glb/.gltf/.stl(mm)/.obj` e telemetria completa. |
 | **Fase 4: PC Builder Paramétrico** | `v1.6.0` | **Concluída** | Placa-Mãe ATX/mATX, PSU, Gabinete com vidro, AIO 240mm, `MountPoints`, compatibilidade física e Vista Explodida. |
-| **Fase 5: Reconstrução 360° via IA** | `v2.0` | **Próxima** | Integração opcional com modelos *Single-Image-to-3D* (`TripoSR` / `TRELLIS` / `Hunyuan3D-2`) em worker isolado com pós-processamento *watertight* e decimação controlada. |
-| **Fase 6: CLI Batch, API & Plugins** | `v2.5` | **Planejada** | CLI em lote (`typer` + YAML/JSON), API REST (`FastAPI`), plugins dinâmicos de peças e visualizador WebGL com iluminação HDRI. |
+| **Fase 5: Reconstrução 360° via IA** | `v2.0.0` | **Concluída** | Motor volumétrico 360° nativo (`Marching Cubes` + EDT + Depth AI + UV dilatado anti-halo), orquestrador de workers isolados (`TripoSR`/`TRELLIS`/`Hunyuan3D-2`), detecção de hardware IA e pós-processamento automático (*watertight*, decimação, escala `cm`, auto-orientação `Y=0`). |
+| **Fase 6: CLI Batch, API & Plugins** | `v2.5` | **Próxima** | CLI em lote (`typer` + YAML/JSON), API REST (`FastAPI`), plugins dinâmicos de peças e visualizador WebGL com iluminação HDRI. |

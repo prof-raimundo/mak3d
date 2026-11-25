@@ -1,10 +1,10 @@
-# Diagramas de Arquitetura e Fluxo de Dados — mak3d Studio (`v1.6.0`)
+# Diagramas de Arquitetura e Fluxo de Dados — mak3d Studio (`v2.0.0`)
 
-Este documento reúne os diagramas técnicos atualizados do **mak3d Studio (`v1.6.0`)** em sintaxe **Mermaid**, refletindo as Fases 0 a 4 implementadas: catálogo unificado, **Depth Anything V2** multi-backend, **PBR dinâmico**, **exportação multi-formato** e **PC Builder Paramétrico com MountPoints**.
+Este documento reúne os diagramas técnicos atualizados do **mak3d Studio (`v2.0.0`)** em sintaxe **Mermaid**, refletindo as Fases 0 a 5 implementadas: catálogo unificado, **Depth Anything V2** multi-backend, **PBR dinâmico**, **exportação multi-formato**, **PC Builder com MountPoints** e **Reconstrução 360° (Volumétrico Local + Workers IA + Pós-Processamento)**.
 
 ---
 
-## 1. Arquitetura Geral de Componentes (`v1.6.0`)
+## 1. Arquitetura Geral de Componentes (`v2.0.0`)
 
 ```mermaid
 flowchart TB
@@ -12,7 +12,8 @@ flowchart TB
         A1["Aba 1: Catálogo de Hardware (12 variações)"]
         A2["Aba 2: PC Builder (Montador 3D & Vista Explodida)"]
         A3["Aba 3: Imagem 2D -> Sólido 3D (Depth AI)"]
-        A4["Visualizador WebGL (gr.Model3D) + Download (gr.File) + Preview 2D"]
+        A4["Aba 4: Reconstrução 360° IA & Pós-Processamento"]
+        A5["Visualizador WebGL (gr.Model3D) + Download (gr.File) + Preview 2D"]
     end
 
     subgraph HARDWARE["Catálogo Paramétrico & Montador (core/pecas)"]
@@ -21,14 +22,17 @@ flowchart TB
         H3["Sistema de Ancoragem<br/>(core/mount_points.py)"]
     end
 
-    subgraph VISION["Motores de Visão & IA"]
-        V1["Motor Imagem -> Sólido<br/>(motor_imagem_v2.py)"]
+    subgraph VISION["Motores de Visão & IA 360°"]
+        V1["Motor Imagem -> Sólido 2.5D<br/>(motor_imagem_v2.py)"]
         V2["Motor Depth AI Multi-Backend<br/>(motor_depth_v2.py)"]
+        V3["Motor Reconstrução 360°<br/>(motor_reconstrucao_360.py)"]
+        V4["Pós-Processamento 360°<br/>(core/pos_processamento.py)"]
     end
 
-    subgraph AI_MODELS["Modelos de IA Locais (Offline)"]
+    subgraph AI_MODELS["Modelos & Workers Locais"]
         M1["U2-Net (rembg / ONNX Runtime)"]
-        M2["Depth Anything V2 Small<br/>(ONNX Runtime padrão / PyTorch opcional)"]
+        M2["Depth Anything V2 Small (ONNX / Torch)"]
+        M3["Marching Cubes 360° + Workers Isolados<br/>(TripoSR / TRELLIS / Hunyuan3D-2)"]
     end
 
     subgraph CORE["Núcleo Geométrico, PBR & Qualidade (core/)"]
@@ -47,15 +51,18 @@ flowchart TB
     A1 --> H1
     A2 --> H2
     A3 --> V1
+    A4 --> V3 & V4
     H2 --> H1 & H3
     H1 --> C1 & C2
     V1 <--> V2
+    V3 <--> V2 & M1 & M3
     V1 <--> M1
     V2 <--> M2
-    H1 & H2 & V1 --> C3
+    V3 --> V4
+    H1 & H2 & V1 & V4 --> C3
     C3 --> E1 & E2 & E3
     C4 --> E1 & E2 & E3
-    E1 & E2 & E3 --> A4
+    E1 & E2 & E3 --> A5
 ```
 
 ---

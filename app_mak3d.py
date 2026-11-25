@@ -1,5 +1,6 @@
 import gradio as gr
 from PIL import Image
+import trimesh
 
 from core.exportador import ROTULOS_FORMATO, exportar_modelo
 from core.materiais import ACABAMENTOS_METAL, PRESETS_PBR, obter_materiais
@@ -22,6 +23,7 @@ from core.pecas import (
     construir_ssd_nvme,
     construir_water_cooler,
 )
+from core.pos_processamento import PRESETS_POLIGONOS, pos_processar_malha_360
 from core.validador import (
     formatar_telemetria_markdown,
     validar_geometria,
@@ -31,6 +33,11 @@ from motor_depth_v2 import detectar_backends_disponiveis
 from motor_imagem_v2 import (
     imagem_para_silhueta_solida,
     imagem_para_solido_relevo_com_preview,
+)
+from motor_reconstrucao_360 import (
+    MOTORES_360,
+    detectar_hardware_ia,
+    reconstruir_imagem_360,
 )
 
 garantir_diretorio_saida()
@@ -277,21 +284,86 @@ def processar_imagem_v2(
     return preview_glb, arquivo_download, preview_depth, telemetria
 
 
+def processar_reconstrucao_360(
+    imagem_path: str | None,
+    malha_externa_path: str | None,
+    motor_rotulo: str,
+    remover_fundo: bool,
+    usar_depth_ai: bool,
+    simetrico_verso: bool,
+    garantir_watertight: bool,
+    auto_orientar: bool,
+    dimensao_max_cm: float,
+    espessura_relativa: float,
+    resolucao_voxel: int,
+    preset_poligonos: str,
+    rotulo_formato: str,
+) -> tuple[str, str, str, str]:
+    if not imagem_path and not malha_externa_path:
+        raise gr.Error(
+            "Envie uma imagem (.jpg/.png) para reconstrução 360° ou uma malha 3D "
+            "(.glb/.obj/.stl) para pós-processamento automático."
+        )
+
+    limpar_saidas_antigas()
+    alvo_tri = PRESETS_POLIGONOS.get(preset_poligonos, 0)
+
+    try:
+        if malha_externa_path:
+            bruta = trimesh.load(malha_externa_path, force="scene")
+            malha_final, rel_pos = pos_processar_malha_360(
+                bruta,
+                dimensao_max_cm=float(dimensao_max_cm),
+                alvo_triangulos=alvo_tri,
+                garantir_watertight=bool(garantir_watertight),
+                auto_orientar=bool(auto_orientar),
+                eixo_vertical="Y",
+            )
+            prefixo = "malha_pos_processada_360"
+            detalhe = "Modo: **Pós-Processamento de Malha Externa**"
+        else:
+            res360 = reconstruir_imagem_360(
+                caminho_img=imagem_path,
+                motor=motor_rotulo,
+                dimensao_max_cm=float(dimensao_max_cm),
+                espessura_relativa=float(espessura_relativa),
+                resolucao_voxel=int(resolucao_voxel),
+                alvo_triangulos=alvo_tri,
+                remover_fundo=bool(remover_fundo),
+                usar_depth_ai=bool(usar_depth_ai),
+                simetrico_verso=bool(simetrico_verso),
+                garantir_watertight=bool(garantir_watertight),
+                auto_orientar=bool(auto_orientar),
+            )
+            malha_final = res360.malha
+            rel_pos = res360.relatorio_pos
+            prefixo = f"reconstrucao_360_{res360.motor_utilizado}"
+            detalhe = f"Motor 360°: **{res360.motor_utilizado}**"
+    except (RuntimeError, ValueError, FileNotFoundError) as exc:
+        raise gr.Error(str(exc)) from exc
+
+    preview, download, telemetria = _exportar_com_preview(
+        malha_final, prefixo, rotulo_formato, extra=detalhe
+    )
+    return preview, download, rel_pos.formatar_markdown(), telemetria
+
+
 _BACKENDS = detectar_backends_disponiveis()
 _RESUMO_BACKENDS = (
     f"ONNX Runtime: {'OK' if _BACKENDS['onnx'] else 'Indisponível'} | "
     f"PyTorch/Transformers: {'OK' if _BACKENDS['torch'] else 'Opcional'}"
 )
+_HARDWARE_IA = detectar_hardware_ia()
 _OPCOES_FORMATO = list(ROTULOS_FORMATO.keys())
 
 # ==========================================
-# INTERFACE VISUAL (GRADIO — v1.6)
+# INTERFACE VISUAL (GRADIO — v2.0)
 # ==========================================
-with gr.Blocks(title="mak3d Studio - Gerador 3D & PC Builder") as app:
-    gr.Markdown("# 🛠️ mak3d Studio — Motor 3D PBR, Depth AI & PC Builder")
+with gr.Blocks(title="mak3d Studio v2.0 - Motor 3D, PC Builder & IA 360°") as app:
+    gr.Markdown("# 🛠️ mak3d Studio v2.0 — Motor 3D PBR, PC Builder, Depth AI & Reconstrução 360°")
     gr.Markdown(
-        "Modelagem paramétrica com CSG (`Manifold3D`), montagem completa de PCs com "
-        "**MountPoints** e **Vista Explodida**, reconstrução via **Depth Anything V2** e exportação multi-formato."
+        "Modelagem paramétrica CSG (`Manifold3D`), **PC Builder** com `MountPoints` e Vista Explodida, "
+        "**Depth Anything V2**, **Reconstrução 360° Volumétrica / Workers IA** e exportação multi-formato."
     )
 
     with gr.Tabs():
@@ -609,6 +681,102 @@ with gr.Blocks(title="mak3d Studio - Gerador 3D & PC Builder") as app:
                     formato_img,
                 ],
                 outputs=[visor_img, download_img, preview_profundidade, status_img],
+            )
+
+        # ABA 4: RECONSTRUÇÃO 360° VOLUMÉTRICA & WORKERS IA (FASE 5 — v2.0)
+        with gr.Tab("🌐 Reconstrução 360° IA (v2.0)"):
+            gr.Markdown(_HARDWARE_IA.formatar_markdown())
+            with gr.Row():
+                with gr.Column(scale=1):
+                    img_360 = gr.Image(
+                        type="filepath",
+                        label="Upload de Imagem Única (.jpg / .png) para Reconstrução 360°",
+                    )
+                    malha_externa_360 = gr.File(
+                        label="Opcional: Upload de Malha 3D (.glb/.obj/.stl) apenas para Pós-Processamento",
+                        file_types=[".glb", ".gltf", ".obj", ".stl"],
+                    )
+                    motor_360 = gr.Dropdown(
+                        choices=list(MOTORES_360.keys()),
+                        value=list(MOTORES_360.keys())[0],
+                        label="Motor de Reconstrução 360°",
+                    )
+                    with gr.Row():
+                        check_rembg_360 = gr.Checkbox(
+                            value=True, label="Remover Fundo (rembg)"
+                        )
+                        check_depth_360 = gr.Checkbox(
+                            value=False, label="Modular com Depth AI"
+                        )
+                    with gr.Row():
+                        check_sim_360 = gr.Checkbox(
+                            value=True, label="Verso Orgânico Simétrico"
+                        )
+                        check_wt_360 = gr.Checkbox(
+                            value=True, label="Reparo Watertight"
+                        )
+                    check_orient_360 = gr.Checkbox(
+                        value=True,
+                        label="Auto-Orientar e Apoiar na Base (Y = 0)",
+                    )
+                    dim_max_360 = gr.Slider(
+                        5.0, 40.0, value=15.0, step=0.5, label="Dimensão Máxima Final (cm)"
+                    )
+                    esp_rel_360 = gr.Slider(
+                        0.15,
+                        1.0,
+                        value=0.35,
+                        step=0.05,
+                        label="Espessura Volumétrica Relativa 360°",
+                    )
+                    voxel_360 = gr.Slider(
+                        32,
+                        128,
+                        value=76,
+                        step=4,
+                        label="Resolução Volumétrica (Marching Cubes)",
+                    )
+                    poligonos_360 = gr.Dropdown(
+                        choices=list(PRESETS_POLIGONOS.keys()),
+                        value="Mid-Poly (~25k triângulos)",
+                        label="Alvo de Decimação (Triângulos)",
+                    )
+                    formato_360 = gr.Dropdown(
+                        choices=_OPCOES_FORMATO,
+                        value=_OPCOES_FORMATO[0],
+                        label="Formato de Exportação",
+                    )
+                    btn_gerar_360 = gr.Button(
+                        "Reconstruir Sólido 360°", variant="primary"
+                    )
+
+                with gr.Column(scale=2):
+                    visor_360 = gr.Model3D(
+                        label="Preview 3D do Sólido 360° (Sem Borda Retangular)",
+                        height=480,
+                    )
+                    relatorio_360 = gr.Markdown("")
+                    download_360 = gr.File(label="Download do Modelo 360°")
+                    status_360 = gr.Markdown("")
+
+            btn_gerar_360.click(
+                fn=processar_reconstrucao_360,
+                inputs=[
+                    img_360,
+                    malha_externa_360,
+                    motor_360,
+                    check_rembg_360,
+                    check_depth_360,
+                    check_sim_360,
+                    check_wt_360,
+                    check_orient_360,
+                    dim_max_360,
+                    esp_rel_360,
+                    voxel_360,
+                    poligonos_360,
+                    formato_360,
+                ],
+                outputs=[visor_360, download_360, relatorio_360, status_360],
             )
 
 if __name__ == "__main__":
