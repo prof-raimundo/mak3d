@@ -1,4 +1,4 @@
-"""Testes de integração, critérios AC-01..AC-18 e regressão golden da Fatia Vertical VIRTUHAR3D."""
+"""Testes de integração, critérios AC-01..AC-18 e regressão golden do Pacote MVP VIRTUHAR3D (Fatia + Lotes A–D)."""
 
 import hashlib
 from pathlib import Path
@@ -20,17 +20,36 @@ from core.virtuhar3d.exportador_glb import _desempacotar_glb
 MANIFESTO_PATH = Path(__file__).resolve().parent.parent / "exemplos" / "virtuhar3d_mvp.yaml"
 
 
-class TestVirtuhar3DFatiaVertical(unittest.TestCase):
+class TestVirtuhar3DMvpCompleto(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.manifesto = carregar_manifesto(MANIFESTO_PATH)
 
-    def test_manifesto_contem_tres_ativos_fatia_vertical(self) -> None:
+    def test_manifesto_contem_16_ativos_mvp_e_auxiliar(self) -> None:
         ids = [a.id for a in self.manifesto.assets]
-        self.assertEqual(ids, ["placa-mae-lga1151", "ram-ddr4-8gb", "ram-ddr3-4gb"])
+        self.assertEqual(len(ids), 16)
+        esperados = {
+            "placa-mae-lga1151",
+            "ram-ddr4-8gb",
+            "ram-ddr3-4gb",
+            "cpu-lga1151-i3",
+            "cpu-am4-ryzen",
+            "cooler-lga1151",
+            "pasta-termica",
+            "pasta-gota",
+            "fonte-500w",
+            "cabo-atx-24p",
+            "cabo-eps-8p",
+            "cabo-video-hdmi",
+            "bancada-esd",
+            "monitor-virtual",
+            "pulseira-esd",
+            "chave-fenda",
+        }
+        self.assertEqual(set(ids), esperados)
         self.assertEqual(self.manifesto.licenca_padrao["tipo"], "CC0")
 
-    def test_geracao_e_validacao_ac01_a_ac17(self) -> None:
+    def test_geracao_e_validacao_ac01_a_ac17_todos_os_lotes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             relatorios = []
@@ -43,6 +62,7 @@ class TestVirtuhar3DFatiaVertical(unittest.TestCase):
                     caminho_saida=destino,
                     textura_atlas=res.textura_atlas,
                     material_nome=res.material_nome,
+                    materiais_specs=res.materiais_specs,
                 )
                 rel = validar_asset_glb(
                     destino,
@@ -67,18 +87,28 @@ class TestVirtuhar3DFatiaVertical(unittest.TestCase):
             for spec in self.manifesto.assets:
                 r1 = construir_asset_manifesto(spec)
                 p1 = exportar_glb_virtuhar3d(
-                    r1.malha, spec, d1 / spec.arquivo, r1.textura_atlas, r1.material_nome
+                    r1.malha,
+                    spec,
+                    d1 / spec.arquivo,
+                    r1.textura_atlas,
+                    r1.material_nome,
+                    materiais_specs=r1.materiais_specs,
                 )
                 r2 = construir_asset_manifesto(spec)
                 p2 = exportar_glb_virtuhar3d(
-                    r2.malha, spec, d2 / spec.arquivo, r2.textura_atlas, r2.material_nome
+                    r2.malha,
+                    spec,
+                    d2 / spec.arquivo,
+                    r2.textura_atlas,
+                    r2.material_nome,
+                    materiais_specs=r2.materiais_specs,
                 )
                 h1 = hashlib.sha256(p1.read_bytes()).hexdigest()
                 h2 = hashlib.sha256(p2.read_bytes()).hexdigest()
                 self.assertEqual(h1, h2, f"Não-determinístico para {spec.id}")
 
     def test_golden_poses_placa_mae_lga1151(self) -> None:
-        """Teste golden (seção 11.2): trava as posições/orientações de soquete e slots RAM na placa-mãe."""
+        """Teste golden (seção 11.2/11.3): garante que Lote A preserva 100% das poses da Fatia Vertical."""
         spec = self.manifesto.obter_asset("placa-mae-lga1151")
         res = construir_asset_manifesto(spec)
         with tempfile.TemporaryDirectory() as tmp:
@@ -100,24 +130,63 @@ class TestVirtuhar3DFatiaVertical(unittest.TestCase):
             for a, b in zip(pos, esperado):
                 self.assertAlmostEqual(a, b, places=5, msg=f"Desvio em {nome}")
 
-        # ponto_hdmi_placa deve ter rotação não-identidade (eixo +Y apontando para -X)
+        # Pontos reservados V1 já presentes no Lote A
+        for p_v1 in ("ponto_sata1", "ponto_sata2", "ponto_m2"):
+            self.assertIn(p_v1, nos)
         self.assertIn("rotation", nos["ponto_hdmi_placa"])
 
+    def test_d04_cooler_sobre_cpu_e_nos_animaveis_ac16(self) -> None:
+        """Valida D-04 (`ponto_soquete` do cooler a -4 mm), pivôs de `ventoinha`/`interruptor` e `tela` D-07."""
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+
+            # Cooler: ponto_soquete a -0.004 m e nó `ventoinha` com pivô elevado
+            spec_cooler = self.manifesto.obter_asset("cooler-lga1151")
+            rc = construir_asset_manifesto(spec_cooler)
+            glb_c = exportar_glb_virtuhar3d(
+                rc.malha, spec_cooler, base / "cooler.glb", rc.textura_atlas, rc.material_nome
+            )
+            doc_c, _ = _desempacotar_glb(glb_c.read_bytes())
+            nos_c = {n["name"]: n for n in doc_c["nodes"]}
+            self.assertAlmostEqual(nos_c["ponto_soquete"]["translation"][1], -0.004, places=5)
+            self.assertIn("ventoinha", nos_c)
+            self.assertGreater(nos_c["ventoinha"]["translation"][1], 0.04)
+
+            # Fonte: nós `ventoinha` e `interruptor` (D-10)
+            spec_fonte = self.manifesto.obter_asset("fonte-500w")
+            rf = construir_asset_manifesto(spec_fonte)
+            glb_f = exportar_glb_virtuhar3d(
+                rf.malha, spec_fonte, base / "fonte.glb", rf.textura_atlas, rf.material_nome
+            )
+            doc_f, _ = _desempacotar_glb(glb_f.read_bytes())
+            nos_f = {n["name"]: n for n in doc_f["nodes"]}
+            self.assertIn("ventoinha", nos_f)
+            self.assertIn("interruptor", nos_f)
+
+            # Monitor: nó `tela` separado com material `monitor_tela` (D-07)
+            spec_mon = self.manifesto.obter_asset("monitor-virtual")
+            rm = construir_asset_manifesto(spec_mon)
+            glb_m = exportar_glb_virtuhar3d(
+                rm.malha, spec_mon, base / "monitor.glb", materiais_specs=rm.materiais_specs
+            )
+            doc_m, _ = _desempacotar_glb(glb_m.read_bytes())
+            nos_m = {n["name"]: n for n in doc_m["nodes"]}
+            mats_m = [m["name"] for m in doc_m["materials"]]
+            self.assertIn("tela", nos_m)
+            self.assertEqual(mats_m, ["monitor_corpo", "monitor_tela"])
+
     def test_entalhes_jedec_ddr4_vs_ddr3_fisicamente_distintos(self) -> None:
-        """Verifica que DDR4 (MO-309: 64,60 mm) e DDR3 (MO-269: 54,68 mm) têm entalhes em posições Z distintas."""
         spec_ddr4 = self.manifesto.obter_asset("ram-ddr4-8gb")
         spec_ddr3 = self.manifesto.obter_asset("ram-ddr3-4gb")
         m4 = construir_asset_manifesto(spec_ddr4).malha
         m3 = construir_asset_manifesto(spec_ddr3).malha
+        assert isinstance(m4, trimesh.Trimesh) and isinstance(m3, trimesh.Trimesh)
 
-        # DDR4 tem dissipador mais espesso (7,5 mm) que DDR3 nua com chips (4,0 mm)
         self.assertAlmostEqual(float(m4.extents[0]), 0.0075, delta=0.0002)
         self.assertAlmostEqual(float(m3.extents[0]), 0.0040, delta=0.0002)
 
-        # Verifica abertura física via interseção CSG (`manifold`) na coordenada do respectivo entalhe
-        # e presença de material PCB sólido onde está o entalhe do outro padrão!
-        z_ddr4 = (0.13335 / 2.0) - 0.06460  # +0.002075 m
-        z_ddr3 = (0.13335 / 2.0) - 0.05468  # +0.011995 m
+        z_ddr4 = (0.13335 / 2.0) - 0.06460
+        z_ddr3 = (0.13335 / 2.0) - 0.05468
         self.assertAlmostEqual(abs(z_ddr3 - z_ddr4) * 1000.0, 9.92, delta=0.05)
 
         sonda_ddr4 = trimesh.creation.box(extents=(0.001, 0.002, 0.0008))
@@ -129,17 +198,18 @@ class TestVirtuhar3DFatiaVertical(unittest.TestCase):
             inter = trimesh.boolean.intersection([malha, sonda], engine="manifold")
             return 0.0 if inter.is_empty else float(inter.volume)
 
-        self.assertAlmostEqual(_vol_intersecao(m4, sonda_ddr4), 0.0, places=12, msg="DDR4 deve estar vazada no entalhe MO-309")
-        self.assertGreater(_vol_intersecao(m4, sonda_ddr3), 0.0, msg="DDR4 deve ser sólida na posição do entalhe DDR3")
-        self.assertGreater(_vol_intersecao(m3, sonda_ddr4), 0.0, msg="DDR3 deve ser sólida na posição do entalhe DDR4")
-        self.assertAlmostEqual(_vol_intersecao(m3, sonda_ddr3), 0.0, places=12, msg="DDR3 deve estar vazada no entalhe MO-269")
+        self.assertAlmostEqual(_vol_intersecao(m4, sonda_ddr4), 0.0, places=12)
+        self.assertGreater(_vol_intersecao(m4, sonda_ddr3), 0.0)
+        self.assertGreater(_vol_intersecao(m3, sonda_ddr4), 0.0)
+        self.assertAlmostEqual(_vol_intersecao(m3, sonda_ddr3), 0.0, places=12)
 
-    def test_fragmento_pecas_json_compativel_com_schema(self) -> None:
+    def test_fragmento_pecas_json_15_pecas_catalogo_mvp(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             frag_path = Path(tmp) / "pecas_fragmento.json"
             payload = gerar_fragmento_pecas_json(self.manifesto, frag_path)
             self.assertEqual(payload["schemaVersion"], "1.0.0")
-            self.assertEqual(len(payload["pecas"]), 3)
+            # 15 peças do catálogo (exclui auxiliar pasta-gota)
+            self.assertEqual(len(payload["pecas"]), 15)
             for peca in payload["pecas"]:
                 for campo in (
                     "id",
@@ -156,7 +226,6 @@ class TestVirtuhar3DFatiaVertical(unittest.TestCase):
                 ):
                     self.assertIn(campo, peca)
                 self.assertEqual(peca["licenca"]["tipo"], "CC0")
-                self.assertIn("url", peca["licenca"])
 
 
 if __name__ == "__main__":

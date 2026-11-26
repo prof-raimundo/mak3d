@@ -428,6 +428,7 @@ def comando_vh3d_gerar(
             caminho_saida=destino,
             textura_atlas=res.textura_atlas,
             material_nome=res.material_nome,
+            materiais_specs=res.materiais_specs,
         )
         if validar:
             rel = validar_asset_glb(

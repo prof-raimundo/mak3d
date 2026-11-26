@@ -7,15 +7,18 @@ constantes:
 licencaPadrao:
   tipo: CC0
   autor: "Projeto VIRTUHAR3D"
-  origem: "Geração procedural com mak3d Studio 2.5.0"
+  origem: "Geração procedural com mak3d Studio 3.2.0"
   url: "https://github.com/prof-raimundo/virtuhar3d"
 
 assets:
+  # =========================================================================
+  # LOTE A — Placa-Mãe Completa (mantém poses golden da Fatia + pontos V1)
+  # =========================================================================
   - id: placa-mae-lga1151
     tipo: placa_mae
-    gerador: placa_mae_minima
+    gerador: placa_mae_completa
     arquivo: modelos/placa_mae/placa-mae-lga1151.glb
-    fase: MVP_FATIA_VERTICAL
+    fase: MVP_LOTE_A
     triangulosMax: 15000
     tamanhoMaxBytes: 1572864
     texturaMaxPx: 1024
@@ -24,7 +27,7 @@ assets:
     origem: "centro da face inferior do PCB (Y = 0)"
     caixaEsperadaM:
       x: 0.305
-      y: 0.0196
+      y: 0.044
       z: 0.244
       tolerancia: 0.05
     pontos:
@@ -64,6 +67,19 @@ assets:
         posicaoM: [-0.1525, 0.010, -0.065]
         y: [-1, 0, 0]
         z: [0, 0, 1]
+      # Reservados V1 (já embutidos no Lote A para evitar regeneração futura)
+      - nome: ponto_sata1
+        posicaoM: [0.145, 0.0056, 0.056]
+        y: [1, 0, 0]
+        z: [0, 0, 1]
+      - nome: ponto_sata2
+        posicaoM: [0.145, 0.0056, 0.076]
+        y: [1, 0, 0]
+        z: [0, 0, 1]
+      - nome: ponto_m2
+        posicaoM: [0.035, 0.0046, 0.038]
+        y: [0, 1, 0]
+        z: [-1, 0, 0]
     nosAnimaveis: []
     parametros:
       slotsRam: 2
@@ -90,14 +106,17 @@ assets:
         interfacesArmazenamento: ["SATA", "M.2"]
         saidaVideo: true
         conectoresEnergia: ["ATX_24P", "EPS_8P"]
-      textoAlternativo: "Placa de circuito impresso escura padrão ATX com soquete LGA1151, dois slots de memória DDR4 e conectores identificados."
+      textoAlternativo: "Placa de circuito impresso escura padrão ATX com soquete LGA1151, dois slots de memória DDR4, dissipadores VRM e conectores identificados."
       descricao: "Placa-mãe padrão ATX com soquete LGA1151, dois slots DDR4, saída de vídeo integrada e pinos de painel frontal identificados."
     medidasConferidas:
-      - item: "PCB ATX padrão (305 x 244 x 1,6 mm)"
-        fonte: "Intel ATX Specification v2.2 (305 mm x 244 mm, espessura PCB 1,6 mm)"
-      - item: "Comprimento slot DIMM (135 mm)"
-        fonte: "JEDEC MO-309 / MO-269 (módulo 133,35 mm + travas laterais)"
+      - item: "PCB ATX padrão (305 x 244 x 1,6 mm) e painel I/O (~44 mm)"
+        fonte: "Intel ATX Specification v2.2"
+      - item: "Furos de fixação do cooler LGA1151 (75 x 75 mm)"
+        fonte: "Intel LGA115x Thermal and Mechanical Design Guidelines"
 
+  # =========================================================================
+  # FATIA VERTICAL — Memórias RAM DDR4 (MO-309) e DDR3 (MO-269)
+  # =========================================================================
   - id: ram-ddr4-8gb
     tipo: ram
     gerador: ram_ddr4
@@ -136,10 +155,8 @@ assets:
       textoAlternativo: "Pente retangular de memória RAM DDR4 com dissipador metálico, contatos dourados na base e entalhe de alinhamento JEDEC MO-309."
       descricao: "Módulo DIMM DDR4 de 288 pinos com dissipador e chanfro deslocado para evitar inversão no encaixe."
     medidasConferidas:
-      - item: "Comprimento e altura DIMM DDR4 (133,35 x 31,25 mm)"
-        fonte: "JEDEC MO-309 (288-pin DDR4 UDIMM, pitch 0,85 mm)"
-      - item: "Posição do entalhe DDR4 (64,60 mm da extremidade Pino 1)"
-        fonte: "JEDEC MO-309 (chave assimétrica a 64,60 mm da borda de referência)"
+      - item: "DIMM DDR4 133,35 x 31,25 mm e entalhe a 64,60 mm do Pino 1"
+        fonte: "JEDEC MO-309 (288-pin DDR4 UDIMM)"
 
   - id: ram-ddr3-4gb
     tipo: ram
@@ -179,7 +196,518 @@ assets:
       textoAlternativo: "Pente de memória RAM DDR3 de PCB verde nua com oito chips pretos visíveis e entalhe JEDEC MO-269 em posição distinta da DDR4."
       descricao: "Módulo DIMM DDR3 de 240 pinos — incompatível física e eletricamente com slots DDR4."
     medidasConferidas:
-      - item: "Comprimento e altura DIMM DDR3 (133,35 x 31,25 mm)"
-        fonte: "JEDEC MO-269 (240-pin DDR3 UDIMM, pitch 1,00 mm)"
-      - item: "Posição do entalhe DDR3 (54,68 mm da extremidade Pino 1)"
-        fonte: "JEDEC MO-269 (chave de tensão a 54,68 mm da borda de referência)"
+      - item: "DIMM DDR3 133,35 x 31,25 mm e entalhe a 54,68 mm do Pino 1"
+        fonte: "JEDEC MO-269 (240-pin DDR3 UDIMM)"
+
+  # =========================================================================
+  # LOTE B — CPUs, Cooler Box (ventoinha), Seringa e Auxiliar pasta-gota
+  # =========================================================================
+  - id: cpu-lga1151-i3
+    tipo: cpu
+    gerador: cpu_lga1151
+    arquivo: modelos/cpu/cpu-lga1151-i3.glb
+    fase: MVP_LOTE_B
+    triangulosMax: 1000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior de contatos dourados (Y = 0)"
+    caixaEsperadaM:
+      x: 0.0375
+      y: 0.0040
+      z: 0.0375
+      tolerancia: 0.03
+    pontos:
+      - nome: ponto_soquete
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Processador Core i3-8100 (LGA1151)"
+      pontosDeEncaixe: ["ponto_soquete"]
+      sensivelESD: true
+      consumoW: 65
+      atributos:
+        soquete: LGA1151
+        frequenciaGhz: 3.6
+        nucleos: 4
+      textoAlternativo: "Processador quadrado com dissipador metálico superior, marca de triângulo dourado no canto e contatos dourados na face inferior."
+      descricao: "Processador de 4 núcleos compatível com soquete LGA1151 e vídeo integrado para teste em bancada."
+    medidasConferidas:
+      - item: "Pacote LGA1151 37,5 x 37,5 mm, altura instalada padronizada 4,0 mm (D-04)"
+        fonte: "Intel 8th/9th Gen Desktop Processor Datasheet Vol. 1"
+
+  - id: cpu-am4-ryzen
+    tipo: cpu
+    gerador: cpu_am4
+    arquivo: modelos/cpu/cpu-am4-ryzen.glb
+    fase: MVP_LOTE_B
+    triangulosMax: 1000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior PGA (Y = 0)"
+    caixaEsperadaM:
+      x: 0.0400
+      y: 0.0045
+      z: 0.0400
+      tolerancia: 0.03
+    pontos:
+      - nome: ponto_soquete
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Processador Ryzen 5 3600 (AM4)"
+      pontosDeEncaixe: ["ponto_soquete"]
+      sensivelESD: true
+      consumoW: 65
+      atributos:
+        soquete: AM4
+        frequenciaGhz: 3.6
+        nucleos: 6
+      textoAlternativo: "Processador quadrado com pinos metálicos representados na face inferior e canto chanfrado para encaixe em soquete AM4."
+      descricao: "Processador com pinos inferiores (PGA) para soquete AM4 — incompatível com placas LGA1151."
+    medidasConferidas:
+      - item: "Pacote PGA1331 AM4 40,0 x 40,0 x 4,5 mm"
+        fonte: "AMD Socket AM4 Package Mechanical Specification"
+
+  - id: cooler-lga1151
+    tipo: cooler
+    gerador: cooler_lga1151
+    arquivo: modelos/cooler/cooler-lga1151.glb
+    fase: MVP_LOTE_B
+    triangulosMax: 8000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da base de cobre de contato térmico (Y = 0)"
+    caixaEsperadaM:
+      x: 0.100
+      y: 0.065
+      z: 0.123
+      tolerancia: 0.08
+    pontos:
+      # D-04: posicionado 0,004 m abaixo da base de cobre para assentar sobre a CPU instalada
+      - nome: ponto_soquete
+        posicaoM: [0.0, -0.004, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      # Delta exato entre ponto_soquete [-0.032, 0.0056, -0.025] e ponto_cpu_fan [0.015, 0.0056, -0.098]
+      - nome: ponto_cpu_fan
+        posicaoM: [0.047, 0.0, -0.073]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: ["dissipador", "ventoinha"]
+    pecasJson:
+      nome: "Cooler Box com Ventoinha PWM"
+      pontosDeEncaixe: ["ponto_soquete", "ponto_cpu_fan"]
+      sensivelESD: false
+      consumoW: 5
+      atributos:
+        soquetesCompativeis: ["LGA1151", "LGA1200"]
+        alturaMm: 70
+        potenciaTermicaW: 95
+        conector: "CPU_FAN"
+      textoAlternativo: "Conjunto de dissipador circular de alumínio com base de cobre, ventoinha preta superior e cabo PWM de 4 pinos."
+      descricao: "Dissipador de alumínio com ventoinha de 4 pinos para refrigeração ativa da CPU."
+    medidasConferidas:
+      - item: "Cooler box LGA1151 (95 x 65 x 95 mm, furação 75 x 75 mm, folga D-04 = 4 mm)"
+        fonte: "Intel LGA115x Reference Thermal Solution"
+
+  - id: pasta-termica
+    tipo: ferramenta
+    gerador: pasta_termica
+    arquivo: modelos/ferramentas/pasta-termica.glb
+    fase: MVP_LOTE_B
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "ponta do bico aplicador (Y = 0)"
+    caixaEsperadaM:
+      x: 0.022
+      y: 0.100
+      z: 0.016
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_soquete
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Seringa de Pasta Térmica"
+      pontosDeEncaixe: ["ponto_soquete"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        funcao: "pasta_termica"
+      textoAlternativo: "Seringa plástica azul e cinza com bico aplicador e êmbolo para aplicação de pasta térmica sobre o processador."
+      descricao: "Composto térmico condutor aplicado em pequena gota no centro do processador antes do cooler."
+    medidasConferidas:
+      - item: "Seringa aplicadora 100 mm x Ø14 mm"
+        fonte: "Guia de Produção VIRTUHAR3D §6.10"
+        estimado: true
+
+  - id: pasta-gota
+    tipo: ferramenta
+    gerador: pasta_gota
+    arquivo: modelos/ferramentas/pasta-gota.glb
+    fase: MVP_LOTE_B
+    triangulosMax: 200
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior da gota (Y = 0)"
+    caixaEsperadaM:
+      x: 0.004
+      y: 0.0018
+      z: 0.004
+      tolerancia: 0.10
+    pontos: []
+    nosAnimaveis: []
+    pecasJson: {}
+    medidasConferidas:
+      - item: "Calota de pasta térmica Ø4 mm x 1,8 mm (auxiliar D-09)"
+        fonte: "Guia de Produção VIRTUHAR3D §6.10 (D-09)"
+        estimado: true
+
+  # =========================================================================
+  # LOTE C — Fonte ATX 500W (ventoinha/interruptor) e Cabos Rígidos (D-03)
+  # =========================================================================
+  - id: fonte-500w
+    tipo: fonte
+    gerador: fonte_500w
+    arquivo: modelos/fonte/fonte-500w.glb
+    fase: MVP_LOTE_C
+    triangulosMax: 5000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior (Y = 0)"
+    caixaEsperadaM:
+      x: 0.150
+      y: 0.086
+      z: 0.144
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_fonte
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_saida_24pinos
+        posicaoM: [-0.042, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_eps
+        posicaoM: [0.006, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_pcie
+        posicaoM: [0.036, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_sata
+        posicaoM: [0.036, 0.022, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+    nosAnimaveis: ["chassi", "ventoinha", "interruptor"]
+    pecasJson:
+      nome: "Fonte ATX 500W 80 Plus"
+      pontosDeEncaixe: ["ponto_fonte"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        potenciaW: 500
+        conectores: ["ATX_24P", "EPS_8P", "PCIE_6P", "SATA"]
+      textoAlternativo: "Caixa metálica preta de fonte ATX 500W com grade de ventilação, etiqueta técnica genérica e chave seletora traseira I/O."
+      descricao: "Fonte de alimentação chaveada ATX de 500 W reais com chave liga/desliga traseira."
+    medidasConferidas:
+      - item: "Chassi PSU ATX padrão 150 x 86 x 140 mm"
+        fonte: "Intel ATX12V Power Supply Design Guide v2.52"
+
+  - id: cabo-atx-24p
+    tipo: cabo
+    gerador: cabo_atx_24p
+    arquivo: modelos/cabos/cabo-atx-24p.glb
+    fase: MVP_LOTE_C
+    triangulosMax: 3000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face de encaixe do conector ATX 24 pinos na placa-mãe (Y = 0)"
+    caixaEsperadaM:
+      x: 0.232
+      y: 0.068
+      z: 0.145
+      tolerancia: 0.08
+    pontos:
+      - nome: ponto_24pinos
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_saida_24pinos
+        posicaoM: [0.220, 0.000, 0.095]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Cabo de Energia ATX 24 Pinos"
+      pontosDeEncaixe: ["ponto_24pinos"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        categoria: "energia_atx24"
+        interface: "ATX_24P"
+      textoAlternativo: "Cabo multifio preto com conector retangular largo de 24 pinos (2x12) e trava lateral."
+      descricao: "Chicote principal de 24 pinos que alimenta a placa-mãe."
+    medidasConferidas:
+      - item: "Conector Molex Mini-Fit Jr. 2x12 (~52 x 11 mm) e curva rígida ~0,30 m"
+        fonte: "ATX12V Power Supply Design Guide / Guia §6.9 (D-03)"
+
+  - id: cabo-eps-8p
+    tipo: cabo
+    gerador: cabo_eps_8p
+    arquivo: modelos/cabos/cabo-eps-8p.glb
+    fase: MVP_LOTE_C
+    triangulosMax: 3000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face de encaixe do conector EPS 8 pinos na placa-mãe (Y = 0)"
+    caixaEsperadaM:
+      x: 0.368
+      y: 0.079
+      z: 0.192
+      tolerancia: 0.08
+    pontos:
+      - nome: ponto_eps
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_saida_eps
+        posicaoM: [0.350, 0.000, 0.180]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Cabo de Energia CPU EPS 8 Pinos"
+      pontosDeEncaixe: ["ponto_eps"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        categoria: "energia_eps"
+        interface: "EPS_8P"
+      textoAlternativo: "Cabo preto com conector quadrado dividido 4+4 pinos dedicado à alimentação auxiliar da CPU."
+      descricao: "Cabo auxiliar de 12V (EPS 8 pinos) dedicado à alimentação do processador."
+    medidasConferidas:
+      - item: "Conector EPS 12V 2x4 (4+4, ~18 x 11 mm) e curva rígida ~0,42 m"
+        fonte: "EPS12V Power Supply Design Guide / Guia §6.9 (D-03)"
+
+  - id: cabo-video-hdmi
+    tipo: cabo
+    gerador: cabo_video_hdmi
+    arquivo: modelos/cabos/cabo-video-hdmi.glb
+    fase: MVP_LOTE_C
+    triangulosMax: 3000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "centro da ponteira HDMI do lado da placa-mãe (Y = 0)"
+    caixaEsperadaM:
+      x: 0.258
+      y: 0.200
+      z: 0.282
+      tolerancia: 0.08
+    pontos:
+      - nome: ponto_hdmi_placa
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_hdmi_monitor
+        posicaoM: [0.240, 0.165, -0.260]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Cabo de Vídeo HDMI"
+      pontosDeEncaixe: ["ponto_hdmi_placa", "ponto_hdmi_monitor"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        categoria: "video"
+        interface: "HDMI"
+      textoAlternativo: "Cabo preto com conectores HDMI achatados de ponteira dourada nas extremidades."
+      descricao: "Cabo HDMI que conecta a saída de vídeo da placa-mãe ao monitor virtual de bancada."
+    medidasConferidas:
+      - item: "Plugue HDMI Tipo A (14 x 4,5 mm) e curva rígida ~0,40 m"
+        fonte: "HDMI Specification Type A / Guia §6.9 (D-03)"
+
+  # =========================================================================
+  # LOTE D — Bancada ESD, Monitor Virtual (tela), Pulseira ESD e Chave de Fenda
+  # =========================================================================
+  - id: bancada-esd
+    tipo: bancada
+    gerador: bancada_esd
+    arquivo: modelos/bancada/bancada-esd.glb
+    fase: MVP_LOTE_D
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 2
+    solido: true
+    origem: "centro da base dos pés da bancada (Y = 0)"
+    caixaEsperadaM:
+      x: 1.20
+      y: 0.80
+      z: 0.70
+      tolerancia: 0.03
+    pontos:
+      - nome: ponto_placa_mae
+        posicaoM: [-0.12, 0.800, 0.06]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_fonte
+        posicaoM: [0.28, 0.800, 0.04]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_monitor
+        posicaoM: [-0.08, 0.800, -0.22]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_aterramento
+        posicaoM: [0.42, 0.801, 0.20]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Bancada de Trabalho com Tapete Antiestático"
+      pontosDeEncaixe: ["ponto_placa_mae", "ponto_fonte", "ponto_monitor", "ponto_aterramento"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        papel: "superficie_trabalho"
+      textoAlternativo: "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático e borne de aterramento no canto direito."
+      descricao: "Bancada isolada equipada com tapete dissipativo e ponto de aterramento para pulseira ESD."
+    medidasConferidas:
+      - item: "Bancada 1,20 x 0,80 x 0,70 m com tapete ESD azul 0,96 x 0,54 m"
+        fonte: "Guia de Produção VIRTUHAR3D §6.2"
+
+  - id: monitor-virtual
+    tipo: monitor
+    gerador: monitor_virtual
+    arquivo: modelos/perifericos/monitor-virtual.glb
+    fase: MVP_LOTE_D
+    triangulosMax: 3000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 2
+    solido: true
+    origem: "centro da face inferior da base (Y = 0)"
+    caixaEsperadaM:
+      x: 0.56
+      y: 0.42
+      z: 0.18
+      tolerancia: 0.04
+    pontos:
+      - nome: ponto_hdmi_monitor
+        posicaoM: [0.08, 0.18, -0.015]
+        y: [0, 0, -1]
+        z: [0, 1, 0]
+    nosAnimaveis: ["monitor_corpo", "tela"]
+    pecasJson:
+      nome: "Monitor de Bancada 19\""
+      pontosDeEncaixe: ["ponto_hdmi_monitor"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        papel: "exibicao_post"
+        entradasVideo: ["HDMI", "VGA"]
+      textoAlternativo: "Monitor widescreen preto sobre base, com a tela voltada para o aluno pronta para exibição do POST."
+      descricao: "Monitor de teste utilizado na bancada para visualizar o POST (Power-On Self-Test) e a tela da BIOS."
+    medidasConferidas:
+      - item: "Monitor 0,56 x 0,42 x 0,18 m com área útil 16:9 (0,531 x 0,299 m)"
+        fonte: "Guia de Produção VIRTUHAR3D §6.3 (D-07)"
+
+  - id: pulseira-esd
+    tipo: ferramenta
+    gerador: pulseira_esd
+    arquivo: modelos/ferramentas/pulseira-esd.glb
+    fase: MVP_LOTE_D
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "centro da garra jacaré de aterramento (Y = 0)"
+    caixaEsperadaM:
+      x: 0.308
+      y: 0.028
+      z: 0.076
+      tolerancia: 0.08
+    pontos:
+      - nome: ponto_aterramento
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Pulseira Antiestática (ESD)"
+      pontosDeEncaixe: ["ponto_aterramento"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        funcao: "esd_protecao"
+      textoAlternativo: "Pulseira azul ajustável com fio espiralado e garra jacaré metálica conectada ao ponto de aterramento."
+      descricao: "Pulseira com resistor de 1 MΩ ligada ao aterramento da bancada para descarregar eletricidade estática com segurança."
+    medidasConferidas:
+      - item: "Pulseira em repouso ~0,30 x 0,03 x 0,08 m"
+        fonte: "Guia de Produção VIRTUHAR3D §6.10"
+        estimado: true
+
+  - id: chave-fenda
+    tipo: ferramenta
+    gerador: chave_fenda
+    arquivo: modelos/ferramentas/chave-fenda.glb
+    fase: MVP_LOTE_D
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "ponta de fenda (Y = 0)"
+    caixaEsperadaM:
+      x: 0.025
+      y: 0.200
+      z: 0.025
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_f_panel_power
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Chave de Fenda Isolada"
+      pontosDeEncaixe: ["ponto_f_panel_power"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        funcao: "jump_power"
+      textoAlternativo: "Chave de fenda com cabo amarelo e azul isolado, haste metálica e ponta chata de 6 mm."
+      descricao: "Ferramenta metálica com cabo isolado usada para fechar o contato momentâneo (jump) entre os pinos PWR_SW da bancada."
+    medidasConferidas:
+      - item: "Comprimento 0,20 m, cabo Ø 0,025 m, ponta 6 mm (cobre pinos PWR_SW a 2,54 mm)"
+        fonte: "Guia de Produção VIRTUHAR3D §6.10"

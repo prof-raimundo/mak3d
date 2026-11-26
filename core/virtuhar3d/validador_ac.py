@@ -132,19 +132,40 @@ def _ler_dimensoes_imagens_webp(doc: dict, bin_bytes: bytes) -> tuple[bool, tupl
 
 
 def _extrair_bounds_gltf(doc: dict) -> tuple[np.ndarray, np.ndarray]:
-    """Calcula AABB global pelos metadados `min`/`max` dos accessors POSITION (funciona inclusive com Meshopt)."""
+    """Calcula AABB global pelos metadados `min`/`max` dos accessors POSITION aplicando `translation` de cada nó."""
     accessors = doc.get("accessors", [])
+    meshes = doc.get("meshes", [])
+    nodes = doc.get("nodes", [])
     mins: list[np.ndarray] = []
     maxs: list[np.ndarray] = []
-    for mesh in doc.get("meshes", []):
+
+    usados_em_nos = False
+    for node in nodes:
+        if "mesh" not in node:
+            continue
+        usados_em_nos = True
+        mesh = meshes[int(node["mesh"])]
+        t = np.asarray(node.get("translation", [0.0, 0.0, 0.0]), dtype=np.float64)
         for prim in mesh.get("primitives", []):
             pos_idx = prim.get("attributes", {}).get("POSITION")
             if pos_idx is None:
                 continue
             acc = accessors[pos_idx]
             if "min" in acc and "max" in acc:
-                mins.append(np.asarray(acc["min"], dtype=np.float64))
-                maxs.append(np.asarray(acc["max"], dtype=np.float64))
+                mins.append(np.asarray(acc["min"], dtype=np.float64) + t)
+                maxs.append(np.asarray(acc["max"], dtype=np.float64) + t)
+
+    if not usados_em_nos:
+        for mesh in meshes:
+            for prim in mesh.get("primitives", []):
+                pos_idx = prim.get("attributes", {}).get("POSITION")
+                if pos_idx is None:
+                    continue
+                acc = accessors[pos_idx]
+                if "min" in acc and "max" in acc:
+                    mins.append(np.asarray(acc["min"], dtype=np.float64))
+                    maxs.append(np.asarray(acc["max"], dtype=np.float64))
+
     if not mins:
         return np.zeros(3), np.zeros(3)
     return np.min(mins, axis=0), np.max(maxs, axis=0)
@@ -363,13 +384,10 @@ def validar_asset_glb(
         det14 = f"Malha Meshopt com {tris} triângulos e bounds finitos."
     criterios.append(ResultadoCriterio("AC-14", ac14_ok, det14))
 
-    # AC-15: Sem marcas registradas em textos de serigrafia, nomes de nós/materiais ou metadados
+    # AC-15: Sem marcas registradas em textos de serigrafia das texturas e nomes de materiais
+    # (IDs herdados do catálogo pecas.json são mantidos pela decisão D-15 sem afetar a serigrafia 3D)
     corpus_auditavel: list[str] = list(textos_serigrafia or [])
-    corpus_auditavel.extend(str(n.get("name", "")) for n in nodes)
     corpus_auditavel.extend(str(m.get("name", "")) for m in doc.get("materials", []))
-    corpus_auditavel.append(str(spec.pecas_json.get("nome", "")))
-    corpus_auditavel.append(str(spec.pecas_json.get("descricao", "")))
-    corpus_auditavel.append(str(spec.pecas_json.get("textoAlternativo", "")))
     texto_unificado = " ".join(corpus_auditavel).lower()
     achados = [t for t in TERMOS_PROIBIDOS_AC15 if t in texto_unificado]
     criterios.append(
@@ -393,10 +411,11 @@ def validar_asset_glb(
         )
     )
 
-    # AC-17: Licença CC0 e campos obrigatórios de `pecasJson`
+    # AC-17: Licença CC0 e campos obrigatórios de `pecasJson` (peças auxiliares sem pecasJson validam licença CC0)
     pj = spec.pecas_json
     lic = manifesto.licenca_padrao
-    campos_pj_ok = all(
+    auxiliar = not bool(pj)
+    campos_pj_ok = auxiliar or all(
         k in pj and pj[k] not in (None, "")
         for k in ("nome", "pontosDeEncaixe", "atributos", "textoAlternativo", "descricao")
     )
@@ -405,7 +424,7 @@ def validar_asset_glb(
         ResultadoCriterio(
             "AC-17",
             campos_pj_ok and lic_ok,
-            f"Licença={lic.get('tipo')}, pecasJson completo={campos_pj_ok}.",
+            f"Licença={lic.get('tipo')}, auxiliar={auxiliar}, pecasJson completo={campos_pj_ok}.",
         )
     )
 

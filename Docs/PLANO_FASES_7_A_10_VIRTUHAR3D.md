@@ -31,7 +31,7 @@ As **Fases 7 a 10** evoluem o **mak3d Studio** para operar como a **Fábrica Ofi
 | :---: | :--- | :---: | :---: | :--- | :--- |
 | **Fase 7.0** | **Guia §11.1 — Fase 0 (Descoberta)** | `v2.5.0` | **Concluída** | Descoberta somente leitura | `Docs/assets/RELATORIO_DESCOBERTA.md` e `Docs/assets/DIVERGENCIAS.md` (`D-13` a `D-20`, todas decididas por delegação) com evidências arquivo:linha e medições de triângulos. |
 | **Fase 7.1** | **Guia §11.2 — Fase 1 (Fatia Vertical)** | `v3.0.0` | **Concluída** | Perfil Exportador + Fatia Vertical | Manifesto `exemplos/virtuhar3d_mvp.yaml`, `core/virtuhar3d/` (exportador metros/Y-up/WebP, geradores `placa-mae-lga1151`, `ram-ddr4-8gb`, `ram-ddr3-4gb`, validador `AC-01`..`AC-18`, fragmento Zod), CLI `virtuhar3d`, Meshopt + `gltf-validator` (`0 erros`, `0 avisos`) em `virtuhar3d/scripts/build-assets.mjs`, inspetor dev-only `/dev/assets` (`AC-22`) e evidências em `Docs/assets/fase1/`. |
-| **Fase 8** | **Guia §11.3 — Fase 2 (Lotes A–D)** | `v3.2.0` | **Planejada** | Pacote MVP VIRTUHAR3D (17 `.glb` + auxiliar) | **Lote A:** placa-mãe completa (`<= 15k` tris + pontos V1); **Lote B:** CPUs, Coolers, seringa e `pasta-gota`; **Lote C:** Fontes (`ventoinha`/`interruptor`) e cabos; **Lote D:** Bancada, Monitor (`tela`), pulseira e chave de fenda. |
+| **Fase 8** | **Guia §11.3 — Fase 2 (Lotes A–D)** | `v3.2.0` | **Concluída** | Pacote MVP VIRTUHAR3D (15 peças + `pasta-gota`) | **Lote A:** `placa-mae-lga1151` completa (`1.188` tris + pontos V1 `ponto_sata1/2`, `ponto_m2`); **Lote B:** `cpu-lga1151-i3`, `cpu-am4-ryzen`, `cooler-lga1151` (`ventoinha`, D-04 `-4 mm`), `pasta-termica`, `pasta-gota` (`80` tris); **Lote C:** `fonte-500w` (`ventoinha`/`interruptor`), `cabo-atx-24p`, `cabo-eps-8p`, `cabo-video-hdmi`; **Lote D:** `bancada-esd`, `monitor-virtual` (`tela` D-07), `pulseira-esd`, `chave-fenda`. Total: `5.160` tris e `182,3 KiB` Meshopt+WebP (`Docs/assets/fase2/`). |
 | **Fase 8.5** | **Guia §11.4 — Fase 3 (Fechamento MVP)** | `v3.3.0` | **Planejada** | Integração, `pecas.json` e Benchmark | Fragmento `pecas.json` validado via Zod, extensão de `validate:assets` (AC-19), benchmark GT 710 (AC-21) e atualização do Doc. 12. |
 | **Fase 9** | **Guia §13 — Prévia V1** | `v3.5.0` | **Planejada** | Pacote V1 (Montagem no Gabinete) | Gabinete painel removível (`<= 25k`), SSD/HD (`<= 4k`), GPU (`<= 12k`), espaçadores/espelho/cabos SATA e F_PANEL, sincronizador Zod + thumbnails WebP. |
 | **Fase 10** | **Evolução V4/V5** | `v4.0.0` | **Planejada** | Defeitos V5 + Foto do Lab -> Asset | Variantes com defeitos físicos (`capacitor_estufado`, `pino_torto`, `contato_oxidado`, `pasta_ressecada`), equipamentos de reparo e fluxo `Foto Real -> Depth/360° -> Asset VIRTUHAR3D`. |
@@ -46,3 +46,16 @@ As **Fases 7 a 10** evoluem o **mak3d Studio** para operar como a **Fábrica Ofi
   * `modelos/ram/ram-ddr3-4gb.glb`: `156 / 2.000` triângulos, `8,8 KiB`, `512×512 WebP`, `4,0 × 31,25 × 133,35 mm`, PCB verde nua + 8 chips DRAM, entalhe JEDEC MO-269 (`54,68 mm` do Pino 1).
 * **Portões verificados:** `mak3d` (`47/47` testes OK, `AC-01`..`AC-18` + `AC-20`), `virtuhar3d` (`assets:build`, `validate:assets`, `validate:content`, `CatalogoPecasSchema.parse`, `typecheck`, `vitest 41/41` incluindo `AC-22`, `vite build` com `AssetInspector` 100% fora do bundle de produção).
 * **Relatórios:** `Docs/assets/fase1/relatorio-assets.md`, `Docs/assets/fase1/relatorio-assets.json` e `Docs/assets/fase1/pecas_fragmento.json`.
+
+---
+
+## 5. Evidências Executáveis — Fase 8 / Guia §11.3 (Pacote MVP Lotes A–D Concluído)
+
+* **16 assets publicados em `C:\DevProjetcs\virtuhar3d\public\modelos\`** (todas as 15 peças de `content/data/pecas.json` + auxiliar `pasta-gota`, Meshopt `EXT_meshopt_compression` + `EXT_texture_webp`, `gltf-validator`: **0 erros, 0 avisos** em todos os 16 GLBs):
+  * **Total combinado:** `5.160` triângulos (vs. limite `100.000` por cena) e `182,3 KiB` pós-Meshopt (vs. limite `30 MB` por missão).
+  * **Lote A:** `placa-mae-lga1151` (`1.188` tris, `29,1 KiB`, `12` pontos incluindo V1 `ponto_sata1`, `ponto_sata2`, `ponto_m2`, poses *golden* preservadas).
+  * **Lote B:** `cpu-lga1151-i3` (`56` tris), `cpu-am4-ryzen` (`28` tris), `cooler-lga1151` (`776` tris, `dissipador` + `ventoinha`, `ponto_soquete` a `-4 mm` D-04), `pasta-termica` (`228` tris), `pasta-gota` (`80` tris, D-09).
+  * **Lote C:** `fonte-500w` (`320` tris, `ventoinha` + `interruptor` D-10), `cabo-atx-24p` (`708` tris), `cabo-eps-8p` (`304` tris), `cabo-video-hdmi` (`304` tris).
+  * **Lote D:** `bancada-esd` (`132` tris, 2 materiais), `monitor-virtual` (`96` tris, nó `tela` + 2 materiais D-07), `pulseira-esd` (`516` tris), `chave-fenda` (`172` tris).
+* **Portões verificados:** `mak3d` (`48/48` testes OK, `AC-01`..`AC-18` + `AC-20`), `virtuhar3d` (`assets:build`, `CatalogoPecasSchema.parse` 15 peças, `validate:assets` 17 GLBs / `5.172` tris, `validate:content`, `typecheck`, `eslint`, `vitest 42/42` e `vite build`).
+* **Relatórios:** `Docs/assets/fase2/relatorio-assets.md`, `Docs/assets/fase2/relatorio-assets.json` e `Docs/assets/fase2/pecas_fragmento.json`.

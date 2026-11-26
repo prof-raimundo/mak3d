@@ -37,10 +37,14 @@ def montar_entrada_peca(spec: AssetSpec, manifesto: ManifestoVirtuhar3D) -> dict
 def gerar_fragmento_pecas_json(
     manifesto: ManifestoVirtuhar3D, caminho_saida: str | Path | None = None
 ) -> dict[str, Any]:
-    """Gera o fragmento `pecas_fragmento.json` pronto para conferência/fusão no VIRTUHAR3D."""
+    """Gera o fragmento `pecas_fragmento.json` pronto para conferência/fusão no VIRTUHAR3D (ignora auxiliares sem pecasJson)."""
     payload = {
         "schemaVersion": manifesto.schema_version,
-        "pecas": [montar_entrada_peca(spec, manifesto) for spec in manifesto.assets],
+        "pecas": [
+            montar_entrada_peca(spec, manifesto)
+            for spec in manifesto.assets
+            if spec.pecas_json
+        ],
     }
     if caminho_saida is not None:
         destino = Path(caminho_saida)

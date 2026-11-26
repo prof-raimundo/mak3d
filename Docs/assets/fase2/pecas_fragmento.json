@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "1.0.0",
+  "pecas": [
+    {
+      "id": "placa-mae-lga1151",
+      "nome": "Placa-Mãe ATX LGA1151 DDR4",
+      "tipo": "placa_mae",
+      "modelo3d": "modelos/placa_mae/placa-mae-lga1151.glb",
+      "pontosDeEncaixe": [
+        "ponto_soquete",
+        "ponto_ram1",
+        "ponto_ram2",
+        "ponto_pcie1",
+        "ponto_24pinos",
+        "ponto_eps",
+        "ponto_cpu_fan",
+        "ponto_f_panel_power",
+        "ponto_hdmi_placa"
+      ],
+      "sensivelESD": true,
+      "consumoW": 35.0,
+      "atributos": {
+        "soquete": "LGA1151",
+        "formato": "ATX",
+        "tipoRam": "DDR4",
+        "slotsRam": 2,
+        "slotsPcie": 1,
+        "interfacesArmazenamento": [
+          "SATA",
+          "M.2"
+        ],
+        "saidaVideo": true,
+        "conectoresEnergia": [
+          "ATX_24P",
+          "EPS_8P"
+        ]
+      },
+      "textoAlternativo": "Placa de circuito impresso escura padrão ATX com soquete LGA1151, dois slots de memória DDR4, dissipadores VRM e conectores identificados.",
+      "descricao": "Placa-mãe padrão ATX com soquete LGA1151, dois slots DDR4, saída de vídeo integrada e pinos de painel frontal identificados.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "ram-ddr4-8gb",
+      "nome": "Módulo de Memória DDR4 8 GB 2666 MHz",
+      "tipo": "ram",
+      "modelo3d": "modelos/ram/ram-ddr4-8gb.glb",
+      "pontosDeEncaixe": [
+        "ponto_ram1",
+        "ponto_ram2"
+      ],
+      "sensivelESD": true,
+      "consumoW": 4.0,
+      "atributos": {
+        "tipo": "DDR4",
+        "capacidadeGB": 8,
+        "frequenciaMhz": 2666
+      },
+      "textoAlternativo": "Pente retangular de memória RAM DDR4 com dissipador metálico, contatos dourados na base e entalhe de alinhamento JEDEC MO-309.",
+      "descricao": "Módulo DIMM DDR4 de 288 pinos com dissipador e chanfro deslocado para evitar inversão no encaixe.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "ram-ddr3-4gb",
+      "nome": "Módulo de Memória DDR3 4 GB 1600 MHz",
+      "tipo": "ram",
+      "modelo3d": "modelos/ram/ram-ddr3-4gb.glb",
+      "pontosDeEncaixe": [
+        "ponto_ram1",
+        "ponto_ram2"
+      ],
+      "sensivelESD": true,
+      "consumoW": 5.0,
+      "atributos": {
+        "tipo": "DDR3",
+        "capacidadeGB": 4,
+        "frequenciaMhz": 1600
+      },
+      "textoAlternativo": "Pente de memória RAM DDR3 de PCB verde nua com oito chips pretos visíveis e entalhe JEDEC MO-269 em posição distinta da DDR4.",
+      "descricao": "Módulo DIMM DDR3 de 240 pinos — incompatível física e eletricamente com slots DDR4.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cpu-lga1151-i3",
+      "nome": "Processador Core i3-8100 (LGA1151)",
+      "tipo": "cpu",
+      "modelo3d": "modelos/cpu/cpu-lga1151-i3.glb",
+      "pontosDeEncaixe": [
+        "ponto_soquete"
+      ],
+      "sensivelESD": true,
+      "consumoW": 65.0,
+      "atributos": {
+        "soquete": "LGA1151",
+        "frequenciaGhz": 3.6,
+        "nucleos": 4
+      },
+      "textoAlternativo": "Processador quadrado com dissipador metálico superior, marca de triângulo dourado no canto e contatos dourados na face inferior.",
+      "descricao": "Processador de 4 núcleos compatível com soquete LGA1151 e vídeo integrado para teste em bancada.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cpu-am4-ryzen",
+      "nome": "Processador Ryzen 5 3600 (AM4)",
+      "tipo": "cpu",
+      "modelo3d": "modelos/cpu/cpu-am4-ryzen.glb",
+      "pontosDeEncaixe": [
+        "ponto_soquete"
+      ],
+      "sensivelESD": true,
+      "consumoW": 65.0,
+      "atributos": {
+        "soquete": "AM4",
+        "frequenciaGhz": 3.6,
+        "nucleos": 6
+      },
+      "textoAlternativo": "Processador quadrado com pinos metálicos representados na face inferior e canto chanfrado para encaixe em soquete AM4.",
+      "descricao": "Processador com pinos inferiores (PGA) para soquete AM4 — incompatível com placas LGA1151.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cooler-lga1151",
+      "nome": "Cooler Box com Ventoinha PWM",
+      "tipo": "cooler",
+      "modelo3d": "modelos/cooler/cooler-lga1151.glb",
+      "pontosDeEncaixe": [
+        "ponto_soquete",
+        "ponto_cpu_fan"
+      ],
+      "sensivelESD": false,
+      "consumoW": 5.0,
+      "atributos": {
+        "soquetesCompativeis": [
+          "LGA1151",
+          "LGA1200"
+        ],
+        "alturaMm": 70,
+        "potenciaTermicaW": 95,
+        "conector": "CPU_FAN"
+      },
+      "textoAlternativo": "Conjunto de dissipador circular de alumínio com base de cobre, ventoinha preta superior e cabo PWM de 4 pinos.",
+      "descricao": "Dissipador de alumínio com ventoinha de 4 pinos para refrigeração ativa da CPU.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "pasta-termica",
+      "nome": "Seringa de Pasta Térmica",
+      "tipo": "ferramenta",
+      "modelo3d": "modelos/ferramentas/pasta-termica.glb",
+      "pontosDeEncaixe": [
+        "ponto_soquete"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "funcao": "pasta_termica"
+      },
+      "textoAlternativo": "Seringa plástica azul e cinza com bico aplicador e êmbolo para aplicação de pasta térmica sobre o processador.",
+      "descricao": "Composto térmico condutor aplicado em pequena gota no centro do processador antes do cooler.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "fonte-500w",
+      "nome": "Fonte ATX 500W 80 Plus",
+      "tipo": "fonte",
+      "modelo3d": "modelos/fonte/fonte-500w.glb",
+      "pontosDeEncaixe": [
+        "ponto_fonte"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "potenciaW": 500,
+        "conectores": [
+          "ATX_24P",
+          "EPS_8P",
+          "PCIE_6P",
+          "SATA"
+        ]
+      },
+      "textoAlternativo": "Caixa metálica preta de fonte ATX 500W com grade de ventilação, etiqueta técnica genérica e chave seletora traseira I/O.",
+      "descricao": "Fonte de alimentação chaveada ATX de 500 W reais com chave liga/desliga traseira.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cabo-atx-24p",
+      "nome": "Cabo de Energia ATX 24 Pinos",
+      "tipo": "cabo",
+      "modelo3d": "modelos/cabos/cabo-atx-24p.glb",
+      "pontosDeEncaixe": [
+        "ponto_24pinos"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "categoria": "energia_atx24",
+        "interface": "ATX_24P"
+      },
+      "textoAlternativo": "Cabo multifio preto com conector retangular largo de 24 pinos (2x12) e trava lateral.",
+      "descricao": "Chicote principal de 24 pinos que alimenta a placa-mãe.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cabo-eps-8p",
+      "nome": "Cabo de Energia CPU EPS 8 Pinos",
+      "tipo": "cabo",
+      "modelo3d": "modelos/cabos/cabo-eps-8p.glb",
+      "pontosDeEncaixe": [
+        "ponto_eps"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "categoria": "energia_eps",
+        "interface": "EPS_8P"
+      },
+      "textoAlternativo": "Cabo preto com conector quadrado dividido 4+4 pinos dedicado à alimentação auxiliar da CPU.",
+      "descricao": "Cabo auxiliar de 12V (EPS 8 pinos) dedicado à alimentação do processador.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cabo-video-hdmi",
+      "nome": "Cabo de Vídeo HDMI",
+      "tipo": "cabo",
+      "modelo3d": "modelos/cabos/cabo-video-hdmi.glb",
+      "pontosDeEncaixe": [
+        "ponto_hdmi_placa",
+        "ponto_hdmi_monitor"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "categoria": "video",
+        "interface": "HDMI"
+      },
+      "textoAlternativo": "Cabo preto com conectores HDMI achatados de ponteira dourada nas extremidades.",
+      "descricao": "Cabo HDMI que conecta a saída de vídeo da placa-mãe ao monitor virtual de bancada.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "bancada-esd",
+      "nome": "Bancada de Trabalho com Tapete Antiestático",
+      "tipo": "bancada",
+      "modelo3d": "modelos/bancada/bancada-esd.glb",
+      "pontosDeEncaixe": [
+        "ponto_placa_mae",
+        "ponto_fonte",
+        "ponto_monitor",
+        "ponto_aterramento"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "papel": "superficie_trabalho"
+      },
+      "textoAlternativo": "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático e borne de aterramento no canto direito.",
+      "descricao": "Bancada isolada equipada com tapete dissipativo e ponto de aterramento para pulseira ESD.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "monitor-virtual",
+      "nome": "Monitor de Bancada 19\"",
+      "tipo": "monitor",
+      "modelo3d": "modelos/perifericos/monitor-virtual.glb",
+      "pontosDeEncaixe": [
+        "ponto_hdmi_monitor"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "papel": "exibicao_post",
+        "entradasVideo": [
+          "HDMI",
+          "VGA"
+        ]
+      },
+      "textoAlternativo": "Monitor widescreen preto sobre base, com a tela voltada para o aluno pronta para exibição do POST.",
+      "descricao": "Monitor de teste utilizado na bancada para visualizar o POST (Power-On Self-Test) e a tela da BIOS.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "pulseira-esd",
+      "nome": "Pulseira Antiestática (ESD)",
+      "tipo": "ferramenta",
+      "modelo3d": "modelos/ferramentas/pulseira-esd.glb",
+      "pontosDeEncaixe": [
+        "ponto_aterramento"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "funcao": "esd_protecao"
+      },
+      "textoAlternativo": "Pulseira azul ajustável com fio espiralado e garra jacaré metálica conectada ao ponto de aterramento.",
+      "descricao": "Pulseira com resistor de 1 MΩ ligada ao aterramento da bancada para descarregar eletricidade estática com segurança.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "chave-fenda",
+      "nome": "Chave de Fenda Isolada",
+      "tipo": "ferramenta",
+      "modelo3d": "modelos/ferramentas/chave-fenda.glb",
+      "pontosDeEncaixe": [
+        "ponto_f_panel_power"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0.0,
+      "atributos": {
+        "funcao": "jump_power"
+      },
+      "textoAlternativo": "Chave de fenda com cabo amarelo e azul isolado, haste metálica e ponta chata de 6 mm.",
+      "descricao": "Ferramenta metálica com cabo isolado usada para fechar o contato momentâneo (jump) entre os pinos PWR_SW da bancada.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.2.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    }
+  ]
+}
