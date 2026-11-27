@@ -1,7 +1,7 @@
 # Relatório de Validação de Assets — VIRTUHAR3D
 
 - **Manifesto:** `exemplos/virtuhar3d_v1.yaml`
-- **Assets auditados:** `25` | **Aprovados:** `25` | **Reprovados:** `0`
+- **Assets auditados:** `26` | **Aprovados:** `26` | **Reprovados:** `0`
 
 | ID | Triângulos | Tamanho | Textura WebP | Materiais | Caixa (mm) | Pontos | Status |
 | :--- | ---: | ---: | :---: | ---: | :---: | ---: | :---: |
@@ -13,11 +13,12 @@
 | `cooler-lga1151` | 776 / 8,000 | 16.3 KiB | 512×512px | 1/1 | 99.5×65.0×123.0 | 2 | **APROVADO** |
 | `pasta-termica` | 228 / 2,000 | 5.2 KiB | 256×256px | 1/1 | 22.0×100.0×16.0 | 1 | **APROVADO** |
 | `pasta-gota` | 80 / 200 | 3.3 KiB | 256×256px | 1/1 | 4.0×1.8×4.0 | 0 | **APROVADO** |
-| `fonte-500w` | 320 / 5,000 | 13.0 KiB | 512×512px | 1/1 | 150.9×86.0×148.0 | 5 | **APROVADO** |
+| `fonte-500w` | 320 / 5,000 | 13.1 KiB | 512×512px | 1/1 | 150.9×86.0×148.0 | 6 | **APROVADO** |
 | `cabo-atx-24p` | 708 / 3,000 | 8.9 KiB | 256×256px | 1/1 | 233.0×92.1×109.0 | 2 | **APROVADO** |
 | `cabo-eps-8p` | 304 / 3,000 | 5.4 KiB | 256×256px | 1/1 | 538.7×102.9×159.4 | 2 | **APROVADO** |
-| `cabo-video-hdmi` | 304 / 3,000 | 5.5 KiB | 256×256px | 1/1 | 290.5×204.9×252.0 | 2 | **APROVADO** |
-| `bancada-esd` | 132 / 2,000 | 9.1 KiB | 512×512px | 2/2 | 1200.0×801.0×700.0 | 5 | **APROVADO** |
+| `cabo-video-hdmi` | 560 / 3,000 | 7.3 KiB | 256×256px | 1/1 | 354.5×175.0×338.9 | 2 | **APROVADO** |
+| `cabo-forca-ac` | 432 / 3,000 | 6.8 KiB | 256×256px | 1/1 | 238.0×52.3×91.1 | 2 | **APROVADO** |
+| `bancada-esd` | 180 / 2,000 | 10.5 KiB | 512×512px | 2/2 | 1200.0×826.0×700.0 | 6 | **APROVADO** |
 | `monitor-virtual` | 96 / 3,000 | 6.9 KiB | 512×512px | 2/2 | 560.0×420.0×180.0 | 1 | **APROVADO** |
 | `pulseira-esd` | 516 / 2,000 | 7.7 KiB | 256×256px | 1/1 | 308.0×28.0×78.0 | 1 | **APROVADO** |
 | `chave-fenda` | 172 / 2,000 | 4.6 KiB | 256×256px | 1/1 | 25.0×200.0×24.4 | 1 | **APROVADO** |
@@ -193,17 +194,17 @@
 | AC-16 | OK | Todos os nós animáveis presentes. |
 | AC-17 | OK | Licença=CC0, auxiliar=True, pecasJson completo=True. |
 
-### `fonte-500w` (`sha256: ce017c81250f4424...`)
+### `fonte-500w` (`sha256: 3da799b9f950ed07...`)
 
 | Critério | Resultado | Detalhe |
 | :---: | :---: | :--- |
-| AC-01 | OK | GLB v2, tamanho declarado=13360 B, real=13360 B. |
+| AC-01 | OK | GLB v2, tamanho declarado=13460 B, real=13460 B. |
 | AC-04 | OK | extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]. |
 | AC-05 | OK | 320 triângulos (máx. 5000). |
-| AC-06 | OK | 13.0 KiB (máx. 1536 KiB). |
+| AC-06 | OK | 13.1 KiB (máx. 1536 KiB). |
 | AC-07 | OK | 1 textura(s) WebP (512x512px). Limite=512px. |
 | AC-08 | OK | 1 material(is) (máx. 1). |
-| AC-09 | OK | Raiz='fonte-500w', pontos=['ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'] (esperados=['ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata']). |
+| AC-09 | OK | Raiz='fonte-500w', pontos=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'] (esperados=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata']). |
 | AC-10 | OK | Todos os pontos dentro de <= 0,5 mm e <= 1°. |
 | AC-11 | OK | Caixa=150.90×86.00×148.00 mm (tol ±5%). |
 | AC-12 | OK | min.y = 0.000 mm (>= -1,0 mm). |
@@ -253,42 +254,62 @@
 | AC-16 | OK | Todos os nós animáveis presentes. |
 | AC-17 | OK | Licença=CC0, auxiliar=False, pecasJson completo=True. |
 
-### `cabo-video-hdmi` (`sha256: ef46b703f00d1bc1...`)
+### `cabo-video-hdmi` (`sha256: 5c33d73049d92b27...`)
 
 | Critério | Resultado | Detalhe |
 | :---: | :---: | :--- |
-| AC-01 | OK | GLB v2, tamanho declarado=5592 B, real=5592 B. |
+| AC-01 | OK | GLB v2, tamanho declarado=7504 B, real=7504 B. |
 | AC-04 | OK | extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]. |
-| AC-05 | OK | 304 triângulos (máx. 3000). |
-| AC-06 | OK | 5.5 KiB (máx. 1536 KiB). |
+| AC-05 | OK | 560 triângulos (máx. 3000). |
+| AC-06 | OK | 7.3 KiB (máx. 1536 KiB). |
 | AC-07 | OK | 1 textura(s) WebP (256x256px). Limite=256px. |
 | AC-08 | OK | 1 material(is) (máx. 1). |
 | AC-09 | OK | Raiz='cabo-video-hdmi', pontos=['ponto_hdmi_monitor', 'ponto_hdmi_placa'] (esperados=['ponto_hdmi_monitor', 'ponto_hdmi_placa']). |
 | AC-10 | OK | Todos os pontos dentro de <= 0,5 mm e <= 1°. |
-| AC-11 | OK | Caixa=290.50×204.87×252.00 mm (tol ±12%). |
+| AC-11 | OK | Caixa=354.45×175.00×338.94 mm (tol ±12%). |
 | AC-12 | OK | min.y = 0.000 mm (>= -1,0 mm). |
 | AC-13 | OK | Escala (1,1,1) e transformações finitas em todos os nós. |
-| AC-14 | OK | Malha Meshopt com 304 triângulos e bounds finitos. |
+| AC-14 | OK | Malha Meshopt com 560 triângulos e bounds finitos. |
 | AC-15 | OK | Nenhuma marca registrada encontrada. |
 | AC-16 | OK | Todos os nós animáveis presentes. |
 | AC-17 | OK | Licença=CC0, auxiliar=False, pecasJson completo=True. |
 
-### `bancada-esd` (`sha256: 1202cb9bba3dca6a...`)
+### `cabo-forca-ac` (`sha256: df750fb08b8e9401...`)
 
 | Critério | Resultado | Detalhe |
 | :---: | :---: | :--- |
-| AC-01 | OK | GLB v2, tamanho declarado=9328 B, real=9328 B. |
+| AC-01 | OK | GLB v2, tamanho declarado=6924 B, real=6924 B. |
 | AC-04 | OK | extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]. |
-| AC-05 | OK | 132 triângulos (máx. 2000). |
-| AC-06 | OK | 9.1 KiB (máx. 1536 KiB). |
-| AC-07 | OK | 2 textura(s) WebP (512x512px). Limite=512px. |
-| AC-08 | OK | 2 material(is) (máx. 2). |
-| AC-09 | OK | Raiz='bancada-esd', pontos=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae'] (esperados=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae']). |
+| AC-05 | OK | 432 triângulos (máx. 3000). |
+| AC-06 | OK | 6.8 KiB (máx. 1536 KiB). |
+| AC-07 | OK | 1 textura(s) WebP (256x256px). Limite=256px. |
+| AC-08 | OK | 1 material(is) (máx. 1). |
+| AC-09 | OK | Raiz='cabo-forca-ac', pontos=['ponto_energia_ac', 'ponto_tomada'] (esperados=['ponto_energia_ac', 'ponto_tomada']). |
 | AC-10 | OK | Todos os pontos dentro de <= 0,5 mm e <= 1°. |
-| AC-11 | OK | Caixa=1200.00×801.00×700.00 mm (tol ±3%). |
+| AC-11 | OK | Caixa=238.00×52.35×91.11 mm (tol ±25%). |
 | AC-12 | OK | min.y = 0.000 mm (>= -1,0 mm). |
 | AC-13 | OK | Escala (1,1,1) e transformações finitas em todos os nós. |
-| AC-14 | OK | Malha Meshopt com 132 triângulos e bounds finitos. |
+| AC-14 | OK | Malha Meshopt com 432 triângulos e bounds finitos. |
+| AC-15 | OK | Nenhuma marca registrada encontrada. |
+| AC-16 | OK | Todos os nós animáveis presentes. |
+| AC-17 | OK | Licença=CC0, auxiliar=False, pecasJson completo=True. |
+
+### `bancada-esd` (`sha256: 926d4a3fff182f0b...`)
+
+| Critério | Resultado | Detalhe |
+| :---: | :---: | :--- |
+| AC-01 | OK | GLB v2, tamanho declarado=10800 B, real=10800 B. |
+| AC-04 | OK | extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]. |
+| AC-05 | OK | 180 triângulos (máx. 2000). |
+| AC-06 | OK | 10.5 KiB (máx. 1536 KiB). |
+| AC-07 | OK | 2 textura(s) WebP (512x512px). Limite=512px. |
+| AC-08 | OK | 2 material(is) (máx. 2). |
+| AC-09 | OK | Raiz='bancada-esd', pontos=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada'] (esperados=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada']). |
+| AC-10 | OK | Todos os pontos dentro de <= 0,5 mm e <= 1°. |
+| AC-11 | OK | Caixa=1200.00×826.00×700.00 mm (tol ±3%). |
+| AC-12 | OK | min.y = 0.000 mm (>= -1,0 mm). |
+| AC-13 | OK | Escala (1,1,1) e transformações finitas em todos os nós. |
+| AC-14 | OK | Malha Meshopt com 180 triângulos e bounds finitos. |
 | AC-15 | OK | Nenhuma marca registrada encontrada. |
 | AC-16 | OK | Todos os nós animáveis presentes. |
 | AC-17 | OK | Licença=CC0, auxiliar=False, pecasJson completo=True. |

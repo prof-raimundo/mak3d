@@ -203,7 +203,8 @@
       "tipo": "fonte",
       "modelo3d": "modelos/fonte/fonte-500w.glb",
       "pontosDeEncaixe": [
-        "ponto_fonte"
+        "ponto_fonte",
+        "ponto_energia_ac"
       ],
       "sensivelESD": false,
       "consumoW": 0,
@@ -287,7 +288,31 @@
         "interface": "HDMI"
       },
       "textoAlternativo": "Cabo preto com conectores HDMI achatados de ponteira dourada nas extremidades.",
-      "descricao": "Cabo HDMI que conecta a saída de vídeo da placa-mãe ao monitor virtual de bancada.",
+      "descricao": "Cabo HDMI roteado por trás do monitor que conecta a saída de vídeo da placa-mãe ao monitor virtual de bancada.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cabo-forca-ac",
+      "nome": "Cabo de Força AC (IEC C13 / NBR 14136)",
+      "tipo": "cabo",
+      "modelo3d": "modelos/cabos/cabo-forca-ac.glb",
+      "pontosDeEncaixe": [
+        "ponto_energia_ac",
+        "ponto_tomada"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0,
+      "atributos": {
+        "categoria": "energia_ac",
+        "interface": "IEC_C13_NBR14136"
+      },
+      "textoAlternativo": "Cabo de alimentação elétrica preto grosso com conector tripolar IEC C13 para a fonte ATX e plugue NBR 14136 de 3 pinos para a tomada da bancada.",
+      "descricao": "Cabo de força AC tripolar que interliga a entrada traseira IEC C14 da fonte ATX à tomada elétrica aterrada da bancada.",
       "licenca": {
         "tipo": "CC0",
         "autor": "Projeto VIRTUHAR3D",
@@ -305,15 +330,16 @@
         "ponto_gabinete",
         "ponto_fonte",
         "ponto_monitor",
-        "ponto_aterramento"
+        "ponto_aterramento",
+        "ponto_tomada"
       ],
       "sensivelESD": false,
       "consumoW": 0,
       "atributos": {
         "papel": "superficie_trabalho"
       },
-      "textoAlternativo": "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático e borne de aterramento no canto direito.",
-      "descricao": "Bancada isolada equipada com tapete dissipativo e ponto de aterramento para pulseira ESD.",
+      "textoAlternativo": "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático, borne de aterramento e régua de tomadas NBR 14136 na lateral direita.",
+      "descricao": "Bancada isolada equipada com tapete dissipativo, ponto de aterramento ESD e régua de tomadas elétrica 2P+T.",
       "licenca": {
         "tipo": "CC0",
         "autor": "Projeto VIRTUHAR3D",

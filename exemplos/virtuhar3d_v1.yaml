@@ -429,10 +429,14 @@ assets:
         posicaoM: [0.036, 0.022, 0.070]
         y: [0, 0, 1]
         z: [0, 1, 0]
+      - nome: ponto_energia_ac
+        posicaoM: [0.032, 0.044, -0.072]
+        y: [0, 0, -1]
+        z: [0, 1, 0]
     nosAnimaveis: ["chassi", "ventoinha", "interruptor"]
     pecasJson:
       nome: "Fonte ATX 500W 80 Plus"
-      pontosDeEncaixe: ["ponto_fonte"]
+      pontosDeEncaixe: ["ponto_fonte", "ponto_energia_ac"]
       sensivelESD: false
       consumoW: 0
       atributos:
@@ -538,9 +542,9 @@ assets:
     solido: true
     origem: "centro da ponteira HDMI do lado da placa-mãe (Y = 0)"
     caixaEsperadaM:
-      x: 0.292
-      y: 0.205
-      z: 0.252
+      x: 0.371
+      y: 0.180
+      z: 0.341
       tolerancia: 0.12
     pontos:
       - nome: ponto_hdmi_placa
@@ -562,10 +566,51 @@ assets:
         categoria: "video"
         interface: "HDMI"
       textoAlternativo: "Cabo preto com conectores HDMI achatados de ponteira dourada nas extremidades."
-      descricao: "Cabo HDMI que conecta a saída de vídeo da placa-mãe ao monitor virtual de bancada."
+      descricao: "Cabo HDMI roteado por trás do monitor que conecta a saída de vídeo da placa-mãe ao monitor virtual de bancada."
     medidasConferidas:
-      - item: "Plugue HDMI Tipo A (14 x 4,5 mm) e curva rígida ~0,40 m"
+      - item: "Plugue HDMI Tipo A (14 x 4,5 mm) e curva traseira ~0,55 m atrás do monitor"
         fonte: "HDMI Specification Type A / Guia §6.9 (D-03)"
+
+  - id: cabo-forca-ac
+    tipo: cabo
+    gerador: cabo_forca_ac
+    arquivo: modelos/cabos/cabo-forca-ac.glb
+    fase: MVP_LOTE_C
+    triangulosMax: 3000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "base do plugue NBR 14136 encaixado na tomada da bancada (Y = 0)"
+    caixaEsperadaM:
+      x: 0.238
+      y: 0.060
+      z: 0.098
+      tolerancia: 0.25
+    pontos:
+      - nome: ponto_tomada
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      # Delta exato entre bancada.ponto_tomada [0.520, 0.821, -0.032] e fonte.ponto_energia_ac [0.312, 0.844, -0.032]
+      - nome: ponto_energia_ac
+        posicaoM: [-0.208, 0.023, 0.0]
+        y: [0, 0, -1]
+        z: [0, 1, 0]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Cabo de Força AC (IEC C13 / NBR 14136)"
+      pontosDeEncaixe: ["ponto_energia_ac", "ponto_tomada"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        categoria: "energia_ac"
+        interface: "IEC_C13_NBR14136"
+      textoAlternativo: "Cabo de alimentação elétrica preto grosso com conector tripolar IEC C13 para a fonte ATX e plugue NBR 14136 de 3 pinos para a tomada da bancada."
+      descricao: "Cabo de força AC tripolar que interliga a entrada traseira IEC C14 da fonte ATX à tomada elétrica aterrada da bancada."
+    medidasConferidas:
+      - item: "Conector IEC 60320 C13 + plugue tripolar NBR 14136 10A 2P+T"
+        fonte: "IEC 60320 / ABNT NBR 14136"
 
   # =========================================================================
   # LOTE D — Bancada ESD, Monitor Virtual (tela), Pulseira ESD e Chave de Fenda
@@ -583,7 +628,7 @@ assets:
     origem: "centro da base dos pés da bancada (Y = 0)"
     caixaEsperadaM:
       x: 1.20
-      y: 0.80
+      y: 0.822
       z: 0.70
       tolerancia: 0.03
     pontos:
@@ -608,17 +653,21 @@ assets:
         posicaoM: [0.42, 0.801, 0.20]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      - nome: ponto_tomada
+        posicaoM: [0.520, 0.821, -0.032]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
     nosAnimaveis: []
     pecasJson:
       nome: "Bancada de Trabalho com Tapete Antiestático"
       pontosDeEncaixe:
-        ["ponto_placa_mae", "ponto_gabinete", "ponto_fonte", "ponto_monitor", "ponto_aterramento"]
+        ["ponto_placa_mae", "ponto_gabinete", "ponto_fonte", "ponto_monitor", "ponto_aterramento", "ponto_tomada"]
       sensivelESD: false
       consumoW: 0
       atributos:
         papel: "superficie_trabalho"
-      textoAlternativo: "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático e borne de aterramento no canto direito."
-      descricao: "Bancada isolada equipada com tapete dissipativo e ponto de aterramento para pulseira ESD."
+      textoAlternativo: "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático, borne de aterramento e régua de tomadas NBR 14136 na lateral direita."
+      descricao: "Bancada isolada equipada com tapete dissipativo, ponto de aterramento ESD e régua de tomadas elétrica 2P+T."
     medidasConferidas:
       - item: "Bancada 1,20 x 0,80 x 0,70 m com tapete ESD azul 0,96 x 0,54 m"
         fonte: "Guia de Produção VIRTUHAR3D §6.2"

@@ -214,25 +214,60 @@ def _construir_cabo_eps_8p(spec: AssetSpec) -> ResultadoConstrucaoAsset:
 
 def _construir_cabo_video_hdmi(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     """
-    Cabo de Vídeo HDMI (~0,40 m):
-    - Conectores trapezoidais/achatados com ponteira metálica dourada (RN-09)
-    - Extremidades `ponto_hdmi_placa = [0, 0, 0]` e `ponto_hdmi_monitor`
+    Cabo de Vídeo HDMI (~0,55 m) com roteamento traseiro limpo por trás do monitor:
+    - Plugue placa-mãe sai horizontalmente pelo painel I/O traseiro (-X) em `ponto_hdmi_placa = [0, 0, 0]`
+    - Percorre o corredor livre à esquerda e atrás do monitor (Z_mundo <= -0,320 m), sobe por trás da tela
+      e entra horizontalmente (+Z) na porta traseira `ponto_hdmi_monitor` sem cruzar a tela ou base.
     """
     p_dest = next(p for p in spec.pontos if p.nome == "ponto_hdmi_monitor").posicao_m
     gap = 0.00005
     partes: list[trimesh.Trimesh] = [
-        # Plugue metálico HDMI dourado + corpo plástico ergonômico na origem
-        caixa_uv((0.014, 0.005, 0.008), (0.0, 0.0025, 0.0), 0.04, 0.46, 0.54, 0.96),
-        caixa_uv((0.018, 0.010, 0.022), (0.0, 0.005 + gap + 0.005, 0.0), 0.54, 0.96, 0.04, 0.46),
-        # Plugue HDMI na extremidade do monitor
-        caixa_uv((0.014, 0.005, 0.008), (p_dest[0], p_dest[1] + 0.0025, p_dest[2]), 0.04, 0.46, 0.54, 0.96),
-        caixa_uv((0.018, 0.010, 0.022), (p_dest[0], p_dest[1] + 0.0101, p_dest[2]), 0.54, 0.96, 0.04, 0.46),
+        # Plugue HDMI lado placa-mãe orientado ao longo do eixo -X (base em Y = 0 para AC-12)
+        caixa_uv((0.008, 0.005, 0.014), (-0.004, 0.005, 0.0), 0.04, 0.46, 0.54, 0.96),
+        caixa_uv((0.022, 0.010, 0.018), (-0.008 - gap - 0.011, 0.005, 0.0), 0.54, 0.96, 0.04, 0.46),
+        # Plugue HDMI lado monitor orientado ao longo do eixo -Z (entrando pela traseira do monitor)
+        caixa_uv(
+            (0.014, 0.005, 0.008),
+            (p_dest[0], p_dest[1], p_dest[2] - 0.004),
+            0.04,
+            0.46,
+            0.54,
+            0.96,
+        ),
+        caixa_uv(
+            (0.018, 0.010, 0.022),
+            (p_dest[0], p_dest[1], p_dest[2] - 0.008 - gap - 0.011),
+            0.54,
+            0.96,
+            0.04,
+            0.46,
+        ),
     ]
-    p0 = np.array([0.0, 0.0155, 0.0])
-    p1 = np.array([-0.03, 0.080, -0.05])
-    p2 = np.array([p_dest[0] + 0.03, p_dest[1] + 0.085, p_dest[2] + 0.05])
-    p3 = np.array([p_dest[0], p_dest[1] + 0.0155, p_dest[2]])
-    curva = _curva_bezier_cubica(p0, p1, p2, p3, passos=16)
+
+    # Curva composta em 3 segmentos Bezier mantendo o cabo estritamente por trás da tela do monitor
+    z_corredor = min(p_dest[2] - 0.085, -0.315)
+    seg_a = _curva_bezier_cubica(
+        np.array([-0.030, 0.005, 0.0]),
+        np.array([-0.075, 0.005, -0.010]),
+        np.array([-0.085, 0.005, -0.220]),
+        np.array([-0.040, 0.006, z_corredor]),
+        passos=12,
+    )
+    seg_b = _curva_bezier_cubica(
+        np.array([-0.040, 0.006, z_corredor]),
+        np.array([0.060, 0.008, z_corredor - 0.015]),
+        np.array([p_dest[0] - 0.050, 0.040, z_corredor - 0.015]),
+        np.array([p_dest[0], p_dest[1] - 0.055, z_corredor]),
+        passos=12,
+    )
+    seg_c = _curva_bezier_cubica(
+        np.array([p_dest[0], p_dest[1] - 0.055, z_corredor]),
+        np.array([p_dest[0], p_dest[1] - 0.005, z_corredor + 0.010]),
+        np.array([p_dest[0], p_dest[1], p_dest[2] - 0.055]),
+        np.array([p_dest[0], p_dest[1], p_dest[2] - 0.030]),
+        passos=10,
+    )
+    curva = np.vstack([seg_a, seg_b[1:], seg_c[1:]])
     partes.append(tubo_curvo_uv(curva, 0.0038, 0.04, 0.46, 0.04, 0.46, secoes=8))
 
     malha = concatenar_com_uv(partes)
@@ -245,9 +280,68 @@ def _construir_cabo_video_hdmi(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     )
 
 
+def _construir_cabo_forca_ac(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Cabo de Força AC (NBR 14136 3 pinos <-> IEC C13 fêmea):
+    - Origem `ponto_tomada = [0, 0, 0]` na base do plugue NBR 14136 apoiado na tomada da bancada (Y = 0, AC-12)
+    - Extremidade `ponto_energia_ac` na entrada traseira IEC C14 (-Z) da fonte ATX 500W
+    """
+    p_psu = next(p for p in spec.pontos if p.nome == "ponto_energia_ac").posicao_m
+    gap = 0.00005
+    partes: list[trimesh.Trimesh] = [
+        # Plugue NBR 14136 3 pinos encaixado verticalmente na tomada da bancada (origem Y = 0)
+        caixa_uv((0.036, 0.026, 0.022), (0.0, 0.013, 0.0), 0.54, 0.96, 0.04, 0.46),
+        # Alívio de tensão superior do plugue NBR 14136
+        caixa_uv((0.014, 0.012, 0.014), (0.0, 0.026 + gap + 0.006, 0.0), 0.04, 0.46, 0.04, 0.46),
+        # Conector fêmea IEC C13 saindo para trás (-Z) da fonte ATX
+        caixa_uv((0.024, 0.017, 0.028), (p_psu[0], p_psu[1], p_psu[2] - 0.014), 0.54, 0.96, 0.04, 0.46),
+        # Alívio de tensão (strain relief) do C13
+        caixa_uv(
+            (0.014, 0.012, 0.012),
+            (p_psu[0], p_psu[1], p_psu[2] - 0.028 - gap - 0.006),
+            0.04,
+            0.46,
+            0.04,
+            0.46,
+        ),
+    ]
+    # 3 pinos metálicos NBR 14136 na base do plugue (Y >= 0 para AC-12)
+    for dx_p, dz_p in ((-0.009, 0.0), (0.0, -0.004), (0.009, 0.0)):
+        partes.append(
+            cilindro_uv(
+                radius=0.0020,
+                height=0.004,
+                centro=(dx_p, 0.002, dz_p),
+                u_min=0.04,
+                u_max=0.46,
+                v_gltf_topo=0.54,
+                v_gltf_base=0.96,
+                sections=8,
+            )
+        )
+
+    # Curva grossa de cabo AC saindo do plugue na tomada, contornando por trás da fonte até o conector C13
+    p0 = np.array([0.0, 0.038, 0.0])
+    p1 = np.array([0.0, 0.068, -0.075])
+    p2 = np.array([p_psu[0] + 0.020, p_psu[1] - 0.004, p_psu[2] - 0.105])
+    p3 = np.array([p_psu[0], p_psu[1], p_psu[2] - 0.040])
+    curva = _curva_bezier_cubica(p0, p1, p2, p3, passos=18)
+    partes.append(tubo_curvo_uv(curva, 0.0046, 0.04, 0.46, 0.04, 0.46, secoes=8))
+
+    malha = concatenar_com_uv(partes)
+    atlas, textos = gerar_atlas_cabo((16, 18, 22), (239, 68, 68), "AC 10A", spec.textura_max_px)
+    return ResultadoConstrucaoAsset(
+        malha=malha,
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="cabo_forca_ac_principal",
+    )
+
+
 GERADORES_LOTE_C = {
     "fonte_500w": _construir_fonte_500w,
     "cabo_atx_24p": _construir_cabo_atx_24p,
     "cabo_eps_8p": _construir_cabo_eps_8p,
     "cabo_video_hdmi": _construir_cabo_video_hdmi,
+    "cabo_forca_ac": _construir_cabo_forca_ac,
 }

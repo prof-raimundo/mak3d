@@ -25,11 +25,11 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
         cls.manifesto = carregar_manifesto(MANIFESTO_V1_PATH)
 
     def test_manifesto_v1_contem_25_ativos_e_24_pecas_catalogo(self) -> None:
-        self.assertEqual(len(self.manifesto.assets), 25)
+        self.assertEqual(len(self.manifesto.assets), 26)
         with tempfile.TemporaryDirectory() as tmp:
             payload = gerar_fragmento_pecas_json(self.manifesto, Path(tmp) / "pecas.json")
             self.assertEqual(payload["schemaVersion"], "1.0.0")
-            self.assertEqual(len(payload["pecas"]), 24)
+            self.assertEqual(len(payload["pecas"]), 25)
             for p in payload["pecas"]:
                 self.assertEqual(p["licenca"]["tipo"], "CC0")
                 self.assertIsInstance(p["consumoW"], int)
@@ -98,8 +98,10 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
 
         # D-21: ponto_f_panel_reset presente na placa-mãe
         self.assertIn("ponto_f_panel_reset", mobo)
-        # D-23: ponto_gabinete presente na bancada
+        # D-23: ponto_gabinete e ponto_tomada presentes na bancada
         self.assertIn("ponto_gabinete", bancada)
+        self.assertIn("ponto_tomada", bancada)
+        self.assertIn("ponto_energia_ac", fonte)
 
         # D-22: deltas exatos dos cabos MVP (<= 0,5 mm)
         p_mobo = bancada["ponto_placa_mae"]
@@ -110,11 +112,28 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
             ("cabo-atx-24p", "ponto_saida_24pinos", (p_fonte + fonte["ponto_saida_24pinos"]) - (p_mobo + mobo["ponto_24pinos"])),
             ("cabo-eps-8p", "ponto_saida_eps", (p_fonte + fonte["ponto_saida_eps"]) - (p_mobo + mobo["ponto_eps"])),
             ("cabo-video-hdmi", "ponto_hdmi_monitor", (p_mon + monitor["ponto_hdmi_monitor"]) - (p_mobo + mobo["ponto_hdmi_placa"])),
+            ("cabo-forca-ac", "ponto_energia_ac", (p_fonte + fonte["ponto_energia_ac"]) - bancada["ponto_tomada"]),
         ]
         for cabo_id, ponto_fim, delta_esperado in pares:
             pontos_cabo = {p.nome: np.array(p.posicao_m) for p in self.manifesto.obter_asset(cabo_id).pontos}
             erro_mm = float(np.linalg.norm(pontos_cabo[ponto_fim] - delta_esperado)) * 1000.0
             self.assertLessEqual(erro_mm, 0.5, f"{cabo_id}.{ponto_fim} desviou {erro_mm:.2f} mm")
+
+        # Verifica que nenhum vértice do cabo HDMI invade o volume da tela do monitor (Z > -0.235 para Y > 0.88)
+        spec_hdmi = self.manifesto.obter_asset("cabo-video-hdmi")
+        res_hdmi = construir_asset_manifesto(spec_hdmi)
+        verts_mundo = res_hdmi.malha.vertices + (p_mobo + mobo["ponto_hdmi_placa"])
+        invadindo_tela = verts_mundo[
+            (verts_mundo[:, 1] > 0.88)
+            & (verts_mundo[:, 0] > -0.36)
+            & (verts_mundo[:, 0] < 0.20)
+            & (verts_mundo[:, 2] > -0.234)
+        ]
+        self.assertEqual(
+            len(invadindo_tela),
+            0,
+            f"{len(invadindo_tela)} vértices do cabo HDMI invadiram o volume do monitor!",
+        )
 
     def test_v1_nos_animaveis_e_folga_espacadores(self) -> None:
         """Verifica nós animáveis V1 (AC-16) e folga exata de 6,5 mm dos espaçadores no gabinete."""

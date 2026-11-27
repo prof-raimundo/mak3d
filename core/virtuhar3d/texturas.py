@@ -310,9 +310,22 @@ def gerar_atlas_bancada_madeira(tamanho: int = 512) -> tuple[Image.Image, list[s
     for y in range(0, h_mad, 8):
         tom = 158 + (y * 7) % 24
         draw.line((0, y, tamanho, y), fill=(tom, int(tom * 0.76), int(tom * 0.50)), width=2)
-    # Faixa inferior: aço pintado cinza-chumbo para os pés da bancada
-    draw.rectangle((0, h_mad, tamanho, tamanho), fill=(52, 60, 70))
-    return img, []
+    # Faixa inferior: aço pintado (esquerda), espelho tomada NBR 14136 (centro-dir) e interruptor vermelho (dir)
+    x_tomada = int(tamanho * 0.50)
+    x_chave = int(tamanho * 0.78)
+    draw.rectangle((0, h_mad, x_tomada, tamanho), fill=(52, 60, 70))
+    draw.rectangle((x_tomada, h_mad, x_chave, tamanho), fill=(224, 230, 238))
+    draw.rectangle((x_tomada + 4, h_mad + 4, x_chave - 4, tamanho - 4), outline=(100, 116, 139), width=2)
+    # 3 orifícios padrão NBR 14136 (2P+T)
+    cy_tom = (h_mad + tamanho) // 2 + 6
+    cx_tom = (x_tomada + x_chave) // 2
+    for dx_p, dy_p in ((-18, 0), (0, -8), (18, 0)):
+        draw.ellipse((cx_tom + dx_p - 5, cy_tom + dy_p - 5, cx_tom + dx_p + 5, cy_tom + dy_p + 5), fill=(18, 22, 28))
+    rotulo_ac = "220V AC"
+    draw.text((x_tomada + 14, h_mad + 8), rotulo_ac, fill=(30, 41, 59))
+    draw.rectangle((x_chave, h_mad, tamanho, tamanho), fill=(215, 38, 38))
+    draw.rectangle((x_chave + 8, h_mad + 12, tamanho - 8, tamanho - 12), outline=(254, 202, 202), width=2)
+    return img, [rotulo_ac]
 
 
 def gerar_atlas_bancada_tapete(tamanho: int = 512) -> tuple[Image.Image, list[str]]:

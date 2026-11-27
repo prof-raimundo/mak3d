@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "manifesto": "exemplos/virtuhar3d_v1.yaml",
-  "totalAssets": 25,
-  "aprovados": 25,
+  "totalAssets": 26,
+  "aprovados": 26,
   "reprovados": 0,
   "todosAprovados": true,
   "assets": [
@@ -847,7 +847,7 @@
       "aprovado": true,
       "triangulos": 320,
       "triangulosMax": 5000,
-      "bytesGlb": 13360,
+      "bytesGlb": 13460,
       "bytesMax": 1572864,
       "texturaPx": [
         512,
@@ -857,6 +857,7 @@
       "materiais": 1,
       "materiaisMax": 1,
       "pontosEncontrados": [
+        "ponto_energia_ac",
         "ponto_fonte",
         "ponto_saida_24pinos",
         "ponto_saida_eps",
@@ -869,12 +870,12 @@
         0.148
       ],
       "minYM": 0.0,
-      "sha256": "ce017c81250f442470ad6eb98480fb2530fdf7a4e7cd65fce7e003336f08045d",
+      "sha256": "3da799b9f950ed071f68dd08fea856bb6efa4ae3d0a302076ab3c03113791645",
       "criterios": [
         {
           "codigo": "AC-01",
           "aprovado": true,
-          "detalhe": "GLB v2, tamanho declarado=13360 B, real=13360 B."
+          "detalhe": "GLB v2, tamanho declarado=13460 B, real=13460 B."
         },
         {
           "codigo": "AC-04",
@@ -889,7 +890,7 @@
         {
           "codigo": "AC-06",
           "aprovado": true,
-          "detalhe": "13.0 KiB (máx. 1536 KiB)."
+          "detalhe": "13.1 KiB (máx. 1536 KiB)."
         },
         {
           "codigo": "AC-07",
@@ -904,7 +905,7 @@
         {
           "codigo": "AC-09",
           "aprovado": true,
-          "detalhe": "Raiz='fonte-500w', pontos=['ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'] (esperados=['ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'])."
+          "detalhe": "Raiz='fonte-500w', pontos=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'] (esperados=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'])."
         },
         {
           "codigo": "AC-10",
@@ -1160,9 +1161,9 @@
       "id": "cabo-video-hdmi",
       "arquivo": "../virtuhar3d/public/modelos/cabos/cabo-video-hdmi.glb",
       "aprovado": true,
-      "triangulos": 304,
+      "triangulos": 560,
       "triangulosMax": 3000,
-      "bytesGlb": 5592,
+      "bytesGlb": 7504,
       "bytesMax": 1572864,
       "texturaPx": [
         256,
@@ -1176,17 +1177,17 @@
         "ponto_hdmi_placa"
       ],
       "caixaM": [
-        0.2905,
-        0.20487,
-        0.252
+        0.354451,
+        0.175,
+        0.338941
       ],
       "minYM": 0.0,
-      "sha256": "ef46b703f00d1bc12c0826af316e1f17f5d9e1aff90a2dc07ce2fea80e997a2e",
+      "sha256": "5c33d73049d92b27c1b26ae78a625fb76124d5bf6d27d25622a4a942fbb5f4b4",
       "criterios": [
         {
           "codigo": "AC-01",
           "aprovado": true,
-          "detalhe": "GLB v2, tamanho declarado=5592 B, real=5592 B."
+          "detalhe": "GLB v2, tamanho declarado=7504 B, real=7504 B."
         },
         {
           "codigo": "AC-04",
@@ -1196,12 +1197,12 @@
         {
           "codigo": "AC-05",
           "aprovado": true,
-          "detalhe": "304 triângulos (máx. 3000)."
+          "detalhe": "560 triângulos (máx. 3000)."
         },
         {
           "codigo": "AC-06",
           "aprovado": true,
-          "detalhe": "5.5 KiB (máx. 1536 KiB)."
+          "detalhe": "7.3 KiB (máx. 1536 KiB)."
         },
         {
           "codigo": "AC-07",
@@ -1226,7 +1227,7 @@
         {
           "codigo": "AC-11",
           "aprovado": true,
-          "detalhe": "Caixa=290.50×204.87×252.00 mm (tol ±12%)."
+          "detalhe": "Caixa=354.45×175.00×338.94 mm (tol ±12%)."
         },
         {
           "codigo": "AC-12",
@@ -1241,7 +1242,111 @@
         {
           "codigo": "AC-14",
           "aprovado": true,
-          "detalhe": "Malha Meshopt com 304 triângulos e bounds finitos."
+          "detalhe": "Malha Meshopt com 560 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, auxiliar=False, pecasJson completo=True."
+        }
+      ]
+    },
+    {
+      "id": "cabo-forca-ac",
+      "arquivo": "../virtuhar3d/public/modelos/cabos/cabo-forca-ac.glb",
+      "aprovado": true,
+      "triangulos": 432,
+      "triangulosMax": 3000,
+      "bytesGlb": 6924,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        256,
+        256
+      ],
+      "texturaMaxPx": 256,
+      "materiais": 1,
+      "materiaisMax": 1,
+      "pontosEncontrados": [
+        "ponto_energia_ac",
+        "ponto_tomada"
+      ],
+      "caixaM": [
+        0.238,
+        0.052347,
+        0.091113
+      ],
+      "minYM": 0.0,
+      "sha256": "df750fb08b8e9401616a24888a17bef4c55093afa7c75f036b16d0d2c18bca91",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=6924 B, real=6924 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "432 triângulos (máx. 3000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "6.8 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "1 textura(s) WebP (256x256px). Limite=256px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "1 material(is) (máx. 1)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='cabo-forca-ac', pontos=['ponto_energia_ac', 'ponto_tomada'] (esperados=['ponto_energia_ac', 'ponto_tomada'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=238.00×52.35×91.11 mm (tol ±25%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 432 triângulos e bounds finitos."
         },
         {
           "codigo": "AC-15",
@@ -1264,9 +1369,9 @@
       "id": "bancada-esd",
       "arquivo": "../virtuhar3d/public/modelos/bancada/bancada-esd.glb",
       "aprovado": true,
-      "triangulos": 132,
+      "triangulos": 180,
       "triangulosMax": 2000,
-      "bytesGlb": 9328,
+      "bytesGlb": 10800,
       "bytesMax": 1572864,
       "texturaPx": [
         512,
@@ -1280,20 +1385,21 @@
         "ponto_fonte",
         "ponto_gabinete",
         "ponto_monitor",
-        "ponto_placa_mae"
+        "ponto_placa_mae",
+        "ponto_tomada"
       ],
       "caixaM": [
         1.2,
-        0.801,
+        0.826,
         0.7
       ],
       "minYM": 0.0,
-      "sha256": "1202cb9bba3dca6ae70a1412f470ddf5623bcb484ccfececa7e302347c0bb3c2",
+      "sha256": "926d4a3fff182f0b45518def272538edc61ee7de745bf823ef7551e1330d2581",
       "criterios": [
         {
           "codigo": "AC-01",
           "aprovado": true,
-          "detalhe": "GLB v2, tamanho declarado=9328 B, real=9328 B."
+          "detalhe": "GLB v2, tamanho declarado=10800 B, real=10800 B."
         },
         {
           "codigo": "AC-04",
@@ -1303,12 +1409,12 @@
         {
           "codigo": "AC-05",
           "aprovado": true,
-          "detalhe": "132 triângulos (máx. 2000)."
+          "detalhe": "180 triângulos (máx. 2000)."
         },
         {
           "codigo": "AC-06",
           "aprovado": true,
-          "detalhe": "9.1 KiB (máx. 1536 KiB)."
+          "detalhe": "10.5 KiB (máx. 1536 KiB)."
         },
         {
           "codigo": "AC-07",
@@ -1323,7 +1429,7 @@
         {
           "codigo": "AC-09",
           "aprovado": true,
-          "detalhe": "Raiz='bancada-esd', pontos=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae'] (esperados=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae'])."
+          "detalhe": "Raiz='bancada-esd', pontos=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada'] (esperados=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada'])."
         },
         {
           "codigo": "AC-10",
@@ -1333,7 +1439,7 @@
         {
           "codigo": "AC-11",
           "aprovado": true,
-          "detalhe": "Caixa=1200.00×801.00×700.00 mm (tol ±3%)."
+          "detalhe": "Caixa=1200.00×826.00×700.00 mm (tol ±3%)."
         },
         {
           "codigo": "AC-12",
@@ -1348,7 +1454,7 @@
         {
           "codigo": "AC-14",
           "aprovado": true,
-          "detalhe": "Malha Meshopt com 132 triângulos e bounds finitos."
+          "detalhe": "Malha Meshopt com 180 triângulos e bounds finitos."
         },
         {
           "codigo": "AC-15",

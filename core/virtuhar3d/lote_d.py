@@ -32,7 +32,8 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     gap = 0.0001
     h_tampo = 0.032
     h_tapete = 0.003
-    h_pes = cx.y - h_tampo - h_tapete - gap * 2  # ~0.7648 m
+    y_topo_esd = 0.800
+    h_pes = y_topo_esd - h_tampo - h_tapete - gap * 2  # ~0.7648 m
 
     # Sub-malha 0: tampo de madeira + 4 pés metálicos + travessas (`bancada_madeira`)
     partes_mesa: list[trimesh.Trimesh] = [
@@ -54,7 +55,7 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
                     (0.045, h_pes, 0.045),
                     (sx * (cx.x / 2.0 - 0.055), h_pes / 2.0, sz * (cx.z / 2.0 - 0.055)),
                     0.04,
-                    0.96,
+                    0.46,
                     0.75,
                     0.97,
                 )
@@ -65,15 +66,55 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
             (cx.x - 0.16, 0.036, 0.024),
             (0.0, 0.24, -cx.z / 2.0 + 0.055),
             0.04,
-            0.96,
+            0.46,
             0.75,
             0.97,
+        )
+    )
+    # Régua/caixa de tomadas técnica NBR 14136 na borda direita do tampo (2 tomadas + chave liga/desliga)
+    y_tampo_topo = h_pes + gap + h_tampo
+    h_regua = 0.024
+    partes_mesa.append(
+        caixa_uv(
+            (0.068, h_regua, 0.120),
+            (0.520, y_tampo_topo + gap + h_regua / 2.0, -0.020),
+            0.04,
+            0.46,
+            0.75,
+            0.97,
+        )
+    )
+    # Dois módulos de tomada NBR 14136 (principal em Z=-0.032 alinhado a ponto_tomada, auxiliar em Z=+0.008)
+    for tz in (-0.032, 0.008):
+        partes_mesa.append(
+            caixa_uv(
+                (0.044, 0.002, 0.032),
+                (0.520, y_tampo_topo + h_regua + 0.0012, tz),
+                0.52,
+                0.76,
+                0.74,
+                0.98,
+                eixo_u=0,
+                eixo_v=2,
+            )
+        )
+    # Chave luminosa vermelha da régua de tomadas
+    partes_mesa.append(
+        caixa_uv(
+            (0.018, 0.005, 0.014),
+            (0.520, y_tampo_topo + h_regua + 0.0026, 0.030),
+            0.80,
+            0.96,
+            0.74,
+            0.98,
+            eixo_u=0,
+            eixo_v=2,
         )
     )
     malha_mesa = concatenar_com_uv(partes_mesa)
 
     # Sub-malha 1: tapete antiestático azul ESD + borne metálico de aterramento (`bancada_tapete`)
-    y_tapete_centro = cx.y - h_tapete / 2.0
+    y_tapete_centro = y_topo_esd - h_tapete / 2.0
     partes_tapete: list[trimesh.Trimesh] = [
         caixa_uv(
             (0.96, h_tapete, 0.54),
@@ -91,7 +132,7 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
         cilindro_uv(
             radius=0.009,
             height=0.004,
-            centro=(p_terra[0], cx.y - h_tapete + 0.002, p_terra[2]),
+            centro=(p_terra[0], y_topo_esd - h_tapete + 0.002, p_terra[2]),
             u_min=0.04,
             u_max=0.20,
             v_gltf_topo=0.04,
