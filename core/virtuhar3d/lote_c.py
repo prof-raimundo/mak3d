@@ -16,13 +16,18 @@ from core.virtuhar3d.pecas_mvp import (
 from core.virtuhar3d.texturas import gerar_atlas_cabo, gerar_atlas_fonte
 
 
-def _construir_fonte_500w(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+def _construir_fonte_atx(
+    spec: AssetSpec,
+    potencia_w: int,
+    tipo_tensao: str,
+) -> ResultadoConstrucaoAsset:
     """
-    Fonte ATX 500W (150 × 86 × 140 mm, origem no centro da face inferior Y = 0):
-    - 3 nós nomeados (`AC-16`, `D-10`):
-      1. `chassi`: gabinete metálico + etiqueta genérica 500W + tomada IEC + grade superior + 4 saídas modulares
+    Fonte ATX (150 × 86 × 140 mm, origem no centro da face inferior Y = 0):
+    - Nós nomeados (`AC-16`, `D-10`):
+      1. `chassi`: gabinete metálico + etiquetas técnicas nas laterais + tomada IEC C14 + grade + saídas modulares
       2. `ventoinha`: pivô em `(0, 0.076, 0)` com giro livre em Y
       3. `interruptor`: pivô em `(-0.045, 0.056, -0.071)` na traseira `-Z` com giro em X (I / O)
+      4. `seletor_tensao` (somente fontes com chave manual 115V/230V): pivô em `(-0.012, 0.026, -0.071)`
     """
     cx = spec.caixa_esperada_m
     gap = 0.00006
@@ -42,19 +47,20 @@ def _construir_fonte_500w(spec: AssetSpec) -> ResultadoConstrucaoAsset:
             eixo_v=2,
         )
     )
-    # Etiqueta técnica genérica 500W na lateral +X (Q2)
-    partes_chassi.append(
-        caixa_uv(
-            (0.0008, 0.058, 0.112),
-            (cx.x / 2.0 + 0.0005, 0.043, 0.0),
-            0.52,
-            0.98,
-            0.02,
-            0.48,
-            eixo_u=2,
-            eixo_v=1,
+    # Etiqueta técnica genérica nas duas laterais (+X e -X) para legibilidade na bancada e no gabinete (Q2)
+    for sx in (1.0, -1.0):
+        partes_chassi.append(
+            caixa_uv(
+                (0.0008, 0.058, 0.112),
+                (sx * (cx.x / 2.0 + 0.0005), 0.043, 0.0),
+                0.52,
+                0.98,
+                0.02,
+                0.48,
+                eixo_u=2,
+                eixo_v=1,
+            )
         )
-    )
     # Aro superior da grade da ventoinha (atinge Y = 0.086 m)
     y_topo = h_corpo + gap + 0.0029
     for dx, dz, ex, ez in (
@@ -77,7 +83,7 @@ def _construir_fonte_500w(spec: AssetSpec) -> ResultadoConstrucaoAsset:
         caixa_uv((0.028, 0.020, 0.004), (0.032, 0.044, -cx.z / 2.0 - 0.002), 0.03, 0.47, 0.53, 0.97)
     )
 
-    # 4 portas modulares na face frontal +Z alinhadas aos `ponto_saida_*`
+    # Portas modulares na face frontal +Z alinhadas aos `ponto_saida_*`
     pontos_map = {p.nome: p.posicao_m for p in spec.pontos}
     dims_portas = {
         "ponto_saida_24pinos": (0.038, 0.014),
@@ -121,17 +127,45 @@ def _construir_fonte_500w(spec: AssetSpec) -> ResultadoConstrucaoAsset:
         eixo_v=1,
     )
 
-    atlas, textos = gerar_atlas_fonte(500, tamanho=spec.textura_max_px)
+    submalhas: list[SubMalhaExport] = [
+        SubMalhaExport("chassi", malha_chassi, pivo_m=(0.0, 0.0, 0.0)),
+        SubMalhaExport("ventoinha", malha_ventoinha, pivo_m=(0.0, 0.076, 0.0)),
+        SubMalhaExport("interruptor", malha_interruptor, pivo_m=(-0.045, 0.056, -0.071)),
+    ]
+
+    if tipo_tensao == "manual":
+        # Chave seletora vermelha 115V/230V na traseira (-Z)
+        malha_seletor = caixa_uv(
+            (0.022, 0.011, 0.005),
+            (0.0, 0.0, 0.0),
+            0.54,
+            0.96,
+            0.54,
+            0.96,
+            eixo_u=0,
+            eixo_v=1,
+        )
+        submalhas.append(SubMalhaExport("seletor_tensao", malha_seletor, pivo_m=(-0.012, 0.026, -0.071)))
+
+    atlas, textos = gerar_atlas_fonte(potencia_w, tamanho=spec.textura_max_px, tipo_tensao=tipo_tensao)
     return ResultadoConstrucaoAsset(
-        malha=[
-            SubMalhaExport("chassi", malha_chassi, pivo_m=(0.0, 0.0, 0.0)),
-            SubMalhaExport("ventoinha", malha_ventoinha, pivo_m=(0.0, 0.076, 0.0)),
-            SubMalhaExport("interruptor", malha_interruptor, pivo_m=(-0.045, 0.056, -0.071)),
-        ],
+        malha=submalhas,
         textura_atlas=atlas,
         textos_serigrafia=textos,
-        material_nome="fonte_500w_principal",
+        material_nome=f"{spec.id.replace('-', '_')}_principal",
     )
+
+
+def _construir_fonte_250w_chave(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    return _construir_fonte_atx(spec, potencia_w=250, tipo_tensao="manual")
+
+
+def _construir_fonte_500w(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    return _construir_fonte_atx(spec, potencia_w=500, tipo_tensao="manual")
+
+
+def _construir_fonte_750w_bivolt(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    return _construir_fonte_atx(spec, potencia_w=750, tipo_tensao="automatica")
 
 
 def _curva_bezier_cubica(p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.ndarray, passos: int = 12) -> np.ndarray:
@@ -338,10 +372,59 @@ def _construir_cabo_forca_ac(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     )
 
 
+def _construir_cabo_forca_nema(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Cabo de Força AC — Padrão NEMA 5-15 (2 lâminas chatas paralelas + pino terra redondo <-> IEC C13):
+    - Origem `ponto_tomada_nema_115 = [0, 0, 0]` na base do plugue NEMA apoiado na tomada (Y = 0, AC-12)
+    - Extremidade `ponto_energia_ac` na entrada traseira IEC C14 (-Z) da fonte ATX
+    """
+    p_psu = next(p for p in spec.pontos if p.nome == "ponto_energia_ac").posicao_m
+    gap = 0.00005
+    partes: list[trimesh.Trimesh] = [
+        # Plugue NEMA 5-15 com corpo cilíndrico/chanfrado (distinto do NBR 14136)
+        caixa_uv((0.032, 0.028, 0.028), (0.0, 0.014, 0.0), 0.54, 0.96, 0.04, 0.46),
+        # Alívio de tensão superior NEMA
+        caixa_uv((0.014, 0.012, 0.014), (0.0, 0.028 + gap + 0.006, 0.0), 0.04, 0.46, 0.04, 0.46),
+        # 2 lâminas chatas paralelas NEMA + 1 pino terra redondo (Y >= 0 para AC-12)
+        caixa_uv((0.0018, 0.004, 0.007), (-0.0065, 0.002, -0.003), 0.04, 0.46, 0.54, 0.96),
+        caixa_uv((0.0018, 0.004, 0.007), (0.0065, 0.002, -0.003), 0.04, 0.46, 0.54, 0.96),
+        cilindro_uv(0.0020, 0.004, (0.0, 0.002, 0.006), 0.04, 0.46, 0.54, 0.96, sections=8),
+        # Conector fêmea IEC C13 saindo para trás (-Z) da fonte ATX
+        caixa_uv((0.024, 0.017, 0.028), (p_psu[0], p_psu[1], p_psu[2] - 0.014), 0.54, 0.96, 0.04, 0.46),
+        caixa_uv(
+            (0.014, 0.012, 0.012),
+            (p_psu[0], p_psu[1], p_psu[2] - 0.028 - gap - 0.006),
+            0.04,
+            0.46,
+            0.04,
+            0.46,
+        ),
+    ]
+
+    p0 = np.array([0.0, 0.040, 0.0])
+    p1 = np.array([0.0, 0.068, -0.095])
+    p2 = np.array([p_psu[0] + 0.020, p_psu[1] - 0.004, p_psu[2] - 0.110])
+    p3 = np.array([p_psu[0], p_psu[1], p_psu[2] - 0.040])
+    curva = _curva_bezier_cubica(p0, p1, p2, p3, passos=18)
+    partes.append(tubo_curvo_uv(curva, 0.0046, 0.04, 0.46, 0.04, 0.46, secoes=8))
+
+    malha = concatenar_com_uv(partes)
+    atlas, textos = gerar_atlas_cabo((20, 26, 36), (14, 165, 233), "NEMA 15A", spec.textura_max_px)
+    return ResultadoConstrucaoAsset(
+        malha=malha,
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="cabo_forca_nema_principal",
+    )
+
+
 GERADORES_LOTE_C = {
+    "fonte_250w_chave": _construir_fonte_250w_chave,
     "fonte_500w": _construir_fonte_500w,
+    "fonte_750w_bivolt": _construir_fonte_750w_bivolt,
     "cabo_atx_24p": _construir_cabo_atx_24p,
     "cabo_eps_8p": _construir_cabo_eps_8p,
     "cabo_video_hdmi": _construir_cabo_video_hdmi,
     "cabo_forca_ac": _construir_cabo_forca_ac,
+    "cabo_forca_nema": _construir_cabo_forca_nema,
 }

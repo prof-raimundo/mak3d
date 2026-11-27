@@ -35,7 +35,7 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     y_topo_esd = 0.800
     h_pes = y_topo_esd - h_tampo - h_tapete - gap * 2  # ~0.7648 m
 
-    # Sub-malha 0: tampo de madeira + 4 pés metálicos + travessas (`bancada_madeira`)
+    # Sub-malha 0: tampo de madeira + 4 pés metálicos + travessas + régua de 4 tomadas (`bancada_madeira`)
     partes_mesa: list[trimesh.Trimesh] = [
         caixa_uv(
             (cx.x, h_tampo, cx.z),
@@ -43,7 +43,7 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
             0.02,
             0.98,
             0.02,
-            0.68,
+            0.54,
             eixo_u=0,
             eixo_v=2,
         )
@@ -54,10 +54,10 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
                 caixa_uv(
                     (0.045, h_pes, 0.045),
                     (sx * (cx.x / 2.0 - 0.055), h_pes / 2.0, sz * (cx.z / 2.0 - 0.055)),
-                    0.04,
-                    0.46,
-                    0.75,
-                    0.97,
+                    0.02,
+                    0.18,
+                    0.60,
+                    0.96,
                 )
             )
     # Travessa traseira estrutural
@@ -65,52 +65,45 @@ def _construir_bancada_esd(spec: AssetSpec) -> ResultadoConstrucaoAsset:
         caixa_uv(
             (cx.x - 0.16, 0.036, 0.024),
             (0.0, 0.24, -cx.z / 2.0 + 0.055),
-            0.04,
-            0.46,
-            0.75,
-            0.97,
+            0.02,
+            0.18,
+            0.60,
+            0.96,
         )
     )
-    # Régua/caixa de tomadas técnica NBR 14136 na borda direita do tampo (2 tomadas + chave liga/desliga)
+    # Régua técnica de 4 tomadas na borda direita do tampo (2 NBR 14136 + 2 NEMA 5-15 em 115V e 230V)
     y_tampo_topo = h_pes + gap + h_tampo
     h_regua = 0.024
     partes_mesa.append(
         caixa_uv(
-            (0.068, h_regua, 0.120),
-            (0.520, y_tampo_topo + gap + h_regua / 2.0, -0.020),
-            0.04,
-            0.46,
-            0.75,
-            0.97,
+            (0.068, h_regua, 0.290),
+            (0.520, y_tampo_topo + gap + h_regua / 2.0, 0.0),
+            0.02,
+            0.18,
+            0.60,
+            0.96,
         )
     )
-    # Dois módulos de tomada NBR 14136 (principal em Z=-0.032 alinhado a ponto_tomada, auxiliar em Z=+0.008)
-    for tz in (-0.032, 0.008):
+    # 4 módulos de tomada com etiquetas individuais de padrão e tensão
+    modulos_tomada = (
+        (-0.105, 0.21, 0.39),  # ponto_tomada_nbr_115
+        (-0.035, 0.41, 0.59),  # ponto_tomada_nbr_230
+        (0.035, 0.61, 0.79),   # ponto_tomada_nema_115
+        (0.105, 0.81, 0.99),   # ponto_tomada_nema_230
+    )
+    for tz, u0, u1 in modulos_tomada:
         partes_mesa.append(
             caixa_uv(
-                (0.044, 0.002, 0.032),
-                (0.520, y_tampo_topo + h_regua + 0.0012, tz),
-                0.52,
-                0.76,
-                0.74,
+                (0.054, 0.0025, 0.058),
+                (0.520, y_tampo_topo + h_regua + 0.0014, tz),
+                u0,
+                u1,
+                0.58,
                 0.98,
                 eixo_u=0,
                 eixo_v=2,
             )
         )
-    # Chave luminosa vermelha da régua de tomadas
-    partes_mesa.append(
-        caixa_uv(
-            (0.018, 0.005, 0.014),
-            (0.520, y_tampo_topo + h_regua + 0.0026, 0.030),
-            0.80,
-            0.96,
-            0.74,
-            0.98,
-            eixo_u=0,
-            eixo_v=2,
-        )
-    )
     malha_mesa = concatenar_com_uv(partes_mesa)
 
     # Sub-malha 1: tapete antiestático azul ESD + borne metálico de aterramento (`bancada_tapete`)

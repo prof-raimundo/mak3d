@@ -25,11 +25,11 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
         cls.manifesto = carregar_manifesto(MANIFESTO_V1_PATH)
 
     def test_manifesto_v1_contem_25_ativos_e_24_pecas_catalogo(self) -> None:
-        self.assertEqual(len(self.manifesto.assets), 26)
+        self.assertEqual(len(self.manifesto.assets), 29)
         with tempfile.TemporaryDirectory() as tmp:
             payload = gerar_fragmento_pecas_json(self.manifesto, Path(tmp) / "pecas.json")
             self.assertEqual(payload["schemaVersion"], "1.0.0")
-            self.assertEqual(len(payload["pecas"]), 25)
+            self.assertEqual(len(payload["pecas"]), 28)
             for p in payload["pecas"]:
                 self.assertEqual(p["licenca"]["tipo"], "CC0")
                 self.assertIsInstance(p["consumoW"], int)
@@ -98,9 +98,15 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
 
         # D-21: ponto_f_panel_reset presente na placa-mãe
         self.assertIn("ponto_f_panel_reset", mobo)
-        # D-23: ponto_gabinete e ponto_tomada presentes na bancada
+        # D-23: ponto_gabinete e 4 tomadas (NBR/NEMA 115V/230V) presentes na bancada
         self.assertIn("ponto_gabinete", bancada)
-        self.assertIn("ponto_tomada", bancada)
+        for tom in (
+            "ponto_tomada_nbr_115",
+            "ponto_tomada_nbr_230",
+            "ponto_tomada_nema_115",
+            "ponto_tomada_nema_230",
+        ):
+            self.assertIn(tom, bancada)
         self.assertIn("ponto_energia_ac", fonte)
 
         # D-22: deltas exatos dos cabos MVP (<= 0,5 mm)
@@ -112,7 +118,8 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
             ("cabo-atx-24p", "ponto_saida_24pinos", (p_fonte + fonte["ponto_saida_24pinos"]) - (p_mobo + mobo["ponto_24pinos"])),
             ("cabo-eps-8p", "ponto_saida_eps", (p_fonte + fonte["ponto_saida_eps"]) - (p_mobo + mobo["ponto_eps"])),
             ("cabo-video-hdmi", "ponto_hdmi_monitor", (p_mon + monitor["ponto_hdmi_monitor"]) - (p_mobo + mobo["ponto_hdmi_placa"])),
-            ("cabo-forca-ac", "ponto_energia_ac", (p_fonte + fonte["ponto_energia_ac"]) - bancada["ponto_tomada"]),
+            ("cabo-forca-ac", "ponto_energia_ac", (p_fonte + fonte["ponto_energia_ac"]) - bancada["ponto_tomada_nbr_230"]),
+            ("cabo-forca-nema", "ponto_energia_ac", (p_fonte + fonte["ponto_energia_ac"]) - bancada["ponto_tomada_nema_115"]),
         ]
         for cabo_id, ponto_fim, delta_esperado in pares:
             pontos_cabo = {p.nome: np.array(p.posicao_m) for p in self.manifesto.obter_asset(cabo_id).pontos}

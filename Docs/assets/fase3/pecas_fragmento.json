@@ -199,7 +199,7 @@
     },
     {
       "id": "fonte-500w",
-      "nome": "Fonte ATX 500W 80 Plus",
+      "nome": "Fonte ATX 500W (Chave Seletora 115V/230V)",
       "tipo": "fonte",
       "modelo3d": "modelos/fonte/fonte-500w.glb",
       "pontosDeEncaixe": [
@@ -215,10 +215,73 @@
           "EPS_8P",
           "PCIE_6P",
           "SATA"
-        ]
+        ],
+        "tipoTensao": "manual",
+        "tensaoPadraoV": 115
       },
-      "textoAlternativo": "Caixa metálica preta de fonte ATX 500W com grade de ventilação, etiqueta técnica genérica e chave seletora traseira I/O.",
-      "descricao": "Fonte de alimentação chaveada ATX de 500 W reais com chave liga/desliga traseira.",
+      "textoAlternativo": "Caixa metálica preta de fonte ATX 500W com grade de ventilação, etiqueta técnica, chave I/O e chave seletora manual de tensão 115V/230V.",
+      "descricao": "Fonte de alimentação chaveada ATX de 500 W reais com chave seletora manual 115V/230V — confira a tensão da tomada antes de ligar.",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "fonte-250w-chave",
+      "nome": "Fonte ATX 250W (Chave Seletora 115V/230V · Sem PCIe)",
+      "tipo": "fonte",
+      "modelo3d": "modelos/fonte/fonte-250w-chave.glb",
+      "pontosDeEncaixe": [
+        "ponto_fonte",
+        "ponto_energia_ac"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0,
+      "atributos": {
+        "potenciaW": 250,
+        "conectores": [
+          "ATX_24P",
+          "EPS_8P",
+          "SATA"
+        ],
+        "tipoTensao": "manual",
+        "tensaoPadraoV": 115
+      },
+      "textoAlternativo": "Caixa metálica cinza de fonte ATX básica 250W sem conector PCIe de vídeo e com chave seletora manual 115V/230V.",
+      "descricao": "Fonte ATX básica de 250 W com chave seletora manual 115V/230V e sem cabo PCIe auxiliar — suficiente para kits simples de escritório, insuficiente para GPUs dedicadas (RN-05/RN-06).",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "fonte-750w-bivolt",
+      "nome": "Fonte ATX 750W 80+ Gold (Automática Full-Range 100-240V)",
+      "tipo": "fonte",
+      "modelo3d": "modelos/fonte/fonte-750w-bivolt.glb",
+      "pontosDeEncaixe": [
+        "ponto_fonte",
+        "ponto_energia_ac"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0,
+      "atributos": {
+        "potenciaW": 750,
+        "conectores": [
+          "ATX_24P",
+          "EPS_8P",
+          "PCIE_6P",
+          "PCIE_8P",
+          "SATA"
+        ],
+        "tipoTensao": "automatica"
+      },
+      "textoAlternativo": "Caixa metálica preta e dourada de fonte ATX 750W com PFC ativo e seleção automática de tensão 100-240V.",
+      "descricao": "Fonte ATX 750 W com PFC Ativo Full-Range (seleção automática 100–240V), dispensando chave seletora manual e operando com segurança tanto em 115V quanto em 230V.",
       "licenca": {
         "tipo": "CC0",
         "autor": "Projeto VIRTUHAR3D",
@@ -298,21 +361,47 @@
     },
     {
       "id": "cabo-forca-ac",
-      "nome": "Cabo de Força AC (IEC C13 / NBR 14136)",
+      "nome": "Cabo de Força AC — Padrão NBR 14136 (IEC C13)",
       "tipo": "cabo",
       "modelo3d": "modelos/cabos/cabo-forca-ac.glb",
       "pontosDeEncaixe": [
-        "ponto_energia_ac",
-        "ponto_tomada"
+        "ponto_tomada_nbr_115",
+        "ponto_tomada_nbr_230"
       ],
       "sensivelESD": false,
       "consumoW": 0,
       "atributos": {
         "categoria": "energia_ac",
-        "interface": "IEC_C13_NBR14136"
+        "interface": "IEC_C13_NBR14136",
+        "padraoTomada": "NBR14136"
       },
-      "textoAlternativo": "Cabo de alimentação elétrica preto grosso com conector tripolar IEC C13 para a fonte ATX e plugue NBR 14136 de 3 pinos para a tomada da bancada.",
-      "descricao": "Cabo de força AC tripolar que interliga a entrada traseira IEC C14 da fonte ATX à tomada elétrica aterrada da bancada.",
+      "textoAlternativo": "Cabo de alimentação elétrica preto grosso com conector tripolar IEC C13 para a fonte ATX e plugue NBR 14136 de 3 pinos redondos.",
+      "descricao": "Cabo de força AC padrão brasileiro NBR 14136 (3 pinos redondos 2P+T) compatível apenas com tomadas NBR 14136 (115V ou 230V).",
+      "licenca": {
+        "tipo": "CC0",
+        "autor": "Projeto VIRTUHAR3D",
+        "origem": "Geração procedural com mak3d Studio 3.5.0",
+        "url": "https://github.com/prof-raimundo/virtuhar3d"
+      }
+    },
+    {
+      "id": "cabo-forca-nema",
+      "nome": "Cabo de Força AC — Padrão NEMA 5-15 (IEC C13)",
+      "tipo": "cabo",
+      "modelo3d": "modelos/cabos/cabo-forca-nema.glb",
+      "pontosDeEncaixe": [
+        "ponto_tomada_nema_115",
+        "ponto_tomada_nema_230"
+      ],
+      "sensivelESD": false,
+      "consumoW": 0,
+      "atributos": {
+        "categoria": "energia_ac",
+        "interface": "IEC_C13_NEMA",
+        "padraoTomada": "NEMA"
+      },
+      "textoAlternativo": "Cabo de alimentação elétrica preto com conector IEC C13 para a fonte ATX e plugue NEMA 5-15 com duas lâminas chatas paralelas e pino terra redondo.",
+      "descricao": "Cabo de força AC padrão NEMA 5-15 (2 lâminas chatas + terra redondo) compatível apenas com tomadas NEMA (115V ou 230V).",
       "licenca": {
         "tipo": "CC0",
         "autor": "Projeto VIRTUHAR3D",
@@ -331,15 +420,18 @@
         "ponto_fonte",
         "ponto_monitor",
         "ponto_aterramento",
-        "ponto_tomada"
+        "ponto_tomada_nbr_115",
+        "ponto_tomada_nbr_230",
+        "ponto_tomada_nema_115",
+        "ponto_tomada_nema_230"
       ],
       "sensivelESD": false,
       "consumoW": 0,
       "atributos": {
         "papel": "superficie_trabalho"
       },
-      "textoAlternativo": "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático, borne de aterramento e régua de tomadas NBR 14136 na lateral direita.",
-      "descricao": "Bancada isolada equipada com tapete dissipativo, ponto de aterramento ESD e régua de tomadas elétrica 2P+T.",
+      "textoAlternativo": "Mesa de laboratório com tampo de madeira, tapete azul antiestático, borne de aterramento e régua elétrica com 4 tomadas etiquetadas (NBR 115V, NBR 230V, NEMA 115V e NEMA 230V).",
+      "descricao": "Bancada isolada equipada com tapete dissipativo, ponto de aterramento ESD e régua de 4 tomadas (2 NBR 14136 e 2 NEMA 5-15 em 115V e 230V).",
       "licenca": {
         "tipo": "CC0",
         "autor": "Projeto VIRTUHAR3D",

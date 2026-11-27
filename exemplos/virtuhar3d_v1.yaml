@@ -433,19 +433,132 @@ assets:
         posicaoM: [0.032, 0.044, -0.072]
         y: [0, 0, -1]
         z: [0, 1, 0]
-    nosAnimaveis: ["chassi", "ventoinha", "interruptor"]
+    nosAnimaveis: ["chassi", "ventoinha", "interruptor", "seletor_tensao"]
     pecasJson:
-      nome: "Fonte ATX 500W 80 Plus"
+      nome: "Fonte ATX 500W (Chave Seletora 115V/230V)"
       pontosDeEncaixe: ["ponto_fonte", "ponto_energia_ac"]
       sensivelESD: false
       consumoW: 0
       atributos:
         potenciaW: 500
         conectores: ["ATX_24P", "EPS_8P", "PCIE_6P", "SATA"]
-      textoAlternativo: "Caixa metálica preta de fonte ATX 500W com grade de ventilação, etiqueta técnica genérica e chave seletora traseira I/O."
-      descricao: "Fonte de alimentação chaveada ATX de 500 W reais com chave liga/desliga traseira."
+        tipoTensao: "manual"
+        tensaoPadraoV: 115
+      textoAlternativo: "Caixa metálica preta de fonte ATX 500W com grade de ventilação, etiqueta técnica, chave I/O e chave seletora manual de tensão 115V/230V."
+      descricao: "Fonte de alimentação chaveada ATX de 500 W reais com chave seletora manual 115V/230V — confira a tensão da tomada antes de ligar."
     medidasConferidas:
       - item: "Chassi PSU ATX padrão 150 x 86 x 140 mm"
+        fonte: "Intel ATX12V Power Supply Design Guide v2.52"
+
+  - id: fonte-250w-chave
+    tipo: fonte
+    gerador: fonte_250w_chave
+    arquivo: modelos/fonte/fonte-250w-chave.glb
+    fase: V1_M02_GABINETE
+    triangulosMax: 5000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior (Y = 0)"
+    caixaEsperadaM:
+      x: 0.150
+      y: 0.086
+      z: 0.144
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_fonte
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_saida_24pinos
+        posicaoM: [-0.042, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_eps
+        posicaoM: [0.006, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_sata
+        posicaoM: [0.036, 0.022, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_energia_ac
+        posicaoM: [0.032, 0.044, -0.072]
+        y: [0, 0, -1]
+        z: [0, 1, 0]
+    nosAnimaveis: ["chassi", "ventoinha", "interruptor", "seletor_tensao"]
+    pecasJson:
+      nome: "Fonte ATX 250W (Chave Seletora 115V/230V · Sem PCIe)"
+      pontosDeEncaixe: ["ponto_fonte", "ponto_energia_ac"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        potenciaW: 250
+        conectores: ["ATX_24P", "EPS_8P", "SATA"]
+        tipoTensao: "manual"
+        tensaoPadraoV: 115
+      textoAlternativo: "Caixa metálica cinza de fonte ATX básica 250W sem conector PCIe de vídeo e com chave seletora manual 115V/230V."
+      descricao: "Fonte ATX básica de 250 W com chave seletora manual 115V/230V e sem cabo PCIe auxiliar — suficiente para kits simples de escritório, insuficiente para GPUs dedicadas (RN-05/RN-06)."
+    medidasConferidas:
+      - item: "Chassi PSU ATX padrão 150 x 86 x 140 mm"
+        fonte: "Intel ATX12V Power Supply Design Guide v2.52"
+
+  - id: fonte-750w-bivolt
+    tipo: fonte
+    gerador: fonte_750w_bivolt
+    arquivo: modelos/fonte/fonte-750w-bivolt.glb
+    fase: V1_M02_GABINETE
+    triangulosMax: 5000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da face inferior (Y = 0)"
+    caixaEsperadaM:
+      x: 0.150
+      y: 0.086
+      z: 0.144
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_fonte
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_saida_24pinos
+        posicaoM: [-0.042, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_eps
+        posicaoM: [0.006, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_pcie
+        posicaoM: [0.036, 0.046, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_saida_sata
+        posicaoM: [0.036, 0.022, 0.070]
+        y: [0, 0, 1]
+        z: [0, 1, 0]
+      - nome: ponto_energia_ac
+        posicaoM: [0.032, 0.044, -0.072]
+        y: [0, 0, -1]
+        z: [0, 1, 0]
+    nosAnimaveis: ["chassi", "ventoinha", "interruptor"]
+    pecasJson:
+      nome: "Fonte ATX 750W 80+ Gold (Automática Full-Range 100-240V)"
+      pontosDeEncaixe: ["ponto_fonte", "ponto_energia_ac"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        potenciaW: 750
+        conectores: ["ATX_24P", "EPS_8P", "PCIE_6P", "PCIE_8P", "SATA"]
+        tipoTensao: "automatica"
+      textoAlternativo: "Caixa metálica preta e dourada de fonte ATX 750W com PFC ativo e seleção automática de tensão 100-240V."
+      descricao: "Fonte ATX 750 W com PFC Ativo Full-Range (seleção automática 100–240V), dispensando chave seletora manual e operando com segurança tanto em 115V quanto em 230V."
+    medidasConferidas:
+      - item: "Chassi PSU ATX padrão 150 x 86 x 140 mm com PFC ativo Full-Range"
         fonte: "Intel ATX12V Power Supply Design Guide v2.52"
 
   - id: cabo-atx-24p
@@ -588,29 +701,72 @@ assets:
       z: 0.098
       tolerancia: 0.25
     pontos:
-      - nome: ponto_tomada
+      - nome: ponto_tomada_nbr_230
         posicaoM: [0.0, 0.0, 0.0]
         y: [0, 1, 0]
         z: [0, 0, 1]
-      # Delta exato entre bancada.ponto_tomada [0.520, 0.821, -0.032] e fonte.ponto_energia_ac [0.312, 0.844, -0.032]
+      # Delta exato entre bancada.ponto_tomada_nbr_230 [0.520, 0.821, -0.035] e fonte.ponto_energia_ac [0.312, 0.844, -0.032]
       - nome: ponto_energia_ac
-        posicaoM: [-0.208, 0.023, 0.0]
+        posicaoM: [-0.208, 0.023, 0.003]
         y: [0, 0, -1]
         z: [0, 1, 0]
     nosAnimaveis: []
     pecasJson:
-      nome: "Cabo de Força AC (IEC C13 / NBR 14136)"
-      pontosDeEncaixe: ["ponto_energia_ac", "ponto_tomada"]
+      nome: "Cabo de Força AC — Padrão NBR 14136 (IEC C13)"
+      pontosDeEncaixe: ["ponto_tomada_nbr_115", "ponto_tomada_nbr_230"]
       sensivelESD: false
       consumoW: 0
       atributos:
         categoria: "energia_ac"
         interface: "IEC_C13_NBR14136"
-      textoAlternativo: "Cabo de alimentação elétrica preto grosso com conector tripolar IEC C13 para a fonte ATX e plugue NBR 14136 de 3 pinos para a tomada da bancada."
-      descricao: "Cabo de força AC tripolar que interliga a entrada traseira IEC C14 da fonte ATX à tomada elétrica aterrada da bancada."
+        padraoTomada: "NBR14136"
+      textoAlternativo: "Cabo de alimentação elétrica preto grosso com conector tripolar IEC C13 para a fonte ATX e plugue NBR 14136 de 3 pinos redondos."
+      descricao: "Cabo de força AC padrão brasileiro NBR 14136 (3 pinos redondos 2P+T) compatível apenas com tomadas NBR 14136 (115V ou 230V)."
     medidasConferidas:
       - item: "Conector IEC 60320 C13 + plugue tripolar NBR 14136 10A 2P+T"
         fonte: "IEC 60320 / ABNT NBR 14136"
+
+  - id: cabo-forca-nema
+    tipo: cabo
+    gerador: cabo_forca_nema
+    arquivo: modelos/cabos/cabo-forca-nema.glb
+    fase: MVP_LOTE_C
+    triangulosMax: 3000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "base do plugue NEMA 5-15 encaixado na tomada da bancada (Y = 0)"
+    caixaEsperadaM:
+      x: 0.238
+      y: 0.058
+      z: 0.155
+      tolerancia: 0.30
+    pontos:
+      - nome: ponto_tomada_nema_115
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      # Delta exato entre bancada.ponto_tomada_nema_115 [0.520, 0.821, 0.035] e fonte.ponto_energia_ac [0.312, 0.844, -0.032]
+      - nome: ponto_energia_ac
+        posicaoM: [-0.208, 0.023, -0.067]
+        y: [0, 0, -1]
+        z: [0, 1, 0]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Cabo de Força AC — Padrão NEMA 5-15 (IEC C13)"
+      pontosDeEncaixe: ["ponto_tomada_nema_115", "ponto_tomada_nema_230"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        categoria: "energia_ac"
+        interface: "IEC_C13_NEMA"
+        padraoTomada: "NEMA"
+      textoAlternativo: "Cabo de alimentação elétrica preto com conector IEC C13 para a fonte ATX e plugue NEMA 5-15 com duas lâminas chatas paralelas e pino terra redondo."
+      descricao: "Cabo de força AC padrão NEMA 5-15 (2 lâminas chatas + terra redondo) compatível apenas com tomadas NEMA (115V ou 230V)."
+    medidasConferidas:
+      - item: "Conector IEC 60320 C13 + plugue NEMA 5-15P 15A"
+        fonte: "IEC 60320 / ANSI NEMA WD 6"
 
   # =========================================================================
   # LOTE D — Bancada ESD, Monitor Virtual (tela), Pulseira ESD e Chave de Fenda
@@ -653,21 +809,43 @@ assets:
         posicaoM: [0.42, 0.801, 0.20]
         y: [0, 1, 0]
         z: [0, 0, 1]
-      - nome: ponto_tomada
-        posicaoM: [0.520, 0.821, -0.032]
+      - nome: ponto_tomada_nbr_115
+        posicaoM: [0.520, 0.821, -0.105]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_tomada_nbr_230
+        posicaoM: [0.520, 0.821, -0.035]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_tomada_nema_115
+        posicaoM: [0.520, 0.821, 0.035]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_tomada_nema_230
+        posicaoM: [0.520, 0.821, 0.105]
         y: [0, 1, 0]
         z: [0, 0, 1]
     nosAnimaveis: []
     pecasJson:
       nome: "Bancada de Trabalho com Tapete Antiestático"
       pontosDeEncaixe:
-        ["ponto_placa_mae", "ponto_gabinete", "ponto_fonte", "ponto_monitor", "ponto_aterramento", "ponto_tomada"]
+        [
+          "ponto_placa_mae",
+          "ponto_gabinete",
+          "ponto_fonte",
+          "ponto_monitor",
+          "ponto_aterramento",
+          "ponto_tomada_nbr_115",
+          "ponto_tomada_nbr_230",
+          "ponto_tomada_nema_115",
+          "ponto_tomada_nema_230",
+        ]
       sensivelESD: false
       consumoW: 0
       atributos:
         papel: "superficie_trabalho"
-      textoAlternativo: "Mesa de laboratório com tampo de madeira, estrutura metálica, tapete azul antiestático, borne de aterramento e régua de tomadas NBR 14136 na lateral direita."
-      descricao: "Bancada isolada equipada com tapete dissipativo, ponto de aterramento ESD e régua de tomadas elétrica 2P+T."
+      textoAlternativo: "Mesa de laboratório com tampo de madeira, tapete azul antiestático, borne de aterramento e régua elétrica com 4 tomadas etiquetadas (NBR 115V, NBR 230V, NEMA 115V e NEMA 230V)."
+      descricao: "Bancada isolada equipada com tapete dissipativo, ponto de aterramento ESD e régua de 4 tomadas (2 NBR 14136 e 2 NEMA 5-15 em 115V e 230V)."
     medidasConferidas:
       - item: "Bancada 1,20 x 0,80 x 0,70 m com tapete ESD azul 0,96 x 0,54 m"
         fonte: "Guia de Produção VIRTUHAR3D §6.2"

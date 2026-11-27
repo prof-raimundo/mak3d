@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "manifesto": "exemplos/virtuhar3d_v1.yaml",
-  "totalAssets": 26,
-  "aprovados": 26,
+  "totalAssets": 29,
+  "aprovados": 29,
   "reprovados": 0,
   "todosAprovados": true,
   "assets": [
@@ -845,9 +845,9 @@
       "id": "fonte-500w",
       "arquivo": "../virtuhar3d/public/modelos/fonte/fonte-500w.glb",
       "aprovado": true,
-      "triangulos": 320,
+      "triangulos": 344,
       "triangulosMax": 5000,
-      "bytesGlb": 13460,
+      "bytesGlb": 15888,
       "bytesMax": 1572864,
       "texturaPx": [
         512,
@@ -865,17 +865,17 @@
         "ponto_saida_sata"
       ],
       "caixaM": [
-        0.1509,
+        0.1518,
         0.086,
         0.148
       ],
       "minYM": 0.0,
-      "sha256": "3da799b9f950ed071f68dd08fea856bb6efa4ae3d0a302076ab3c03113791645",
+      "sha256": "9b3912eb3cd776853e76eaaea81b9b00293614b2c8ded3c77acb801140176985",
       "criterios": [
         {
           "codigo": "AC-01",
           "aprovado": true,
-          "detalhe": "GLB v2, tamanho declarado=13460 B, real=13460 B."
+          "detalhe": "GLB v2, tamanho declarado=15888 B, real=15888 B."
         },
         {
           "codigo": "AC-04",
@@ -885,12 +885,12 @@
         {
           "codigo": "AC-05",
           "aprovado": true,
-          "detalhe": "320 triângulos (máx. 5000)."
+          "detalhe": "344 triângulos (máx. 5000)."
         },
         {
           "codigo": "AC-06",
           "aprovado": true,
-          "detalhe": "13.1 KiB (máx. 1536 KiB)."
+          "detalhe": "15.5 KiB (máx. 1536 KiB)."
         },
         {
           "codigo": "AC-07",
@@ -915,7 +915,7 @@
         {
           "codigo": "AC-11",
           "aprovado": true,
-          "detalhe": "Caixa=150.90×86.00×148.00 mm (tol ±5%)."
+          "detalhe": "Caixa=151.80×86.00×148.00 mm (tol ±5%)."
         },
         {
           "codigo": "AC-12",
@@ -930,7 +930,222 @@
         {
           "codigo": "AC-14",
           "aprovado": true,
-          "detalhe": "Malha Meshopt com 320 triângulos e bounds finitos."
+          "detalhe": "Malha Meshopt com 344 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, auxiliar=False, pecasJson completo=True."
+        }
+      ]
+    },
+    {
+      "id": "fonte-250w-chave",
+      "arquivo": "../virtuhar3d/public/modelos/fonte/fonte-250w-chave.glb",
+      "aprovado": true,
+      "triangulos": 332,
+      "triangulosMax": 5000,
+      "bytesGlb": 15960,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        512,
+        512
+      ],
+      "texturaMaxPx": 512,
+      "materiais": 1,
+      "materiaisMax": 1,
+      "pontosEncontrados": [
+        "ponto_energia_ac",
+        "ponto_fonte",
+        "ponto_saida_24pinos",
+        "ponto_saida_eps",
+        "ponto_saida_sata"
+      ],
+      "caixaM": [
+        0.1518,
+        0.086,
+        0.148
+      ],
+      "minYM": 0.0,
+      "sha256": "36cf2742c67f047be39bd072f2441855232858856dfe1004d6ba5bbb9db74981",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=15960 B, real=15960 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "332 triângulos (máx. 5000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "15.6 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "1 textura(s) WebP (512x512px). Limite=512px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "1 material(is) (máx. 1)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='fonte-250w-chave', pontos=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_sata'] (esperados=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_sata'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=151.80×86.00×148.00 mm (tol ±5%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 332 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, auxiliar=False, pecasJson completo=True."
+        }
+      ]
+    },
+    {
+      "id": "fonte-750w-bivolt",
+      "arquivo": "../virtuhar3d/public/modelos/fonte/fonte-750w-bivolt.glb",
+      "aprovado": true,
+      "triangulos": 332,
+      "triangulosMax": 5000,
+      "bytesGlb": 15304,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        512,
+        512
+      ],
+      "texturaMaxPx": 512,
+      "materiais": 1,
+      "materiaisMax": 1,
+      "pontosEncontrados": [
+        "ponto_energia_ac",
+        "ponto_fonte",
+        "ponto_saida_24pinos",
+        "ponto_saida_eps",
+        "ponto_saida_pcie",
+        "ponto_saida_sata"
+      ],
+      "caixaM": [
+        0.1518,
+        0.086,
+        0.148
+      ],
+      "minYM": 0.0,
+      "sha256": "cdbf00506777139462fcd33f8886ea0f68ee068e03ceffbc83680ba4cc64743e",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=15304 B, real=15304 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "332 triângulos (máx. 5000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "14.9 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "1 textura(s) WebP (512x512px). Limite=512px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "1 material(is) (máx. 1)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='fonte-750w-bivolt', pontos=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'] (esperados=['ponto_energia_ac', 'ponto_fonte', 'ponto_saida_24pinos', 'ponto_saida_eps', 'ponto_saida_pcie', 'ponto_saida_sata'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=151.80×86.00×148.00 mm (tol ±5%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 332 triângulos e bounds finitos."
         },
         {
           "codigo": "AC-15",
@@ -1267,7 +1482,7 @@
       "aprovado": true,
       "triangulos": 432,
       "triangulosMax": 3000,
-      "bytesGlb": 6924,
+      "bytesGlb": 6944,
       "bytesMax": 1572864,
       "texturaPx": [
         256,
@@ -1278,20 +1493,20 @@
       "materiaisMax": 1,
       "pontosEncontrados": [
         "ponto_energia_ac",
-        "ponto_tomada"
+        "ponto_tomada_nbr_230"
       ],
       "caixaM": [
         0.238,
-        0.052347,
-        0.091113
+        0.052346,
+        0.089165
       ],
       "minYM": 0.0,
-      "sha256": "df750fb08b8e9401616a24888a17bef4c55093afa7c75f036b16d0d2c18bca91",
+      "sha256": "bd63be830faad19c92236148923441011d5a92e0f589df455c9514afbd2f22ec",
       "criterios": [
         {
           "codigo": "AC-01",
           "aprovado": true,
-          "detalhe": "GLB v2, tamanho declarado=6924 B, real=6924 B."
+          "detalhe": "GLB v2, tamanho declarado=6944 B, real=6944 B."
         },
         {
           "codigo": "AC-04",
@@ -1321,7 +1536,7 @@
         {
           "codigo": "AC-09",
           "aprovado": true,
-          "detalhe": "Raiz='cabo-forca-ac', pontos=['ponto_energia_ac', 'ponto_tomada'] (esperados=['ponto_energia_ac', 'ponto_tomada'])."
+          "detalhe": "Raiz='cabo-forca-ac', pontos=['ponto_energia_ac', 'ponto_tomada_nbr_230'] (esperados=['ponto_energia_ac', 'ponto_tomada_nbr_230'])."
         },
         {
           "codigo": "AC-10",
@@ -1331,7 +1546,7 @@
         {
           "codigo": "AC-11",
           "aprovado": true,
-          "detalhe": "Caixa=238.00×52.35×91.11 mm (tol ±25%)."
+          "detalhe": "Caixa=238.00×52.35×89.16 mm (tol ±25%)."
         },
         {
           "codigo": "AC-12",
@@ -1366,40 +1581,36 @@
       ]
     },
     {
-      "id": "bancada-esd",
-      "arquivo": "../virtuhar3d/public/modelos/bancada/bancada-esd.glb",
+      "id": "cabo-forca-nema",
+      "arquivo": "../virtuhar3d/public/modelos/cabos/cabo-forca-nema.glb",
       "aprovado": true,
-      "triangulos": 180,
-      "triangulosMax": 2000,
-      "bytesGlb": 10800,
+      "triangulos": 392,
+      "triangulosMax": 3000,
+      "bytesGlb": 6616,
       "bytesMax": 1572864,
       "texturaPx": [
-        512,
-        512
+        256,
+        256
       ],
-      "texturaMaxPx": 512,
-      "materiais": 2,
-      "materiaisMax": 2,
+      "texturaMaxPx": 256,
+      "materiais": 1,
+      "materiaisMax": 1,
       "pontosEncontrados": [
-        "ponto_aterramento",
-        "ponto_fonte",
-        "ponto_gabinete",
-        "ponto_monitor",
-        "ponto_placa_mae",
-        "ponto_tomada"
+        "ponto_energia_ac",
+        "ponto_tomada_nema_115"
       ],
       "caixaM": [
-        1.2,
-        0.826,
-        0.7
+        0.236,
+        0.053263,
+        0.151552
       ],
       "minYM": 0.0,
-      "sha256": "926d4a3fff182f0b45518def272538edc61ee7de745bf823ef7551e1330d2581",
+      "sha256": "409266a20f849664b8938322c5480db13ec207ad7c1e0ae5ad0758265437c4b5",
       "criterios": [
         {
           "codigo": "AC-01",
           "aprovado": true,
-          "detalhe": "GLB v2, tamanho declarado=10800 B, real=10800 B."
+          "detalhe": "GLB v2, tamanho declarado=6616 B, real=6616 B."
         },
         {
           "codigo": "AC-04",
@@ -1409,27 +1620,27 @@
         {
           "codigo": "AC-05",
           "aprovado": true,
-          "detalhe": "180 triângulos (máx. 2000)."
+          "detalhe": "392 triângulos (máx. 3000)."
         },
         {
           "codigo": "AC-06",
           "aprovado": true,
-          "detalhe": "10.5 KiB (máx. 1536 KiB)."
+          "detalhe": "6.5 KiB (máx. 1536 KiB)."
         },
         {
           "codigo": "AC-07",
           "aprovado": true,
-          "detalhe": "2 textura(s) WebP (512x512px). Limite=512px."
+          "detalhe": "1 textura(s) WebP (256x256px). Limite=256px."
         },
         {
           "codigo": "AC-08",
           "aprovado": true,
-          "detalhe": "2 material(is) (máx. 2)."
+          "detalhe": "1 material(is) (máx. 1)."
         },
         {
           "codigo": "AC-09",
           "aprovado": true,
-          "detalhe": "Raiz='bancada-esd', pontos=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada'] (esperados=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada'])."
+          "detalhe": "Raiz='cabo-forca-nema', pontos=['ponto_energia_ac', 'ponto_tomada_nema_115'] (esperados=['ponto_energia_ac', 'ponto_tomada_nema_115'])."
         },
         {
           "codigo": "AC-10",
@@ -1439,7 +1650,7 @@
         {
           "codigo": "AC-11",
           "aprovado": true,
-          "detalhe": "Caixa=1200.00×826.00×700.00 mm (tol ±3%)."
+          "detalhe": "Caixa=236.00×53.26×151.55 mm (tol ±30%)."
         },
         {
           "codigo": "AC-12",
@@ -1454,7 +1665,118 @@
         {
           "codigo": "AC-14",
           "aprovado": true,
-          "detalhe": "Malha Meshopt com 180 triângulos e bounds finitos."
+          "detalhe": "Malha Meshopt com 392 triângulos e bounds finitos."
+        },
+        {
+          "codigo": "AC-15",
+          "aprovado": true,
+          "detalhe": "Nenhuma marca registrada encontrada."
+        },
+        {
+          "codigo": "AC-16",
+          "aprovado": true,
+          "detalhe": "Todos os nós animáveis presentes."
+        },
+        {
+          "codigo": "AC-17",
+          "aprovado": true,
+          "detalhe": "Licença=CC0, auxiliar=False, pecasJson completo=True."
+        }
+      ]
+    },
+    {
+      "id": "bancada-esd",
+      "arquivo": "../virtuhar3d/public/modelos/bancada/bancada-esd.glb",
+      "aprovado": true,
+      "triangulos": 192,
+      "triangulosMax": 2000,
+      "bytesGlb": 14240,
+      "bytesMax": 1572864,
+      "texturaPx": [
+        512,
+        512
+      ],
+      "texturaMaxPx": 512,
+      "materiais": 2,
+      "materiaisMax": 2,
+      "pontosEncontrados": [
+        "ponto_aterramento",
+        "ponto_fonte",
+        "ponto_gabinete",
+        "ponto_monitor",
+        "ponto_placa_mae",
+        "ponto_tomada_nbr_115",
+        "ponto_tomada_nbr_230",
+        "ponto_tomada_nema_115",
+        "ponto_tomada_nema_230"
+      ],
+      "caixaM": [
+        1.2,
+        0.82355,
+        0.7
+      ],
+      "minYM": 0.0,
+      "sha256": "7abe05c1349eb5f0ce6f042bbe253f764863fd15b471f94f4d036ed2f1554330",
+      "criterios": [
+        {
+          "codigo": "AC-01",
+          "aprovado": true,
+          "detalhe": "GLB v2, tamanho declarado=14240 B, real=14240 B."
+        },
+        {
+          "codigo": "AC-04",
+          "aprovado": true,
+          "detalhe": "extensionsUsed=['EXT_meshopt_compression', 'EXT_texture_webp'], meshopt_exigido=True, extras=[]."
+        },
+        {
+          "codigo": "AC-05",
+          "aprovado": true,
+          "detalhe": "192 triângulos (máx. 2000)."
+        },
+        {
+          "codigo": "AC-06",
+          "aprovado": true,
+          "detalhe": "13.9 KiB (máx. 1536 KiB)."
+        },
+        {
+          "codigo": "AC-07",
+          "aprovado": true,
+          "detalhe": "2 textura(s) WebP (512x512px). Limite=512px."
+        },
+        {
+          "codigo": "AC-08",
+          "aprovado": true,
+          "detalhe": "2 material(is) (máx. 2)."
+        },
+        {
+          "codigo": "AC-09",
+          "aprovado": true,
+          "detalhe": "Raiz='bancada-esd', pontos=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada_nbr_115', 'ponto_tomada_nbr_230', 'ponto_tomada_nema_115', 'ponto_tomada_nema_230'] (esperados=['ponto_aterramento', 'ponto_fonte', 'ponto_gabinete', 'ponto_monitor', 'ponto_placa_mae', 'ponto_tomada_nbr_115', 'ponto_tomada_nbr_230', 'ponto_tomada_nema_115', 'ponto_tomada_nema_230'])."
+        },
+        {
+          "codigo": "AC-10",
+          "aprovado": true,
+          "detalhe": "Todos os pontos dentro de <= 0,5 mm e <= 1°."
+        },
+        {
+          "codigo": "AC-11",
+          "aprovado": true,
+          "detalhe": "Caixa=1200.00×823.55×700.00 mm (tol ±3%)."
+        },
+        {
+          "codigo": "AC-12",
+          "aprovado": true,
+          "detalhe": "min.y = 0.000 mm (>= -1,0 mm)."
+        },
+        {
+          "codigo": "AC-13",
+          "aprovado": true,
+          "detalhe": "Escala (1,1,1) e transformações finitas em todos os nós."
+        },
+        {
+          "codigo": "AC-14",
+          "aprovado": true,
+          "detalhe": "Malha Meshopt com 192 triângulos e bounds finitos."
         },
         {
           "codigo": "AC-15",

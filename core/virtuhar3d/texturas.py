@@ -238,45 +238,64 @@ def gerar_atlas_cooler(tamanho: int = 512) -> tuple[Image.Image, list[str]]:
     return img, textos_usados
 
 
-def gerar_atlas_fonte(potencia_w: int = 500, tamanho: int = 512) -> tuple[Image.Image, list[str]]:
+def gerar_atlas_fonte(
+    potencia_w: int = 500,
+    tamanho: int = 512,
+    tipo_tensao: str = "manual",
+) -> tuple[Image.Image, list[str]]:
     """
-    Atlas 512x512 para Fonte ATX (4 quadrantes):
-    - Q1: Chassi aço pintado preto fosco + grade traseira
-    - Q2: Etiqueta lateral genérica (`500W 80+`, tensões +3.3V/+5V/+12V, sem marcas)
+    Atlas 512x512 para Fonte ATX (4 quadrantes, sem marcas — AC-15):
+    - Q1: Chassi aço pintado (cinza 250W, grafite 500W, preto/dourado 750W)
+    - Q2: Etiqueta técnica genérica com potência e modo de tensão (MANUAL 115/230V vs AUTO 100-240V)
     - Q3: Pás da ventoinha + grade
-    - Q4: Interruptor vermelho/preto com marcação I / O
+    - Q4: Interruptor vermelho/preto I / O e seletor vermelho de tensão
     """
-    img = Image.new("RGB", (tamanho, tamanho), (26, 30, 36))
+    chassi_cor = (108, 116, 128) if potencia_w <= 300 else (26, 30, 36)
+    cabecalho_cor = (120, 82, 12) if tipo_tensao == "automatica" else (15, 23, 42)
+    destaque_cor = (250, 204, 21) if tipo_tensao == "automatica" else (56, 189, 248)
+
+    img = Image.new("RGB", (tamanho, tamanho), chassi_cor)
     draw = ImageDraw.Draw(img)
     m = tamanho // 2
     textos_usados: list[str] = []
 
-    # Q1: Chassi preto fosco
-    draw.rectangle((0, 0, m, m), fill=(28, 32, 38))
+    # Q1: Chassi
+    draw.rectangle((0, 0, m, m), fill=chassi_cor)
+    stripe = (min(255, chassi_cor[0] + 12), min(255, chassi_cor[1] + 12), min(255, chassi_cor[2] + 14))
     for x in range(16, m - 16, 16):
-        draw.line((x, 16, x, m - 16), fill=(38, 44, 52), width=2)
+        draw.line((x, 16, x, m - 16), fill=stripe, width=2)
 
     # Q2: Etiqueta técnica genérica
-    draw.rectangle((m, 0, tamanho, m), fill=(236, 240, 244))
-    draw.rectangle((m + 8, 8, tamanho - 8, 56), fill=(15, 23, 42))
+    draw.rectangle((m, 0, tamanho, m), fill=(238, 242, 246))
+    draw.rectangle((m + 8, 8, tamanho - 8, 56), fill=cabecalho_cor)
     r1 = f"ATX PSU {potencia_w}W"
-    r2 = "+12V 38A | +5V 18A | +3.3V 18A"
-    r3 = "EFICIENCIA 80+ | BIVOLT"
-    draw.text((m + 24, 24), r1, fill=(56, 189, 248))
-    draw.text((m + 18, 82), r2, fill=(30, 41, 59))
-    draw.text((m + 18, 118), r3, fill=(30, 41, 59))
+    if tipo_tensao == "automatica":
+        r2 = "AUTO FULL-RANGE 100-240V"
+        r3 = "PFC ATIVO | 80+ GOLD | PCIE"
+    elif potencia_w <= 300:
+        r2 = "CHAVE MANUAL 115V / 230V"
+        r3 = "+12V 16A | SEM CONECTOR PCIE"
+    else:
+        r2 = "CHAVE MANUAL 115V / 230V"
+        r3 = "+12V 38A | 80+ | PCIE 6P"
+    draw.text((m + 20, 24), r1, fill=destaque_cor)
+    draw.text((m + 14, 78), r2, fill=(185, 28, 28) if tipo_tensao == "manual" else (21, 128, 61))
+    draw.text((m + 14, 116), r3, fill=(30, 41, 59))
     textos_usados.extend([r1, r2, r3])
-    draw.rectangle((m + 14, 152, tamanho - 14, m - 14), outline=(100, 116, 139), width=2)
+    draw.rectangle((m + 12, 150, tamanho - 12, m - 14), outline=(100, 116, 139), width=2)
+    r4 = "CONFIRA A TENSAO ANTES DE LIGAR"
+    draw.text((m + 16, 178), r4, fill=(30, 41, 59))
+    textos_usados.append(r4)
 
     # Q3: Ventoinha cinza-escuro
     draw.rectangle((0, m, m, tamanho), fill=(42, 48, 56))
     draw.ellipse((24, m + 24, m - 24, tamanho - 24), outline=(120, 132, 146), width=4)
 
-    # Q4: Interruptor I / O
+    # Q4: Interruptor I / O e seletor vermelho 115V/230V
     draw.rectangle((m, m, tamanho, tamanho), fill=(185, 28, 28))
-    draw.text((m + 60, m + 40), "I", fill=(255, 255, 255))
-    draw.text((m + 60, tamanho - 64), "O", fill=(255, 255, 255))
-    textos_usados.append("I O")
+    draw.text((m + 52, m + 40), "I / 115V", fill=(255, 255, 255))
+    draw.text((m + 52, tamanho - 64), "O / 230V", fill=(255, 255, 255))
+    textos_usados.append("I O 115V 230V")
 
     return img, textos_usados
 
@@ -302,30 +321,62 @@ def gerar_atlas_cabo(
 
 
 def gerar_atlas_bancada_madeira(tamanho: int = 512) -> tuple[Image.Image, list[str]]:
-    """Textura procedural de madeira clara + estrutura metálica para a bancada ESD."""
+    """
+    Textura procedural de madeira clara + estrutura metálica + 4 módulos de tomada etiquetados:
+    - Faixa superior (V 0.00..0.56): tampo de madeira
+    - Faixa inferior (V 0.56..1.00):
+      * U 0.00..0.20: aço cinza-chumbo (pés e carcaça da régua)
+      * U 0.20..0.40: Tomada NBR 14136 — 115V (etiqueta azul + 3 orifícios redondos em triângulo)
+      * U 0.40..0.60: Tomada NBR 14136 — 230V (etiqueta vermelha + 3 orifícios redondos em triângulo)
+      * U 0.60..0.80: Tomada NEMA 5-15 — 115V (etiqueta azul + 2 fendas paralelas + terra redondo)
+      * U 0.80..1.00: Tomada NEMA 5-15 — 230V (etiqueta vermelha + 2 fendas paralelas + terra redondo)
+    """
     img = Image.new("RGB", (tamanho, tamanho), (168, 128, 86))
     draw = ImageDraw.Draw(img)
-    h_mad = int(tamanho * 0.72)
+    h_mad = int(tamanho * 0.56)
     draw.rectangle((0, 0, tamanho, h_mad), fill=(172, 132, 88))
     for y in range(0, h_mad, 8):
         tom = 158 + (y * 7) % 24
         draw.line((0, y, tamanho, y), fill=(tom, int(tom * 0.76), int(tom * 0.50)), width=2)
-    # Faixa inferior: aço pintado (esquerda), espelho tomada NBR 14136 (centro-dir) e interruptor vermelho (dir)
-    x_tomada = int(tamanho * 0.50)
-    x_chave = int(tamanho * 0.78)
-    draw.rectangle((0, h_mad, x_tomada, tamanho), fill=(52, 60, 70))
-    draw.rectangle((x_tomada, h_mad, x_chave, tamanho), fill=(224, 230, 238))
-    draw.rectangle((x_tomada + 4, h_mad + 4, x_chave - 4, tamanho - 4), outline=(100, 116, 139), width=2)
-    # 3 orifícios padrão NBR 14136 (2P+T)
-    cy_tom = (h_mad + tamanho) // 2 + 6
-    cx_tom = (x_tomada + x_chave) // 2
-    for dx_p, dy_p in ((-18, 0), (0, -8), (18, 0)):
-        draw.ellipse((cx_tom + dx_p - 5, cy_tom + dy_p - 5, cx_tom + dx_p + 5, cy_tom + dy_p + 5), fill=(18, 22, 28))
-    rotulo_ac = "220V AC"
-    draw.text((x_tomada + 14, h_mad + 8), rotulo_ac, fill=(30, 41, 59))
-    draw.rectangle((x_chave, h_mad, tamanho, tamanho), fill=(215, 38, 38))
-    draw.rectangle((x_chave + 8, h_mad + 12, tamanho - 8, tamanho - 12), outline=(254, 202, 202), width=2)
-    return img, [rotulo_ac]
+
+    # Aço pintado para pés e corpo da régua (U 0.00..0.20)
+    x_steel = int(tamanho * 0.20)
+    draw.rectangle((0, h_mad, x_steel, tamanho), fill=(52, 60, 70))
+
+    # 4 tomadas distintas com etiquetas de padrão e tensão legíveis
+    tomadas_spec = [
+        (0.20, 0.40, "NBR", "115V", (14, 116, 184), "nbr"),
+        (0.40, 0.60, "NBR", "230V", (185, 28, 28), "nbr"),
+        (0.60, 0.80, "NEMA", "115V", (14, 116, 184), "nema"),
+        (0.80, 1.00, "NEMA", "230V", (185, 28, 28), "nema"),
+    ]
+    textos_usados: list[str] = []
+    for u0, u1, padrao, tensao, cor_tag, formato in tomadas_spec:
+        xa = int(tamanho * u0)
+        xb = int(tamanho * u1)
+        draw.rectangle((xa, h_mad, xb, tamanho), fill=(232, 236, 242))
+        draw.rectangle((xa + 2, h_mad + 2, xb - 2, tamanho - 2), outline=(100, 116, 139), width=2)
+        # Tarja superior com padrão + tensão
+        draw.rectangle((xa + 4, h_mad + 4, xb - 4, h_mad + 58), fill=cor_tag)
+        draw.text((xa + 10, h_mad + 12), padrao, fill=(255, 255, 255))
+        draw.text((xa + 10, h_mad + 34), tensao, fill=(255, 255, 255))
+        textos_usados.append(f"{padrao} {tensao}")
+
+        cx = (xa + xb) // 2
+        cy = (h_mad + 64 + tamanho) // 2
+        if formato == "nbr":
+            # Poço hexagonal NBR 14136 + 3 pinos redondos
+            draw.rectangle((cx - 28, cy - 22, cx + 28, cy + 22), outline=(71, 85, 105), width=2)
+            for dx_p, dy_p in ((-16, 4), (0, -8), (16, 4)):
+                draw.ellipse((cx + dx_p - 5, cy + dy_p - 5, cx + dx_p + 5, cy + dy_p + 5), fill=(15, 23, 42))
+        else:
+            # Padrão NEMA 5-15: 2 fendas verticais paralelas + pino terra inferior
+            draw.rectangle((cx - 28, cy - 22, cx + 28, cy + 22), outline=(71, 85, 105), width=2)
+            draw.rectangle((cx - 17, cy - 14, cx - 11, cy + 4), fill=(15, 23, 42))
+            draw.rectangle((cx + 11, cy - 14, cx + 17, cy + 4), fill=(15, 23, 42))
+            draw.ellipse((cx - 5, cy + 7, cx + 5, cy + 17), fill=(15, 23, 42))
+
+    return img, textos_usados
 
 
 def gerar_atlas_bancada_tapete(tamanho: int = 512) -> tuple[Image.Image, list[str]]:

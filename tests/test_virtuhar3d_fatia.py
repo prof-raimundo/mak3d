@@ -27,7 +27,7 @@ class TestVirtuhar3DMvpCompleto(unittest.TestCase):
 
     def test_manifesto_contem_16_ativos_mvp_e_auxiliar(self) -> None:
         ids = [a.id for a in self.manifesto.assets]
-        self.assertEqual(len(ids), 17)
+        self.assertEqual(len(ids), 18)
         esperados = {
             "placa-mae-lga1151",
             "ram-ddr4-8gb",
@@ -42,6 +42,7 @@ class TestVirtuhar3DMvpCompleto(unittest.TestCase):
             "cabo-eps-8p",
             "cabo-video-hdmi",
             "cabo-forca-ac",
+            "cabo-forca-nema",
             "bancada-esd",
             "monitor-virtual",
             "pulseira-esd",
@@ -209,8 +210,8 @@ class TestVirtuhar3DMvpCompleto(unittest.TestCase):
             frag_path = Path(tmp) / "pecas_fragmento.json"
             payload = gerar_fragmento_pecas_json(self.manifesto, frag_path)
             self.assertEqual(payload["schemaVersion"], "1.0.0")
-            # 16 peças do catálogo (exclui auxiliar pasta-gota)
-            self.assertEqual(len(payload["pecas"]), 16)
+            # 17 peças do catálogo (exclui auxiliar pasta-gota)
+            self.assertEqual(len(payload["pecas"]), 17)
             for peca in payload["pecas"]:
                 for campo in (
                     "id",
