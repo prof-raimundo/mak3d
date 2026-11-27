@@ -366,3 +366,129 @@ def gerar_atlas_ferramenta(
     draw.rectangle((0, m, m, tamanho), fill=(188, 196, 204))
     draw.rectangle((m, m, tamanho, tamanho), fill=(36, 42, 50))
     return img, [rotulo]
+
+
+def gerar_atlas_gabinete(tamanho: int = 1024) -> tuple[Image.Image, list[str]]:
+    """
+    Atlas 1024x1024 para Gabinete Mid-Tower ATX aberto (4 quadrantes, sem marcas — AC-15):
+    - Q1: Aço preto fosco do chassi externo e grade de ventilação
+    - Q2: Bandeja metálica interna com marcação ATX / Micro-ATX / Mini-ITX
+    - Q3: Painel frontal escovado escuro
+    - Q4: Botão Power iluminado (ciano) e detalhes metálicos
+    """
+    img = Image.new("RGB", (tamanho, tamanho), (22, 26, 34))
+    draw = ImageDraw.Draw(img)
+    m = tamanho // 2
+    textos_usados: list[str] = []
+
+    # Q1: Chassi aço preto fosco com ranhuras de ventilação
+    draw.rectangle((0, 0, m, m), fill=(24, 30, 38))
+    for y in range(20, m - 20, 18):
+        draw.line((18, y, m - 18, y), fill=(34, 42, 54), width=2)
+
+    # Q2: Bandeja interna ATX com serigrafia técnica genérica
+    draw.rectangle((m, 0, tamanho, m), fill=(34, 42, 54))
+    draw.rectangle((m + 18, 18, tamanho - 18, m - 18), outline=(72, 86, 106), width=3)
+    r1 = "VH3D MID-TOWER ATX"
+    r2 = "ATX / MICRO-ATX / MINI-ITX | COOLER MAX 160MM"
+    draw.text((m + 34, 38), r1, fill=(186, 210, 232))
+    draw.text((m + 34, 68), r2, fill=(148, 168, 188))
+    textos_usados.extend([r1, r2])
+
+    # Q3: Painel frontal escovado
+    draw.rectangle((0, m, m, tamanho), fill=(16, 20, 28))
+    for x in range(12, m - 12, 16):
+        draw.line((x, m + 12, x, tamanho - 12), fill=(26, 32, 44), width=2)
+
+    # Q4: Botão Power ciano + metal
+    draw.rectangle((m, m, tamanho, tamanho), fill=(14, 165, 233))
+    draw.ellipse((m + 48, m + 48, tamanho - 48, tamanho - 48), outline=(224, 242, 254), width=8)
+    draw.text((m + m // 2 - 22, m + m // 2 - 6), "PWR", fill=(240, 249, 255))
+    textos_usados.append("PWR")
+
+    return img, textos_usados
+
+
+def gerar_atlas_ssd(tamanho: int = 512) -> tuple[Image.Image, list[str]]:
+    """Atlas 512x512 para SSD 2,5\" SATA III 480 GB (4 quadrantes, sem marcas — AC-15)."""
+    img = Image.new("RGB", (tamanho, tamanho), (22, 26, 34))
+    draw = ImageDraw.Draw(img)
+    m = tamanho // 2
+    textos_usados: list[str] = []
+
+    # Q1: Etiqueta superior azul/escura
+    draw.rectangle((0, 0, m, m), fill=(18, 24, 34))
+    draw.rectangle((14, 14, m - 14, m - 14), fill=(12, 74, 110), outline=(56, 189, 248), width=3)
+    r1 = "VH3D SSD 480GB"
+    r2 = "SATA III 2.5 INCH"
+    draw.text((34, m // 2 - 22), r1, fill=(240, 249, 255))
+    draw.text((34, m // 2 + 6), r2, fill=(186, 230, 253))
+    textos_usados.extend([r1, r2])
+
+    # Q2: Carcaça alumínio escuro
+    draw.rectangle((m, 0, tamanho, m), fill=(30, 36, 46))
+    for y in range(8, m, 10):
+        draw.line((m + 8, y, tamanho - 8, y), fill=(40, 48, 60), width=1)
+
+    # Q3: Conector plástico preto SATA
+    draw.rectangle((0, m, m, tamanho), fill=(16, 18, 24))
+
+    # Q4: Contatos dourados SATA
+    draw.rectangle((m, m, tamanho, tamanho), fill=(224, 178, 46))
+    for x in range(m + 8, tamanho - 8, 12):
+        draw.line((x, m + 8, x, tamanho - 8), fill=(188, 140, 28), width=2)
+
+    return img, textos_usados
+
+
+def gerar_atlas_gpu(tamanho: int = 512) -> tuple[Image.Image, list[str]]:
+    """Atlas 512x512 para Placa de Vídeo Dedicada PCIe x16 (4 quadrantes, sem marcas — AC-15)."""
+    img = Image.new("RGB", (tamanho, tamanho), (24, 28, 36))
+    draw = ImageDraw.Draw(img)
+    m = tamanho // 2
+    textos_usados: list[str] = []
+
+    # Q1: Backplate + carenagem escura com faixa azul-técnico
+    draw.rectangle((0, 0, m, m), fill=(24, 30, 40))
+    draw.rectangle((10, 18, m - 10, 44), fill=(2, 132, 199))
+    r1 = "VH3D GPU PCIE X16"
+    r2 = "6-PIN AUX 120W"
+    draw.text((26, 25), r1, fill=(240, 249, 255))
+    draw.text((26, m // 2), r2, fill=(148, 163, 184))
+    textos_usados.extend([r1, r2])
+
+    # Q2: Alumínio do dissipador e espelho metálico traseiro
+    draw.rectangle((m, 0, tamanho, m), fill=(176, 184, 194))
+    for y in range(4, m, 6):
+        draw.line((m, y, tamanho, y), fill=(152, 160, 170), width=1)
+
+    # Q3: Ventoinhas / plástico técnico preto
+    draw.rectangle((0, m, m, tamanho), fill=(18, 22, 28))
+    draw.ellipse((24, m + 24, m - 24, tamanho - 24), outline=(56, 189, 248), width=3)
+
+    # Q4: Barramento PCIe x16 contatos dourados
+    draw.rectangle((m, m, tamanho, tamanho), fill=(224, 178, 46))
+    for x in range(m + 6, tamanho - 6, 10):
+        draw.line((x, m + 6, x, tamanho - 6), fill=(188, 140, 28), width=2)
+
+    return img, textos_usados
+
+
+def gerar_atlas_metal_hardware(
+    cor_base: tuple[int, int, int],
+    cor_detalhe: tuple[int, int, int],
+    rotulo: str = "ATX",
+    tamanho: int = 256,
+) -> tuple[Image.Image, list[str]]:
+    """Atlas 256x256 metálico para espelho traseiro (aço) e espaçadores ATX (latão)."""
+    img = Image.new("RGB", (tamanho, tamanho), cor_base)
+    draw = ImageDraw.Draw(img)
+    m = tamanho // 2
+    draw.rectangle((0, 0, m, m), fill=cor_base)
+    for y in range(4, m, 6):
+        draw.line((0, y, m, y), fill=cor_detalhe, width=1)
+    draw.rectangle((m, 0, tamanho, m), fill=cor_detalhe)
+    draw.text((m + 12, m // 2 - 6), rotulo, fill=(30, 36, 46))
+    draw.rectangle((0, m, m, tamanho), fill=(40, 46, 56))
+    draw.rectangle((m, m, tamanho, tamanho), fill=cor_base)
+    return img, [rotulo]

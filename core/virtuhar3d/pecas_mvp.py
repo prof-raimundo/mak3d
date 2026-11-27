@@ -745,10 +745,11 @@ def _construir_ram_ddr3(spec: AssetSpec) -> ResultadoConstrucaoAsset:
 
 
 def construir_asset_manifesto(spec: AssetSpec) -> ResultadoConstrucaoAsset:
-    """Constrói qualquer asset MVP normativo (Lotes A–D) a partir do manifesto YAML."""
+    """Constrói qualquer asset normativo (MVP Lotes A–D e V1 M02) a partir do manifesto YAML."""
     from core.virtuhar3d.lote_b import GERADORES_LOTE_B
     from core.virtuhar3d.lote_c import GERADORES_LOTE_C
     from core.virtuhar3d.lote_d import GERADORES_LOTE_D
+    from core.virtuhar3d.lote_v1 import GERADORES_LOTE_V1
 
     registro: dict[str, Callable[[AssetSpec], ResultadoConstrucaoAsset]] = {
         "placa_mae_minima": _construir_placa_mae_completa,
@@ -758,6 +759,7 @@ def construir_asset_manifesto(spec: AssetSpec) -> ResultadoConstrucaoAsset:
         **GERADORES_LOTE_B,
         **GERADORES_LOTE_C,
         **GERADORES_LOTE_D,
+        **GERADORES_LOTE_V1,
     }
     fn = registro.get(spec.gerador)
     if fn is None:

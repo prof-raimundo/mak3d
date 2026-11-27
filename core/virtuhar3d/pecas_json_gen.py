@@ -14,6 +14,9 @@ def montar_entrada_peca(spec: AssetSpec, manifesto: ManifestoVirtuhar3D) -> dict
         raise ValueError(f"Asset '{spec.id}' não possui bloco 'pecasJson' no manifesto.")
 
     lic = manifesto.licenca_padrao
+    consumo_raw = pj.get("consumoW", 0)
+    consumo_f = float(consumo_raw)
+    consumo_val: int | float = int(consumo_f) if consumo_f.is_integer() else consumo_f
     return {
         "id": spec.id,
         "nome": str(pj["nome"]),
@@ -21,7 +24,7 @@ def montar_entrada_peca(spec: AssetSpec, manifesto: ManifestoVirtuhar3D) -> dict
         "modelo3d": spec.arquivo,
         "pontosDeEncaixe": list(pj["pontosDeEncaixe"]),
         "sensivelESD": bool(pj.get("sensivelESD", False)),
-        "consumoW": float(pj.get("consumoW", 0)),
+        "consumoW": consumo_val,
         "atributos": dict(pj.get("atributos") or {}),
         "textoAlternativo": str(pj["textoAlternativo"]),
         "descricao": str(pj["descricao"]),

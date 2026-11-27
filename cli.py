@@ -15,8 +15,6 @@ from core.paths import SAIDA_DIR, garantir_diretorio_saida, gerar_caminho_saida
 from core.pecas import ConfiguracaoPC, construir_pc_completo
 from core.plugins import obter_registro_plugins
 from core.validador import validar_geometria
-from motor_imagem_v2 import imagem_para_silhueta_solida, imagem_para_solido_relevo
-from motor_reconstrucao_360 import detectar_hardware_ia, reconstruir_imagem_360
 
 app = typer.Typer(
     name="mak3d",
@@ -77,6 +75,8 @@ def listar_recursos() -> None:
     console.print(f"[bold]Presets PBR:[/bold] {', '.join(PRESETS_PBR.keys())}")
     console.print(f"[bold]Acabamentos:[/bold] {', '.join(ACABAMENTOS_METAL.keys())}")
     console.print(f"[bold]Formatos:[/bold] {', '.join(FORMATOS_SUPORTADOS)}")
+    from motor_reconstrucao_360 import detectar_hardware_ia
+
     console.print(detectar_hardware_ia().formatar_markdown())
 
 
@@ -187,6 +187,9 @@ def comando_image(
     saida: Path | None = typer.Option(None, "--saida", "-o"),
 ) -> None:
     """Converte uma imagem 2D em sólido 3D (modo relevo, cad ou 360° volumétrico)."""
+    from motor_imagem_v2 import imagem_para_silhueta_solida, imagem_para_solido_relevo
+    from motor_reconstrucao_360 import reconstruir_imagem_360
+
     modo_norm = modo.strip().lower()
     try:
         if modo_norm == "relevo":
@@ -272,6 +275,9 @@ def executar_lote_manifesto(
             cfg = ConfiguracaoPC(**dict(item.get("config") or {}))
             objeto, _ = construir_pc_completo(cfg=cfg, materiais=mats)
         elif tipo == "image":
+            from motor_imagem_v2 import imagem_para_silhueta_solida, imagem_para_solido_relevo
+            from motor_reconstrucao_360 import reconstruir_imagem_360
+
             img_ref = Path(item["imagem"])
             if not img_ref.is_absolute():
                 img_ref = (manifesto_path.parent / img_ref).resolve()

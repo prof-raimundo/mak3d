@@ -7,7 +7,7 @@ constantes:
 licencaPadrao:
   tipo: CC0
   autor: "Projeto VIRTUHAR3D"
-  origem: "Geração procedural com mak3d Studio 3.2.0"
+  origem: "Geração procedural com mak3d Studio 3.5.0"
   url: "https://github.com/prof-raimundo/virtuhar3d"
 
 assets:
@@ -63,6 +63,11 @@ assets:
         posicaoM: [0.118, 0.0056, 0.104]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      # D-21: pino distrator RESET_SW no cabeçalho F_PANEL (RN-09 / pino_painel_incorreto)
+      - nome: ponto_f_panel_reset
+        posicaoM: [0.11292, 0.0056, 0.104]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
       - nome: ponto_hdmi_placa
         posicaoM: [-0.1525, 0.010, -0.065]
         y: [-1, 0, 0]
@@ -94,7 +99,11 @@ assets:
         - ponto_eps
         - ponto_cpu_fan
         - ponto_f_panel_power
+        - ponto_f_panel_reset
         - ponto_hdmi_placa
+        - ponto_sata1
+        - ponto_sata2
+        - ponto_m2
       sensivelESD: true
       consumoW: 35
       atributos:
@@ -311,7 +320,7 @@ assets:
       consumoW: 5
       atributos:
         soquetesCompativeis: ["LGA1151", "LGA1200"]
-        alturaMm: 70
+        alturaMm: 65
         potenciaTermicaW: 95
         conector: "CPU_FAN"
       textoAlternativo: "Conjunto de dissipador circular de alumínio com base de cobre, ventoinha preta superior e cabo PWM de 4 pinos."
@@ -447,17 +456,18 @@ assets:
     solido: true
     origem: "centro da face de encaixe do conector ATX 24 pinos na placa-mãe (Y = 0)"
     caixaEsperadaM:
-      x: 0.232
-      y: 0.068
-      z: 0.145
-      tolerancia: 0.08
+      x: 0.233
+      y: 0.088
+      z: 0.110
+      tolerancia: 0.12
     pontos:
       - nome: ponto_24pinos
         posicaoM: [0.0, 0.0, 0.0]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      # D-22: delta exato entre placa-mãe.ponto_24pinos [0.016, 0.8056, 0.050] e fonte.ponto_saida_24pinos [0.238, 0.846, 0.110]
       - nome: ponto_saida_24pinos
-        posicaoM: [0.220, 0.000, 0.095]
+        posicaoM: [0.222, 0.0404, 0.060]
         y: [0, 1, 0]
         z: [0, 0, 1]
     nosAnimaveis: []
@@ -487,17 +497,18 @@ assets:
     solido: true
     origem: "centro da face de encaixe do conector EPS 8 pinos na placa-mãe (Y = 0)"
     caixaEsperadaM:
-      x: 0.368
-      y: 0.079
-      z: 0.192
-      tolerancia: 0.08
+      x: 0.539
+      y: 0.100
+      z: 0.160
+      tolerancia: 0.12
     pontos:
       - nome: ponto_eps
         posicaoM: [0.0, 0.0, 0.0]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      # D-22: delta exato entre placa-mãe.ponto_eps [-0.235, 0.8056, -0.038] e fonte.ponto_saida_eps [0.286, 0.846, 0.110]
       - nome: ponto_saida_eps
-        posicaoM: [0.350, 0.000, 0.180]
+        posicaoM: [0.521, 0.0404, 0.148]
         y: [0, 1, 0]
         z: [0, 0, 1]
     nosAnimaveis: []
@@ -527,17 +538,18 @@ assets:
     solido: true
     origem: "centro da ponteira HDMI do lado da placa-mãe (Y = 0)"
     caixaEsperadaM:
-      x: 0.258
-      y: 0.200
-      z: 0.282
-      tolerancia: 0.08
+      x: 0.292
+      y: 0.205
+      z: 0.252
+      tolerancia: 0.12
     pontos:
       - nome: ponto_hdmi_placa
         posicaoM: [0.0, 0.0, 0.0]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      # D-22: delta exato entre placa-mãe.ponto_hdmi_placa [-0.2725, 0.810, -0.005] e monitor.ponto_hdmi_monitor [0.000, 0.980, -0.235]
       - nome: ponto_hdmi_monitor
-        posicaoM: [0.240, 0.165, -0.260]
+        posicaoM: [0.2725, 0.170, -0.230]
         y: [0, 1, 0]
         z: [0, 0, 1]
     nosAnimaveis: []
@@ -579,6 +591,11 @@ assets:
         posicaoM: [-0.12, 0.800, 0.06]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      # D-23: apoio do gabinete aberto na missão V1 M02 sobre o tapete ESD
+      - nome: ponto_gabinete
+        posicaoM: [-0.12, 0.800, 0.06]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
       - nome: ponto_fonte
         posicaoM: [0.28, 0.800, 0.04]
         y: [0, 1, 0]
@@ -594,7 +611,8 @@ assets:
     nosAnimaveis: []
     pecasJson:
       nome: "Bancada de Trabalho com Tapete Antiestático"
-      pontosDeEncaixe: ["ponto_placa_mae", "ponto_fonte", "ponto_monitor", "ponto_aterramento"]
+      pontosDeEncaixe:
+        ["ponto_placa_mae", "ponto_gabinete", "ponto_fonte", "ponto_monitor", "ponto_aterramento"]
       sensivelESD: false
       consumoW: 0
       atributos:

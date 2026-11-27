@@ -89,3 +89,43 @@ Este documento registra formalmente as divergências descobertas entre o [GUIA_P
 - **Opções:** A) Gerar todos os GLBs em escala real 1:1 (conforme Doc. 12 e AC-11) e usar `extractSnapPoints()` no inspetor/bancada para posicionamento exato. B) Escalar os GLBs fora da escala real para casar com `SNAP_POINTS_WORLD`.
 - **Recomendação:** **Opção A** (cumpre AC-11, AC-12 e o Doc. 12).
 - **Status:** decidida (delegado ao agente por prof-raimundo em 25/11/2026 — adotada recomendação)
+
+---
+
+### D-21 — Ausência de `ponto_f_panel_reset` e pontos V1 em `placa-mae-lga1151.pontosDeEncaixe`
+- **Onde:** `mak3d/exemplos/virtuhar3d_mvp.yaml`, `virtuhar3d/content/data/pecas.json`, `virtuhar3d/web/src/three/BancadaScene.tsx` e `virtuhar3d/e2e/virtuhar3d.e2e.spec.ts:168`.
+- **Divergência:** O simulador VIRTUHAR3D utiliza o pino distrator `ponto_f_panel_reset` (RN-09 / `pino_painel_incorreto`) e os conectores `ponto_sata1`/`ponto_sata2`/`ponto_m2` na placa-mãe, mas `ponto_f_panel_reset` não existia no GLB da placa-mãe e os pontos SATA/M.2 não constavam em `pecas.json`.
+- **Resolução:** Incluído `ponto_f_panel_reset` no bloco F_PANEL (`[0.11292, 0.0056, 0.104]`) da `placa-mae-lga1151` no `mak3d` e sincronizada a lista completa de 13 `pontosDeEncaixe` entre `mak3d` e `virtuhar3d/content/data/pecas.json`.
+- **Status:** resolvida em 26/11/2026 (100% alinhado)
+
+---
+
+### D-22 — Desalinhamento milimétrico dos cabos rígidos MVP (`cabo-atx-24p`, `cabo-eps-8p`, `cabo-video-hdmi`)
+- **Onde:** `mak3d/exemplos/virtuhar3d_mvp.yaml` (linhas 459, 499, 539) vs. coordenadas reais de `bancada-esd`, `placa-mae-lga1151`, `fonte-500w` e `monitor-virtual`.
+- **Divergência:** As extremidades finais dos cabos rígidos tinham desvios de 32 mm a 171 mm em relação aos vetores reais entre as portas da placa-mãe e os conectores da fonte/monitor na bancada 1:1.
+- **Resolução:** Recalculados os 3 pontos finais com precisão `<= 0,5 mm` e adicionada asserção matemática permanente em `mak3d/tests/test_virtuhar3d_v1.py` (`test_d21_d22_alinhamento_exato_cabos_e_reset_sw`).
+- **Status:** resolvida em 26/11/2026 (100% alinhado)
+
+---
+
+### D-23 — Apoio `ponto_gabinete` ausente na `bancada-esd` para a missão V1 M02
+- **Onde:** `mak3d/exemplos/virtuhar3d_mvp.yaml` e `virtuhar3d/content/data/missoes/m02-montagem-gabinete.json`.
+- **Divergência:** A missão M02 posiciona `gabinete-atx` em `ponto_gabinete` sobre a bancada ESD, mas `bancada-esd.glb` só possuía `ponto_placa_mae`.
+- **Resolução:** Adicionado `ponto_gabinete: [-0.12, 0.800, 0.06]` em `bancada-esd` no `mak3d` e em `pecas.json`.
+- **Status:** resolvida em 26/11/2026 (100% alinhado)
+
+---
+
+### D-24 — Divergência de licença, `alturaMm` do cooler box e tipo numérico de `consumoW` em `pecas.json`
+- **Onde:** `virtuhar3d/content/data/pecas.json` vs. `mak3d/core/virtuhar3d/pecas_json_gen.py` e `exemplos/virtuhar3d_mvp.yaml`.
+- **Divergência:** `placa-mae-lga1151` ainda listava licença legada `CC-BY` ("Adaptação Blender") apesar de o GLB real ser CC0 gerado pelo `mak3d`; `cooler-lga1151` declarava `alturaMm: 70` com geometria real de `65 mm`; e `pecas_json_gen.py` serializava `consumoW` como `float` (`35.0`).
+- **Resolução:** Unificado `consumoW` inteiro em `pecas_json_gen.py`, alinhado `alturaMm: 65` com a geometria real de `0,065 m` e sincronizado `virtuhar3d/content/data/pecas.json` diretamente com a saída normativa CC0 do `mak3d` (`3.5.0`).
+- **Status:** resolvida em 26/11/2026 (100% alinhado)
+
+---
+
+### D-25 — Cobertura completa dos 9 assets V1 (M02 — Gabinete) no `mak3d` e bug de `estadoInicial.pecasInstaladas` no validador
+- **Onde:** `mak3d/core/virtuhar3d/lote_v1.py`, `mak3d/exemplos/virtuhar3d_v1.yaml` e `virtuhar3d/scripts/validate-assets.ts:403`.
+- **Divergência:** O `mak3d` cobria apenas os 16 assets do MVP enquanto o `virtuhar3d` já demanda 9 novos assets V1 (M02); além disso, `validate-assets.ts` lia `estadoInicial?.instaladas` em vez de `estadoInicial?.pecasInstaladas` (ignorando peças pré-instaladas no orçamento da missão) e não validava `AC-04` (Draco proibido) nem `AC-13` (escala `1,1,1`).
+- **Resolução:** Implementado o `lote_v1.py` completo (9 geradores normativos WebP/CC0/metros/animáveis) no `mak3d`, pós-processados todos os 25 GLBs via `npm run assets:build` (Meshopt + `gltf-validator` 0 erros), corrigido `validate-assets.ts` (incluindo `pecasInstaladas`, soma real de triângulos, `AC-04` e `AC-13`) e atualizado o `AssetInspector.tsx` para ler dinamicamente todo o catálogo de 24 peças + `pasta-gota`.
+- **Status:** resolvida em 26/11/2026 (100% alinhado)
