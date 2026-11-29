@@ -151,6 +151,7 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             for aid, nos_esperados in (
+                ("placa-mae-lga1151", ("placa_principal", "led_cpu", "led_dram", "led_vga", "led_boot")),
                 ("gabinete-atx", ("chassi", "botao_power")),
                 ("cooler-torre-170mm", ("dissipador", "ventoinha")),
                 ("gpu-gtx-pcie", ("gpu_corpo", "ventoinha_1", "ventoinha_2")),

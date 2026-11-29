@@ -594,10 +594,44 @@ def _construir_placa_mae_completa(spec: AssetSpec) -> ResultadoConstrucaoAsset:
         )
     )
 
-    malha = concatenar_com_uv(partes)
+    # 8. Bloco EZ Debug LEDs (CPU, DRAM, VGA, BOOT) na borda frontal-direita acima do ATX 24P (AC-16)
+    partes.append(
+        caixa_uv(
+            (0.010, 0.0032, 0.030),
+            (0.136, esp_pcb + gap + 0.0016, -0.056),
+            0.04,
+            0.46,
+            0.66,
+            0.96,
+        )
+    )
+
+    malha_principal = concatenar_com_uv(partes)
+
+    # 4 sub-malhas individuais de LEDs SMD para acendimento emissivo seletivo no VIRTUHAR3D
+    y_led = esp_pcb + 0.0032 + gap * 2 + 0.0011
+    led_submalhas: list[SubMalhaExport] = [
+        SubMalhaExport("placa_principal", malha_principal, pivo_m=(0.0, 0.0, 0.0))
+    ]
+    for nome_led, z_led in (
+        ("led_cpu", -0.065),
+        ("led_dram", -0.059),
+        ("led_vga", -0.053),
+        ("led_boot", -0.047),
+    ):
+        malha_led = caixa_uv(
+            (0.0045, 0.0022, 0.0045),
+            (0.0, 0.0, 0.0),
+            0.54,
+            0.96,
+            0.16,
+            0.46,
+        )
+        led_submalhas.append(SubMalhaExport(nome_led, malha_led, pivo_m=(0.136, y_led, z_led)))
+
     atlas, textos = gerar_atlas_placa_mae(tamanho=spec.textura_max_px)
     return ResultadoConstrucaoAsset(
-        malha=malha,
+        malha=led_submalhas,
         textura_atlas=atlas,
         textos_serigrafia=textos,
         material_nome="placa_mae_pcb",

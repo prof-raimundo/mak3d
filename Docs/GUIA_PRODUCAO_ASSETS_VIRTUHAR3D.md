@@ -672,7 +672,7 @@ Cada critério deve virar **um teste automatizado** (ou um item explícito de ch
 | AC-13 | Transformações | Escala dos nós = (1,1,1); valores finitos | Exato |
 | AC-14 | Qualidade de malha | Sem NaN, normais unitárias, sem triângulos degenerados; **fechada (*watertight*)** somente se `solido: true` | Exato |
 | AC-15 | Conteúdo proibido | Lista de textos usados nas texturas (verificação automática) **+ revisão visual** (manual) | Sem marcas, nomes de fabricantes ou logotipos |
-| AC-16 | Nós animáveis | `ventoinha` e `interruptor` presentes onde previsto, pivô no centro | ≤ 1 mm |
+| AC-16 | Nós animáveis | `ventoinha`, `interruptor`, `seletor_tensao`, `botao_power` e EZ Debug LEDs (`led_cpu`, `led_dram`, `led_vga`, `led_boot`) presentes onde previsto, pivô no centro | ≤ 1 mm |
 | AC-17 | Consistência com `pecas.json` | `id`, `modelo3d` existe, `pontosDeEncaixe` ↔ empties (regra D-01), `licenca` CC0 com autor, `textoAlternativo` não vazio | Exato |
 | AC-18 | Reprodutibilidade | Gerar duas vezes e comparar hash | Idêntico |
 | AC-19 | Orçamento de missão | Soma por missão (7.3) | ≤ 100.000 triângulos e ≤ 30 MB |
