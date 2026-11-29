@@ -25,11 +25,11 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
         cls.manifesto = carregar_manifesto(MANIFESTO_V1_PATH)
 
     def test_manifesto_v1_contem_25_ativos_e_24_pecas_catalogo(self) -> None:
-        self.assertEqual(len(self.manifesto.assets), 29)
+        self.assertEqual(len(self.manifesto.assets), 31)
         with tempfile.TemporaryDirectory() as tmp:
             payload = gerar_fragmento_pecas_json(self.manifesto, Path(tmp) / "pecas.json")
             self.assertEqual(payload["schemaVersion"], "1.0.0")
-            self.assertEqual(len(payload["pecas"]), 28)
+            self.assertEqual(len(payload["pecas"]), 30)
             for p in payload["pecas"]:
                 self.assertEqual(p["licenca"]["tipo"], "CC0")
                 self.assertIsInstance(p["consumoW"], int)
@@ -155,6 +155,7 @@ class TestVirtuhar3DV1Completo(unittest.TestCase):
                 ("gabinete-atx", ("chassi", "botao_power")),
                 ("cooler-torre-170mm", ("dissipador", "ventoinha")),
                 ("gpu-gtx-pcie", ("gpu_corpo", "ventoinha_1", "ventoinha_2")),
+                ("fan-120mm", ("moldura", "ventoinha")),
             ):
                 spec = self.manifesto.obter_asset(aid)
                 res = construir_asset_manifesto(spec)

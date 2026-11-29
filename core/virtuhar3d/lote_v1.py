@@ -462,6 +462,105 @@ def _construir_cabo_painel_frontal(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     )
 
 
+def _construir_fan_120mm(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Ventoinha Exaustora de Gabinete 120 mm PWM (0,025 × 0,120 × 0,120 m — V4 Airflow):
+    - Origem no centro da base inferior (Y = 0), eixo X = espessura/fluxo de ar (-X exaustão)
+    - 2 nós nomeados: `moldura` e `ventoinha` (pivô central em (0, 0.060, 0), giro livre em X — AC-16)
+    """
+    cx = spec.caixa_esperada_m
+    esp_borda = 0.008
+    partes_moldura: list[trimesh.Trimesh] = [
+        # Base inferior e topo da moldura 120 × 120 × 25 mm
+        caixa_uv((cx.x, esp_borda, cx.z), (0.0, esp_borda / 2.0, 0.0), 0.54, 0.96, 0.04, 0.46),
+        caixa_uv(
+            (cx.x, esp_borda, cx.z),
+            (0.0, cx.y - esp_borda / 2.0, 0.0),
+            0.54,
+            0.96,
+            0.04,
+            0.46,
+        ),
+        # Laterais -Z e +Z
+        caixa_uv(
+            (cx.x, cx.y - 2 * esp_borda, esp_borda),
+            (0.0, cx.y / 2.0, -cx.z / 2.0 + esp_borda / 2.0),
+            0.54,
+            0.96,
+            0.04,
+            0.46,
+        ),
+        caixa_uv(
+            (cx.x, cx.y - 2 * esp_borda, esp_borda),
+            (0.0, cx.y / 2.0, cx.z / 2.0 - esp_borda / 2.0),
+            0.54,
+            0.96,
+            0.04,
+            0.46,
+        ),
+        # Hastes traseiras de suporte do motor (-X) indicando lado de exaustão
+        caixa_uv((0.003, cx.y - 0.018, 0.005), (-cx.x / 2.0 + 0.0025, cx.y / 2.0, 0.0), 0.54, 0.96, 0.04, 0.46),
+        caixa_uv((0.003, 0.005, cx.z - 0.018), (-cx.x / 2.0 + 0.0025, cx.y / 2.0, 0.0), 0.54, 0.96, 0.04, 0.46),
+    ]
+    malha_moldura = concatenar_com_uv(partes_moldura)
+
+    # Nó animável `ventoinha` centrado em (0, 0.060, 0), giro em X
+    partes_fan: list[trimesh.Trimesh] = [
+        cilindro_uv(0.018, 0.016, (0.0, 0.0, 0.0), 0.54, 0.96, 0.54, 0.96, sections=14, eixo="x")
+    ]
+    for i in range(7):
+        ang = i * (2.0 * np.pi / 7.0)
+        pa = trimesh.creation.box(extents=(0.0024, 0.036, 0.015))
+        pa.apply_transform(trimesh.transformations.rotation_matrix(np.radians(24.0), [0, 1, 0]))
+        pa.apply_translation((0.0, 0.033, 0.0))
+        pa.apply_transform(trimesh.transformations.rotation_matrix(ang, [1, 0, 0]))
+        partes_fan.append(aplicar_uv_regiao_planar(pa, 0.04, 0.46, 0.04, 0.46))
+    malha_fan = concatenar_com_uv(partes_fan)
+
+    atlas, textos = gerar_atlas_cooler(tamanho=spec.textura_max_px)
+    return ResultadoConstrucaoAsset(
+        malha=[
+            SubMalhaExport("moldura", malha_moldura, pivo_m=(0.0, 0.0, 0.0)),
+            SubMalhaExport("ventoinha", malha_fan, pivo_m=(0.0, cx.y / 2.0, 0.0)),
+        ],
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="fan_120mm_principal",
+    )
+
+
+def _construir_pendrive_usb(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Pendrive USB 3.0 Técnico 32 GB (0,058 × 0,010 × 0,019 m — V4 BIOS Flash & Live ISO):
+    - Origem na ponta do conector USB-A (X = 0, Y = 0), estendendo-se para -X
+    """
+    cx = spec.caixa_esperada_m
+    gap = 0.00005
+    partes: list[trimesh.Trimesh] = [
+        # Conector metálico USB-A (X in [-0.013, 0.0]) — Q2 alumínio
+        caixa_uv((0.013, 0.0050, 0.0120), (-0.0065, 0.0050, 0.0), 0.54, 0.96, 0.04, 0.46),
+        # Corpo principal azul técnico (X in [-0.058, -0.013]) — Q1 azul
+        caixa_uv(
+            (cx.x - 0.013 - gap, cx.y, cx.z),
+            (-0.013 - gap - (cx.x - 0.013 - gap) / 2.0, cx.y / 2.0, 0.0),
+            0.03,
+            0.47,
+            0.03,
+            0.47,
+            eixo_u=0,
+            eixo_v=2,
+        ),
+    ]
+    malha = concatenar_com_uv(partes)
+    atlas, textos = gerar_atlas_ssd(tamanho=spec.textura_max_px)
+    return ResultadoConstrucaoAsset(
+        malha=malha,
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="pendrive_usb_principal",
+    )
+
+
 GERADORES_LOTE_V1 = {
     "gabinete_atx": _construir_gabinete_atx,
     "espelho_traseiro": _construir_espelho_traseiro,
@@ -472,4 +571,6 @@ GERADORES_LOTE_V1 = {
     "cabo_pcie_6p": _construir_cabo_pcie_6p,
     "cabo_sata_dados": _construir_cabo_sata_dados,
     "cabo_painel_frontal": _construir_cabo_painel_frontal,
+    "fan_120mm": _construir_fan_120mm,
+    "pendrive_usb": _construir_pendrive_usb,
 }

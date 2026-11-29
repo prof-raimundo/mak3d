@@ -85,6 +85,10 @@ assets:
         posicaoM: [0.035, 0.0046, 0.038]
         y: [0, 1, 0]
         z: [-1, 0, 0]
+      - nome: ponto_usb_traseiro
+        posicaoM: [-0.1525, 0.024, -0.022]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
     nosAnimaveis:
       - led_cpu
       - led_dram
@@ -108,6 +112,7 @@ assets:
         - ponto_sata1
         - ponto_sata2
         - ponto_m2
+        - ponto_usb_traseiro
       sensivelESD: true
       consumoW: 35
       atributos:
@@ -1005,6 +1010,10 @@ assets:
         posicaoM: [0.165, 0.016, 0.105]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      - nome: ponto_fan_traseiro
+        posicaoM: [-0.206, 0.072, -0.025]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
     nosAnimaveis: ["chassi", "botao_power"]
     pecasJson:
       nome: "Gabinete Mid-Tower ATX Aberto"
@@ -1015,6 +1024,7 @@ assets:
         - ponto_placa_mae
         - ponto_fonte
         - ponto_armazenamento
+        - ponto_fan_traseiro
       sensivelESD: false
       consumoW: 0
       atributos:
@@ -1326,3 +1336,80 @@ assets:
     medidasConferidas:
       - item: "Conector F_PANEL PWR_SW 2 pinos passo 2,54 mm"
         fonte: "Intel Front Panel I/O Connectivity Design Guide"
+
+  # =========================================================================
+  # LOTE V4 — Diagnóstico Avançado: Fluxo de Ar (Fan 120mm) e Pendrive USB
+  # =========================================================================
+  - id: fan-120mm
+    tipo: cooler
+    gerador: fan_120mm
+    arquivo: modelos/cooler/fan-120mm.glb
+    fase: V4_DIAGNOSTICO
+    triangulosMax: 4000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da base inferior da moldura (Y = 0)"
+    caixaEsperadaM:
+      x: 0.025
+      y: 0.120
+      z: 0.120
+      tolerancia: 0.05
+    pontos:
+      - nome: ponto_fan_traseiro
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: ["moldura", "ventoinha"]
+    pecasJson:
+      nome: "Ventoinha de Gabinete 120 mm PWM (Exaustão)"
+      pontosDeEncaixe: ["ponto_fan_traseiro"]
+      sensivelESD: false
+      consumoW: 3
+      atributos:
+        soquetesCompativeis: ["GABINETE_120MM"]
+        alturaMm: 25
+        potenciaTermicaW: 35
+        conector: "SYS_FAN"
+      textoAlternativo: "Ventoinha quadrada preta de 120 mm com 7 pás inclinadas e hastes traseiras indicando sentido de exaustão de ar quente."
+      descricao: "Ventoinha exaustora de 120 mm instalada na parede traseira do gabinete para remover o ar quente (RN-AIR-01)."
+    medidasConferidas:
+      - item: "Dimensão padrão ATX 120 x 120 x 25 mm"
+        fonte: "EIA/ATX Chassis Cooling Fan Standard"
+
+  - id: pendrive-usb
+    tipo: armazenamento
+    gerador: pendrive_usb
+    arquivo: modelos/armazenamento/pendrive-usb.glb
+    fase: V4_DIAGNOSTICO
+    triangulosMax: 1500
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "ponta do conector USB-A (X = 0, Y = 0)"
+    caixaEsperadaM:
+      x: 0.058
+      y: 0.010
+      z: 0.019
+      tolerancia: 0.08
+    pontos:
+      - nome: ponto_usb_traseiro
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Pendrive USB 3.0 Técnico 32 GB (BIOS Flash / Live ISO)"
+      pontosDeEncaixe: ["ponto_usb_traseiro"]
+      sensivelESD: false
+      consumoW: 2
+      atributos:
+        interface: "USB"
+        capacidadeGB: 32
+      textoAlternativo: "Pendrive retangular azul com conector metálico USB-A para atualização de firmware BIOS e inicialização de diagnóstico."
+      descricao: "Unidade flash USB 3.0 técnica com imagem oficial de firmware UEFI e ferramentas de reparo de sistema (RN-DIAG-01)."
+    medidasConferidas:
+      - item: "Plugue USB Type-A padrão (12 x 4,5 mm) e corpo 58 x 19 x 10 mm"
+        fonte: "USB 3.0 Implementers Forum Specification"
