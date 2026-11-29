@@ -89,6 +89,15 @@ assets:
         posicaoM: [-0.1525, 0.024, -0.022]
         y: [0, 1, 0]
         z: [0, 0, 1]
+      # Reservados V5 (Bancada de Reparo: Bateria CMOS CR2032 e Jumper CLR_CMOS)
+      - nome: ponto_bateria_cmos
+        posicaoM: [0.045, 0.0056, 0.088]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+      - nome: ponto_clear_cmos
+        posicaoM: [0.072, 0.0056, 0.095]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
     nosAnimaveis:
       - led_cpu
       - led_dram
@@ -113,6 +122,8 @@ assets:
         - ponto_sata2
         - ponto_m2
         - ponto_usb_traseiro
+        - ponto_bateria_cmos
+        - ponto_clear_cmos
       sensivelESD: true
       consumoW: 35
       atributos:
@@ -1413,3 +1424,112 @@ assets:
     medidasConferidas:
       - item: "Plugue USB Type-A padrão (12 x 4,5 mm) e corpo 58 x 19 x 10 mm"
         fonte: "USB 3.0 Implementers Forum Specification"
+
+  # =========================================================================
+  # LOTE V5 — Bancada de Reparo (Placa POST Hex, Bateria CR2032 e Multímetro)
+  # =========================================================================
+  - id: placa-diagnostico-post
+    tipo: ferramenta
+    gerador: placa_diagnostico_post
+    arquivo: modelos/ferramentas/placa-diagnostico-post.glb
+    fase: V5_REPARO
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "base do conector PCIe dourado (Y = 0)"
+    caixaEsperadaM:
+      x: 0.088
+      y: 0.062
+      z: 0.012
+      tolerancia: 0.12
+    pontos:
+      - nome: ponto_pcie1
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: ["placa_post", "display_hex"]
+    pecasJson:
+      nome: "Placa de Diagnóstico POST (Display Hexadecimal)"
+      pontosDeEncaixe: ["ponto_pcie1"]
+      sensivelESD: true
+      consumoW: 2
+      atributos:
+        funcao: "placa_diagnostico_post"
+      textoAlternativo: "Placa de circuito de diagnóstico PCIe com visor duplo de 7 segmentos para leitura de códigos hexadecimais do POST."
+      descricao: "Cartão de diagnóstico técnico que exibe códigos hexadecimais de inicialização (00, C1, 2E, D0, AA) para identificar falhas sem vídeo (RN-REP-02)."
+    medidasConferidas:
+      - item: "Placa PCIe low-profile de diagnóstico 88 x 62 x 12 mm"
+        fonte: "PCI-SIG PCIe Card Electromechanical Specification"
+
+  - id: bateria-cr2032
+    tipo: ferramenta
+    gerador: bateria_cr2032
+    arquivo: modelos/placa_mae/bateria-cr2032.glb
+    fase: V5_REPARO
+    triangulosMax: 1000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 256
+    materiaisMax: 1
+    solido: true
+    origem: "face inferior (polo negativo, Y = 0)"
+    caixaEsperadaM:
+      x: 0.020
+      y: 0.0032
+      z: 0.020
+      tolerancia: 0.06
+    pontos:
+      - nome: ponto_bateria_cmos
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Bateria de Lítio CMOS CR2032 (3,0 V Nova)"
+      pontosDeEncaixe: ["ponto_bateria_cmos"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        funcao: "bateria_cmos"
+      textoAlternativo: "Célula metálica circular prateada padrão CR2032 de 20 mm de diâmetro por 3,2 mm de espessura para alimentação da memória CMOS."
+      descricao: "Bateria de lítio 3,0 V nominal que mantém data, hora e configurações da BIOS/UEFI quando o computador está desligado da tomada (RN-REP-01)."
+    medidasConferidas:
+      - item: "Célula moeda IEC CR2032 (Ø 20,0 mm x 3,2 mm)"
+        fonte: "IEC 60086-3 Primary Lithium Batteries"
+
+  - id: multimetro-digital
+    tipo: ferramenta
+    gerador: multimetro_digital
+    arquivo: modelos/ferramentas/multimetro-digital.glb
+    fase: V5_REPARO
+    triangulosMax: 2000
+    tamanhoMaxBytes: 1572864
+    texturaMaxPx: 512
+    materiaisMax: 1
+    solido: true
+    origem: "centro da base apoiada sobre o tapete ESD (Y = 0)"
+    caixaEsperadaM:
+      x: 0.074
+      y: 0.032
+      z: 0.138
+      tolerancia: 0.08
+    pontos:
+      - nome: ponto_multimetro
+        posicaoM: [0.0, 0.0, 0.0]
+        y: [0, 1, 0]
+        z: [0, 0, 1]
+    nosAnimaveis: []
+    pecasJson:
+      nome: "Multímetro Digital de Bancada (DCV / Continuidade)"
+      pontosDeEncaixe: ["ponto_multimetro"]
+      sensivelESD: false
+      consumoW: 0
+      atributos:
+        funcao: "multimetro"
+      textoAlternativo: "Multímetro digital portátil sobre a bancada com visor LCD, chave seletora rotativa de tensão contínua e bornes de teste."
+      descricao: "Instrumento de medição elétrica para aferir tensão da bateria CMOS CR2032 (3,0 V vs. <2,5 V) e trilhas 12 V / 5 V da fonte ATX (RN-REP-01)."
+    medidasConferidas:
+      - item: "Multímetro portátil compacto ~74 x 32 x 138 mm"
+        fonte: "Especificação técnica de bancada escolar EEEP"
+        estimado: true

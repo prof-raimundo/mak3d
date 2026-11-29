@@ -561,6 +561,106 @@ def _construir_pendrive_usb(spec: AssetSpec) -> ResultadoConstrucaoAsset:
     )
 
 
+def _construir_placa_diagnostico_post(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Placa de Diagnóstico POST PCIe com display hexadecimal 2 dígitos (0,088 × 0,062 × 0,012 m — V5 Aula 64):
+    - Origem na base do conector PCIe (Y = 0), estendendo-se para +Y
+    - Sub-malha `display_hex` animável/emissiva para leitura de códigos POST (00, C1, 2E, D0, AA)
+    """
+    cx = spec.caixa_esperada_m
+    gap = 0.0001
+    partes_pcb: list[trimesh.Trimesh] = [
+        # Borda de contatos dourados PCIe (Y in [0, 0.008])
+        caixa_uv((0.040, 0.008, 0.0022), (0.0, 0.004, 0.0), 0.04, 0.46, 0.54, 0.96),
+        # PCB principal da placa POST (Y in [0.008, 0.062])
+        caixa_uv(
+            (cx.x, cx.y - 0.008 - gap, 0.0032),
+            (0.0, 0.008 + gap + (cx.y - 0.008 - gap) / 2.0, -0.0024),
+            0.03,
+            0.47,
+            0.03,
+            0.47,
+            eixo_u=0,
+            eixo_v=1,
+        ),
+        # Controlador LPC/PCIe e micro-buzzer lateral
+        caixa_uv((0.018, 0.018, 0.0040), (-0.022, 0.036, 0.0012), 0.54, 0.96, 0.04, 0.46),
+        cilindro_uv(0.006, 0.005, (-0.026, 0.018, 0.0016), 0.54, 0.96, 0.54, 0.96, sections=12, eixo="z"),
+    ]
+    malha_pcb = concatenar_com_uv(partes_pcb)
+
+    # Display 7 segmentos duplo (Z até +0.008 -> largura total Z = 0.012 m)
+    malha_display = caixa_uv((0.028, 0.018, 0.0060), (0.0, 0.0, 0.0), 0.54, 0.96, 0.54, 0.96)
+    atlas, textos = gerar_atlas_gpu(tamanho=spec.textura_max_px)
+    return ResultadoConstrucaoAsset(
+        malha=[
+            SubMalhaExport("placa_post", malha_pcb, pivo_m=(0.0, 0.0, 0.0)),
+            SubMalhaExport("display_hex", malha_display, pivo_m=(0.018, 0.038, 0.005)),
+        ],
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="placa_diagnostico_post_principal",
+    )
+
+
+def _construir_bateria_cr2032(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Bateria de Lítio CMOS CR2032 3V (Ø 20 mm × 3,2 mm — IEC 60086 — V5 Aulas 63 e 65):
+    - Origem na face inferior (polo negativo, Y = 0)
+    """
+    cx = spec.caixa_esperada_m
+    malha = cilindro_uv(
+        cx.x / 2.0,
+        cx.y,
+        (0.0, cx.y / 2.0, 0.0),
+        0.54,
+        0.96,
+        0.04,
+        0.46,
+        sections=20,
+        eixo="y",
+    )
+    atlas, textos = gerar_atlas_metal_hardware(
+        (212, 218, 226), (168, 176, 188), rotulo="CR2032 3V", tamanho=spec.textura_max_px
+    )
+    return ResultadoConstrucaoAsset(
+        malha=malha,
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="bateria_cr2032_principal",
+    )
+
+
+def _construir_multimetro_digital(spec: AssetSpec) -> ResultadoConstrucaoAsset:
+    """
+    Multímetro Digital de Bancada (0,074 × 0,032 × 0,138 m — V5 Aula 65):
+    - Deitado sobre o tapete ESD (Y = 0 na base), com visor LCD, chave seletora rotativa e bornes
+    """
+    cx = spec.caixa_esperada_m
+    partes: list[trimesh.Trimesh] = [
+        # Corpo principal amarelo técnico (Y in [0, 0.026])
+        caixa_uv((cx.x, 0.026, cx.z), (0.0, 0.013, 0.0), 0.04, 0.46, 0.04, 0.46, eixo_u=0, eixo_v=2),
+        # Visor LCD superior (Y in [0.026, 0.030])
+        caixa_uv((0.054, 0.004, 0.034), (0.0, 0.028, -0.040), 0.54, 0.96, 0.04, 0.46),
+        # Chave rotativa seletora DCV/Ω (Y in [0.026, 0.032])
+        cilindro_uv(0.021, 0.006, (0.0, 0.029, 0.010), 0.54, 0.96, 0.54, 0.96, sections=16, eixo="y"),
+        # Bornes das pontas de prova (10A / COM / VΩmA)
+        cilindro_uv(0.0045, 0.003, (-0.018, 0.0275, 0.052), 0.54, 0.96, 0.54, 0.96, sections=10, eixo="y"),
+        cilindro_uv(0.0045, 0.003, (0.0, 0.0275, 0.052), 0.54, 0.96, 0.54, 0.96, sections=10, eixo="y"),
+        cilindro_uv(0.0045, 0.003, (0.018, 0.0275, 0.052), 0.54, 0.96, 0.54, 0.96, sections=10, eixo="y"),
+    ]
+    malha = concatenar_com_uv(partes)
+    atlas, textos = gerar_atlas_metal_hardware(
+        (226, 178, 28), (36, 42, 52), rotulo="DCV 20V", tamanho=spec.textura_max_px
+    )
+    return ResultadoConstrucaoAsset(
+        malha=malha,
+        textura_atlas=atlas,
+        textos_serigrafia=textos,
+        material_nome="multimetro_digital_principal",
+    )
+
+
 GERADORES_LOTE_V1 = {
     "gabinete_atx": _construir_gabinete_atx,
     "espelho_traseiro": _construir_espelho_traseiro,
@@ -573,4 +673,7 @@ GERADORES_LOTE_V1 = {
     "cabo_painel_frontal": _construir_cabo_painel_frontal,
     "fan_120mm": _construir_fan_120mm,
     "pendrive_usb": _construir_pendrive_usb,
+    "placa_diagnostico_post": _construir_placa_diagnostico_post,
+    "bateria_cr2032": _construir_bateria_cr2032,
+    "multimetro_digital": _construir_multimetro_digital,
 }
